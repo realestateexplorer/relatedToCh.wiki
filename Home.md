@@ -62,26 +62,26 @@ An Anagram is a word or phrase formed by rearranging the letters of a different 
 Dictionary<char, int> sCounts = new Dictionary<char, int>();
 sCounts[s[i]] = 1 + (sCounts.ContainsKey(s[i]) ? sCounts[s[i]] : 0);
 ***
-public class Solution {
-    public bool IsAnagram(string s, string t) {
-        if (s.Length != t.Length) return false;
-        if (s == t) return true;
+    public class Solution {
+        public bool IsAnagram(string s, string t) {
+            if (s.Length != t.Length) return false;
+            if (s == t) return true;
 
-        Dictionary<char, int> sCounts = new Dictionary<char, int>();
-        Dictionary<char, int> tCounts = new Dictionary<char, int>();
+            Dictionary<char, int> sCounts = new Dictionary<char, int>();
+            Dictionary<char, int> tCounts = new Dictionary<char, int>();
         
-        for (int i = 0; i < s.Length; i++) {
-            sCounts[s[i]] = 1 + (sCounts.ContainsKey(s[i]) ? sCounts[s[i]] : 0);
-            tCounts[t[i]] = 1 + (tCounts.ContainsKey(t[i]) ? tCounts[t[i]] : 0);
-        }
+           for (int i = 0; i < s.Length; i++) {
+                sCounts[s[i]] = 1 + (sCounts.ContainsKey(s[i]) ? sCounts[s[i]] : 0);
+                tCounts[t[i]] = 1 + (tCounts.ContainsKey(t[i]) ? tCounts[t[i]] : 0);
+           }
 
-        foreach (char c in sCounts.Keys) {
-            int tCount = tCounts.ContainsKey(c) ? tCounts[c] : 0;
-            if (sCounts[c] != tCount) return false;
+            foreach (char c in sCounts.Keys) {
+                int tCount = tCounts.ContainsKey(c) ? tCounts[c] : 0;
+                if (sCounts[c] != tCount) return false;
+            }
+            return true;
         }
-        return true;
     }
-}
 
 ### [Two Sum](https://leetcode.com/problems/two-sum/)
 Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.
@@ -93,20 +93,20 @@ You can return the answer in any order.
 Dictionary<int, int> indices = new Dictionary<int, int>();
 indices.ContainsKey(diff)
 ***
-public class Solution {
-    public int[] TwoSum(int[] nums, int target) {
-        Dictionary<int, int> indices = new Dictionary<int, int>();
+    public class Solution {
+        public int[] TwoSum(int[] nums, int target) {
+            Dictionary<int, int> indices = new Dictionary<int, int>();
 
-        for (int i = 0; i < nums.Length; i++) {
-            var diff = target - nums[i];
-            if (indices.ContainsKey(diff)) {
-                return new int[] {indices[diff], i};
+            for (int i = 0; i < nums.Length; i++) {
+                var diff = target - nums[i];
+                if (indices.ContainsKey(diff)) {
+                    return new int[] {indices[diff], i};
+                }
+                indices[nums[i]] = i;
             }
-            indices[nums[i]] = i;
+            return null;
         }
-        return null;
     }
-}
 
 ### [Group Anagrams](https://leetcode.com/problems/group-anagrams/)
 Given an array of strings strs, group the anagrams together. You can return the answer in any order.
@@ -116,25 +116,25 @@ An Anagram is a word or phrase formed by rearranging the letters of a different 
 var groups = new Dictionary<string, IList<string>>();
 char[] hash = new char[26];
 ***
-public class Solution {
-    public IList<IList<string>> GroupAnagrams(string[] strs) {
-        var groups = new Dictionary<string, IList<string>>();
+    public class Solution {
+        public IList<IList<string>> GroupAnagrams(string[] strs) {
+            var groups = new Dictionary<string, IList<string>>();
 
-        foreach (string s in strs) {
-            char[] hash = new char[26];
-            foreach (char c in s) {
-                hash[c - 'a']++;
-            }
+            foreach (string s in strs) {
+                char[] hash = new char[26];
+                foreach (char c in s) {
+                    hash[c - 'a']++;
+                }
             
-            string key = new string(hash);
-            if (!groups.ContainsKey(key)) {
-                groups[key] = new List<string>();
+               string key = new string(hash);
+                if (!groups.ContainsKey(key)) {
+                    groups[key] = new List<string>();
+                }
+                groups[key].Add(s);
             }
-            groups[key].Add(s);
-        }
-        return groups.Values.ToList();
+            return groups.Values.ToList();
+       }
     }
-}
 
 ### [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)
 Given an integer array nums and an integer k, return the k most frequent elements. You may return the answer in any order.
@@ -142,35 +142,35 @@ Given an integer array nums and an integer k, return the k most frequent element
 int[] arr = new int[k];
 var dict = new Dictionary<int, int>();
 ***
-public class Solution {
-    public int[] TopKFrequent(int[] nums, int k) {
-        int[] arr = new int[k];
-        var dict = new Dictionary<int, int>();
-        for (int i = 0; i < nums.Length; i++)
-        {
-            if (dict.ContainsKey(nums[i]))
+    public class Solution {
+       public int[] TopKFrequent(int[] nums, int k) {
+            int[] arr = new int[k];
+            var dict = new Dictionary<int, int>();
+            for (int i = 0; i < nums.Length; i++)
             {
-                dict[nums[i]]++;
+                if (dict.ContainsKey(nums[i]))
+                {
+                    dict[nums[i]]++;
+                }
+                else
+                {
+                    dict.Add(nums[i], 1);    
+                }
             }
-            else
-            {
-                dict.Add(nums[i], 1);    
-            }
-        }
         
-        var pq = new PriorityQueue<int, int>();
-        foreach (var key in dict.Keys)
-        {
-            pq.Enqueue(key, dict[key]);
-            if (pq.Count > k) pq.Dequeue();
+            var pq = new PriorityQueue<int, int>();
+            foreach (var key in dict.Keys)
+            {
+                pq.Enqueue(key, dict[key]);
+                if (pq.Count > k) pq.Dequeue();
+            }
+            int i2 = k;
+            while (pq.Count > 0) {
+                arr[--i2] = pq.Dequeue();
+            }
+            return arr;
         }
-        int i2 = k;
-        while (pq.Count > 0) {
-            arr[--i2] = pq.Dequeue();
-        }
-        return arr;
     }
-}
 
 ### [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/)
 Given an integer array nums, return an array answer such that answer[i] is equal to the product of all the elements of nums except nums[i].

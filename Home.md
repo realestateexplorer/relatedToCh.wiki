@@ -102,7 +102,7 @@ sCounts[s[i]] = 1 + (sCounts.ContainsKey(s[i]) ? sCounts[s[i]] : 0);
     }
 
 3. Hash Table (Optimal)
-
+***
      public class Solution {
          public bool IsAnagram(string s, string t) {
              if (s.Length != t.Length) {

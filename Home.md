@@ -103,26 +103,26 @@ sCounts[s[i]] = 1 + (sCounts.ContainsKey(s[i]) ? sCounts[s[i]] : 0);
 
 3. Hash Table (Optimal)
 
-    public class Solution {
-        public bool IsAnagram(string s, string t) {
-            if (s.Length != t.Length) {
-                return false;
-            }
+     public class Solution {
+         public bool IsAnagram(string s, string t) {
+             if (s.Length != t.Length) {
+                 return false;
+             }
 
-            int[] count = new int[26];
-            for (int i = 0; i < s.Length; i++) {
-                count[s[i] - 'a']++;
-                count[t[i] - 'a']--;
-            }
+             int[] count = new int[26];
+             for (int i = 0; i < s.Length; i++) {
+                 count[s[i] - 'a']++;
+                 count[t[i] - 'a']--;
+             }
 
-            foreach (int val in count) {
-                if (val != 0) {
-                    return false;
-                }
-            }
-            return true;
-        }
-    }
+             foreach (int val in count) {
+                 if (val != 0) {
+                     return false;
+                 }
+             }
+             return true;
+         }
+     }
 
 ### [Two Sum](https://leetcode.com/problems/two-sum/)
 Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.

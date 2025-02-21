@@ -54,11 +54,12 @@ set.Contains(x)
     }
 Hash Set Length
 ***
-   public class Solution {
-        public bool HasDuplicate(int[] nums) {
-            return new HashSet<int>(nums).Count < nums.Length;
-        }
-    }
+
+    public class Solution {
+         public bool HasDuplicate(int[] nums) {
+             return new HashSet<int>(nums).Count < nums.Length;
+         }
+     }
 
 ***
 ### [Valid Anagram](https://leetcode.com/problems/valid-anagram/)

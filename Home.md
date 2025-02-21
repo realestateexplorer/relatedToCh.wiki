@@ -181,23 +181,23 @@ You must write an algorithm that runs in O(n) time and without using the divisio
 ***
 int[] res = new int[nums.Length];    
 ***
-public class Solution {
-    public int[] ProductExceptSelf(int[] nums) {
-        int prefix = 1, postfix = 1;
-        int[] res = new int[nums.Length];        
+    public class Solution {
+        public int[] ProductExceptSelf(int[] nums) {
+            int prefix = 1, postfix = 1;
+            int[] res = new int[nums.Length];        
         
-        for(int i = 0; i < nums.Length; i++){
-            res[i] = prefix;
-            prefix *= nums[i];             
-        }
+            for(int i = 0; i < nums.Length; i++){
+                res[i] = prefix;
+                prefix *= nums[i];             
+            }
         
-        for(int i = nums.Length-1; i>=0; i--){
-            res[i] *= postfix;
-            postfix *= nums[i];          
+            for(int i = nums.Length-1; i>=0; i--){
+                res[i] *= postfix;
+                postfix *= nums[i];          
+            }
+            return res;
         }
-        return res;
     }
-}
 
 ### [Encode and Decode Strings](https://www.lintcode.com/problem/659/)
 Design an algorithm to encode a list of strings to a string. The encoded string is then sent over the network and is decoded back to the original list of strings.
@@ -208,31 +208,31 @@ return string.Concat(strs.SelectMany(s=>  $"{s.Length}#{s}"));
 var res = new List<string>();
 int.TryParse(s.Substring(i, j-i), out var len);
 ***
-public class Codec {
+    public class Codec {
 
-   public string encode(IList<string> strs) {
-      return string.Concat(strs.SelectMany(s=>  $"{s.Length}#{s}"));
-   }
+       public string encode(IList<string> strs) {
+          return string.Concat(strs.SelectMany(s=>  $"{s.Length}#{s}"));
+       }
 
-   public IList<string> decode(string s) {
-      var res = new List<string>();
+       public IList<string> decode(string s) {
+          var res = new List<string>();
     
-      var i = 0;
-      while (i < s.Length) {
-         var j = i;
-         while (s[j] != '#') {
-            ++j;
-         }
+          var i = 0;
+          while (i < s.Length) {
+             var j = i;
+             while (s[j] != '#') {
+                ++j;
+             }
 
-         int.TryParse(s.Substring(i, j-i), out var len);
-         j++;
-         res.Add(s.Substring(j, len));
-         i = j + len;
-      }
+             int.TryParse(s.Substring(i, j-i), out var len);
+             j++;
+             res.Add(s.Substring(j, len));
+             i = j + len;
+          }
 
-      return res;
-   }
-}
+          return res;
+       }
+    }
 
 ### [Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/)
 Given an unsorted array of integers nums, return the length of the longest consecutive elements sequence.

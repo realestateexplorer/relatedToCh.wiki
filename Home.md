@@ -35,7 +35,8 @@ Sorting
             return false;
         }
     }
-
+Hash Set
+***
 HashSet<int> set = new HashSet<int>();
 set.Contains(x)
 ***

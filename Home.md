@@ -7,18 +7,20 @@
 ### [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)
 Given an integer array nums, return true if any value appears at least twice in the array, and return false if every element is distinct.
 ***
-  public class Solution {
-      public bool HasDuplicate(int[] nums) {
-          for (int i = 0; i < nums.Length; i++) {
-              for (int j = i + 1; j < nums.Length; j++) {
-                  if (nums[i] == nums[j]) {
-                      return true;
-                  }
-              }
-          }
-          return false;
-      }
-  }
+BRUT FORCE
+***
+    public class Solution {
+        public bool HasDuplicate(int[] nums) {
+            for (int i = 0; i < nums.Length; i++) {
+                for (int j = i + 1; j < nums.Length; j++) {
+                    if (nums[i] == nums[j]) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+    }
 ***
 HashSet<int> set = new HashSet<int>();
 set.Contains(x)

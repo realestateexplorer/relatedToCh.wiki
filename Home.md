@@ -52,7 +52,12 @@ set.Contains(x)
             return false;
         }
     }
-
+Hash Set Length
+   public class Solution {
+        public bool HasDuplicate(int[] nums) {
+            return new HashSet<int>(nums).Count < nums.Length;
+        }
+    }
 ***
 ### [Valid Anagram](https://leetcode.com/problems/valid-anagram/)
 Given two strings s and t, return true if t is an anagram of s, and false otherwise.

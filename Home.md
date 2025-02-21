@@ -10,7 +10,7 @@ Given an integer array nums, return true if any value appears at least twice in 
 HashSet<int> set = new HashSet<int>();
 set.Contains(x)
 ***
-``
+
 public class Solution {
     public bool ContainsDuplicate(int[] nums) {
         HashSet<int> set = new HashSet<int>();

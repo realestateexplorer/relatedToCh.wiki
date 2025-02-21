@@ -66,26 +66,59 @@ Hash Set Length
 Given two strings s and t, return true if t is an anagram of s, and false otherwise.
 
 An Anagram is a word or phrase formed by rearranging the letters of a different word or phrase, typically using all the original letters exactly once.
+1. Sorting
+    public class Solution {
+        public bool IsAnagram(string s, string t) {
+            if (s.Length != t.Length) {
+                return false;
+            }
+
+            char[] sSort = s.ToCharArray();
+            char[] tSort = t.ToCharArray();
+            Array.Sort(sSort);
+            Array.Sort(tSort);
+            return sSort.SequenceEqual(tSort);
+        }
+    }
 ***
+Hash Table
 Dictionary<char, int> sCounts = new Dictionary<char, int>();
 sCounts[s[i]] = 1 + (sCounts.ContainsKey(s[i]) ? sCounts[s[i]] : 0);
 ***
     public class Solution {
         public bool IsAnagram(string s, string t) {
-            if (s.Length != t.Length) return false;
-            if (s == t) return true;
-
-            Dictionary<char, int> sCounts = new Dictionary<char, int>();
-            Dictionary<char, int> tCounts = new Dictionary<char, int>();
-        
-           for (int i = 0; i < s.Length; i++) {
-                sCounts[s[i]] = 1 + (sCounts.ContainsKey(s[i]) ? sCounts[s[i]] : 0);
-                tCounts[t[i]] = 1 + (tCounts.ContainsKey(t[i]) ? tCounts[t[i]] : 0);
+           if (s.Length != t.Length) {
+                return false;
            }
 
-            foreach (char c in sCounts.Keys) {
-                int tCount = tCounts.ContainsKey(c) ? tCounts[c] : 0;
-                if (sCounts[c] != tCount) return false;
+            Dictionary<char, int> countS = new Dictionary<char, int>();
+            Dictionary<char, int> countT = new Dictionary<char, int>();
+            for (int i = 0; i < s.Length; i++) {
+                countS[s[i]] = countS.GetValueOrDefault(s[i], 0) + 1;
+                countT[t[i]] = countT.GetValueOrDefault(t[i], 0) + 1;
+            }
+            return countS.Count == countT.Count && !countS.Except(countT).Any();
+        }
+    }
+
+3. Hash Table (Optimal)
+
+    public class Solution {
+        public bool IsAnagram(string s, string t) {
+            if (s.Length != t.Length) {
+                return false;
+            }
+
+            int[] count = new int[26];
+            for (int i = 0; i < s.Length; i++) {
+                count[s[i] - 'a']++;
+                count[t[i] - 'a']--;
+            }
+
+            foreach (int val in count) {
+                if (val != 0) {
+                    return false;
+                }
             }
             return true;
         }

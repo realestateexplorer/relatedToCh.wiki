@@ -264,9 +264,11 @@ char[] hash = new char[26];
 ### [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)
 Given an integer array nums and an integer k, return the k most frequent elements. You may return the answer in any order.
 ***
+
     int[] arr = new int[k];
     var dict = new Dictionary<int, int>();
 ***
+
     public class Solution {
        public int[] TopKFrequent(int[] nums, int k) {
             int[] arr = new int[k];

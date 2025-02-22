@@ -565,66 +565,66 @@ Given two strings s and t of lengths m and n respectively, return the minimum wi
 
 The testcases will be generated such that the answer is unique.
 ***
-public class Solution
-{
-
-    public string MinWindow(string s, string t)
-
+    public class Solution
     {
-        if (string.IsNullOrEmpty(t)) return string.Empty;
 
-        var countT = new Dictionary<char, int>();
-        var window = new Dictionary<char, int>();
+        public string MinWindow(string s, string t)
 
-        foreach (var c in t)
         {
-            AddCharToDictionary(c, countT);
-        }
+            if (string.IsNullOrEmpty(t)) return string.Empty;
 
-        var have = 0;
-        var need = countT.Count;
-        var left = 0;
-        var res = new[] { -1, -1 };
-        var resultLength = int.MaxValue;
-        for (var right = 0; right < s.Length; right++)
-        {
-            var c = s[right];
-            AddCharToDictionary(c, window);
+            var countT = new Dictionary<char, int>();
+            var window = new Dictionary<char, int>();
 
-            if (countT.ContainsKey(c) && window[c] == countT[c]) have++;
-
-            while (have == need)
+            foreach (var c in t)
             {
-                // update our result
-                var windowSize = right - left + 1;
-                if (windowSize < resultLength)
-                {
-                    res = new[] { left, right };
-                    resultLength = windowSize;
-                }
-
-                // pop from the left of our window
-                window[s[left]]--;
-                if (countT.ContainsKey(s[left]) && window[s[left]] < countT[s[left]])
-                {
-                    have--;
-                }
-
-                left++;
+                AddCharToDictionary(c, countT);
             }
+
+            var have = 0;
+            var need = countT.Count;
+            var left = 0;
+            var res = new[] { -1, -1 };
+            var resultLength = int.MaxValue;
+            for (var right = 0; right < s.Length; right++)
+            {
+                var c = s[right];
+                AddCharToDictionary(c, window);
+
+                if (countT.ContainsKey(c) && window[c] == countT[c]) have++;
+
+                while (have == need)
+                {
+                    // update our result
+                    var windowSize = right - left + 1;
+                    if (windowSize < resultLength)
+                    {
+                        res = new[] { left, right };
+                        resultLength = windowSize;
+                    }
+
+                    // pop from the left of our window
+                    window[s[left]]--;
+                    if (countT.ContainsKey(s[left]) && window[s[left]] < countT[s[left]])
+                    {
+                        have--;
+                    }
+
+                    left++;
+                }
+            }
+
+            return resultLength == int.MaxValue
+               ? string.Empty
+               : s.Substring(res[0], res[1] - res[0] + 1);
         }
 
-        return resultLength == int.MaxValue
-           ? string.Empty
-           : s.Substring(res[0], res[1] - res[0] + 1);
+        private void AddCharToDictionary(char c, IDictionary<char, int> dict)
+        {
+            if (dict.ContainsKey(c)) dict[c]++;
+            else dict.Add(c, 1);
+        }
     }
-
-    private void AddCharToDictionary(char c, IDictionary<char, int> dict)
-    {
-        if (dict.ContainsKey(c)) dict[c]++;
-        else dict.Add(c, 1);
-    }
-}
 
 ## 4. Stack
 
@@ -637,26 +637,26 @@ Open brackets must be closed by the same type of brackets.
 Open brackets must be closed in the correct order.
 Every close bracket has a corresponding open bracket of the same type.
 ***
-public class Solution {
-    public bool IsValid(string s) {
-        var stack = new Stack<char>();
-        var pairs = new Dictionary<char, char>() {
-            [')'] = '(',
-            [']'] = '[',
-            ['}'] = '{'
-        };
+    public class Solution {
+        public bool IsValid(string s) {
+            var stack = new Stack<char>();
+            var pairs = new Dictionary<char, char>() {
+                [')'] = '(',
+                [']'] = '[',
+                ['}'] = '{'
+            };
 
-        foreach (char c in s) {
-            if (!pairs.ContainsKey(c)) {
-                stack.Push(c);
-            } else if (stack.Count == 0 || stack.Pop() != pairs[c]) {
-                return false;
+            foreach (char c in s) {
+                if (!pairs.ContainsKey(c)) {
+                    stack.Push(c);
+                } else if (stack.Count == 0 || stack.Pop() != pairs[c]) {
+                    return false;
+                }
             }
-        }
 
-        return stack.Count == 0;
+            return stack.Count == 0;
+        }
     }
-}
 
 ## 5. Binary Search
 ### [Find Minimum In Rotated Sorted Array](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/)
@@ -670,24 +670,25 @@ Given the sorted rotated array nums of unique elements, return the minimum eleme
 
 You must write an algorithm that runs in O(log n) time.
 ***
-public class Solution {
-    public int FindMin(int[] nums) {
-        int left = 0, right = nums.Length - 1;
-        while (left <= right) {
-            if (nums[left] <= nums[right]) {
-                return nums[left];
+    public class Solution {
+        public int FindMin(int[] nums) {
+            int left = 0, right = nums.Length - 1;
+            while (left <= right) {
+                if (nums[left] <= nums[right]) {
+                    return nums[left];
+                }
+                int mid = (left + right) / 2;
+                if (nums[mid] >= nums[left]) {
+                    left = mid + 1;
+                }
+                else {
+                    right = mid;
+                }
             }
-            int mid = (left + right) / 2;
-            if (nums[mid] >= nums[left]) {
-                left = mid + 1;
-            }
-            else {
-                right = mid;
-            }
+            return 0;
         }
-        return 0;
     }
-}
+
 ### [Search In Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/)
 There is an integer array nums sorted in ascending order (with distinct values).
 
@@ -696,63 +697,64 @@ Prior to being passed to your function, nums is possibly rotated at an unknown p
 Given the array nums after the possible rotation and an integer target, return the index of target if it is in nums, or -1 if it is not in nums.
 
 You must write an algorithm with O(log n) runtime complexity.
-public class Solution {
-    public int Search(int[] nums, int target) {
-        int low = 0;
-        int high = nums.Length - 1;
+***
+    public class Solution {
+        public int Search(int[] nums, int target) {
+            int low = 0;
+            int high = nums.Length - 1;
         
-        while(low <= high) {
-            var mid = (low + high) / 2;
+            while(low <= high) {
+                var mid = (low + high) / 2;
             
-            if(nums[mid] == target) {
-                return mid;
-            } else if(nums[low] <= nums[mid]) {
-                if(target > nums[mid] ||  target < nums[low]) 
-                    low = mid + 1;
-                else high = mid - 1;
-            } else {
-                if(target < nums[mid] || target > nums[high]) 
-                    high = mid - 1;
-                else low = mid + 1;
+                if(nums[mid] == target) {
+                    return mid;
+                } else if(nums[low] <= nums[mid]) {
+                    if(target > nums[mid] ||  target < nums[low]) 
+                        low = mid + 1;
+                    else high = mid - 1;
+                } else {
+                    if(target < nums[mid] || target > nums[high]) 
+                        high = mid - 1;
+                    else low = mid + 1;
+                }
             }
+        
+        
+            return -1;
         }
-        
-        
-        return -1;
     }
-}
 
 ## 6. Linked List
 ### [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/)
 Given the head of a singly linked list, reverse the list, and return the reversed list.
 ***
-/**
- * Definition for singly-linked list.
- * public class ListNode {
- *     public int val;
- *     public ListNode next;
- *     public ListNode(int val=0, ListNode next=null) {
- *         this.val = val;
- *         this.next = next;
- *     }
- * }
- */
-public class Solution
-{
-    public ListNode ReverseList(ListNode head)
+    /**
+     * Definition for singly-linked list.
+     * public class ListNode {
+     *     public int val;
+     *     public ListNode next;
+     *     public ListNode(int val=0, ListNode next=null) {
+     *         this.val = val;
+     *         this.next = next;
+     *     }
+     * }
+     */
+    public class Solution
     {
-        ListNode prev = null, curr = head;
-
-        while (curr != null)
+        public ListNode ReverseList(ListNode head)
         {
-            var temp = curr.next;
-            curr.next = prev;
-            prev = curr;
-            curr = temp;
+            ListNode prev = null, curr = head;
+
+            while (curr != null)
+            {
+                var temp = curr.next;
+                curr.next = prev;
+                prev = curr;
+                curr = temp;
+            }
+            return prev;
         }
-        return prev;
     }
-}
 ### [Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/)
 
 
@@ -762,102 +764,104 @@ Merge the two lists in a one sorted list. The list should be made by splicing to
 
 Return the head of the merged linked list.
 ***
-/**
- * Definition for singly-linked list.
- * public class ListNode {
- *     public int val;
- *     public ListNode next;
- *     public ListNode(int val=0, ListNode next=null) {
- *         this.val = val;
- *         this.next = next;
- *     }
- * }
- */
-public class Solution {
-    public ListNode MergeTwoLists(ListNode list1, ListNode list2) {
-        var dummy = new ListNode();
-        var tail = dummy;
+    /**
+     * Definition for singly-linked list.
+     * public class ListNode {
+     *     public int val;
+     *     public ListNode next;
+     *     public ListNode(int val=0, ListNode next=null) {
+     *         this.val = val;
+     *         this.next = next;
+     *     }
+     * }
+     */
+    public class Solution {
+        public ListNode MergeTwoLists(ListNode list1, ListNode list2) {
+            var dummy = new ListNode();
+            var tail = dummy;
         
-        while(list1 is not null && list2 is not null) {
-            if(list1.val < list2.val) {
+            while(list1 is not null && list2 is not null) {
+                if(list1.val < list2.val) {
+                    tail.next = list1;
+                    list1 = list1.next;
+                }
+                else {
+                    tail.next = list2;
+                    list2 = list2.next;
+                }
+                tail = tail.next;
+            }
+        
+            if(list1 is not null)
                 tail.next = list1;
-                list1 = list1.next;
-            }
-            else {
+            else if(list2 is not null)
                 tail.next = list2;
-                list2 = list2.next;
-            }
-            tail = tail.next;
+        
+            return dummy.next;
         }
-        
-        if(list1 is not null)
-            tail.next = list1;
-        else if(list2 is not null)
-            tail.next = list2;
-        
-        return dummy.next;
     }
-}
 
 ## 7. Trees
 ### [Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/)
 Given the root of a binary tree, invert the tree, and return its root.
-
-/**
- * Definition for a binary tree node.
- * public class TreeNode {
- *     public int val;
- *     public TreeNode left;
- *     public TreeNode right;
- *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
- *         this.val = val;
- *         this.left = left;
- *         this.right = right;
- *     }
- * }
- */
-public class Solution
-{
-    public TreeNode InvertTree(TreeNode root)
+***
+    /**
+     * Definition for a binary tree node.
+     * public class TreeNode {
+     *     public int val;
+     *     public TreeNode left;
+     *     public TreeNode right;
+     *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+     *         this.val = val;
+     *         this.left = left;
+     *         this.right = right;
+     *     }
+     * }
+     */
+    public class Solution
     {
-        if (root == null) return null;
+        public TreeNode InvertTree(TreeNode root)
+        {
+            if (root == null) return null;
 
-        var tmp = root.left;
-        root.left = root.right;
-        root.right = tmp;
+            var tmp = root.left;
+            root.left = root.right;
+            root.right = tmp;
 
-        InvertTree(root.left);
-        InvertTree(root.right);
+            InvertTree(root.left);
+            InvertTree(root.right);
 
-        return root;
+            return root;
+        }
     }
-}
 ### [Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/)
 Given the root of a binary tree, return its maximum depth.
 
 A binary tree's maximum depth is the number of nodes along the longest path from the root node down to the farthest leaf node.
-/**
- * Definition for a binary tree node.
- * public class TreeNode {
- *     public int val;
- *     public TreeNode left;
- *     public TreeNode right;
- *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
- *         this.val = val;
- *         this.left = left;
- *         this.right = right;
- *     }
- * }
- */
-public class Solution
-{
-    public int MaxDepth(TreeNode root)
+***
+    /**
+     * Definition for a binary tree node.
+     * public class TreeNode {
+     *     public int val;
+     *     public TreeNode left;
+     *     public TreeNode right;
+     *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+     *         this.val = val;
+     *         this.left = left;
+     *         this.right = right;
+     *     }
+     * }
+     */
+    public class Solution
     {
-        if (root == null) return 0;
+        public int MaxDepth(TreeNode root)
+        {
+            if (root == null) return 0;
 
-        return 1 + Math.Max(MaxDepth(root.left), MaxDepth(root.right));
+            return 1 + Math.Max(MaxDepth(root.left), MaxDepth(root.right));
+        }
     }
-}
+
 ### [Same Tree](https://leetcode.com/problems/same-tree/)
 Given the roots of two binary trees p and q, write a function to check if they are the same or not.
 

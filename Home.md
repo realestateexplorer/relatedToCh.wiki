@@ -364,28 +364,28 @@ Given an unsorted array of integers nums, return the length of the longest conse
 
 You must write an algorithm that runs in O(n) time.
 ***
-public class Solution {
-    public int LongestConsecutive(int[] nums) {
-        if (nums.Length < 2) return nums.Length;
+    public class Solution {
+        public int LongestConsecutive(int[] nums) {
+            if (nums.Length < 2) return nums.Length;
         
-        var set = new HashSet<int>(nums);
-        var longest = 0;
-        foreach (var n in set)
-        {
-            if (!set.Contains(n-1))
+            var set = new HashSet<int>(nums);
+            var longest = 0;
+            foreach (var n in set)
             {
-                var length = 0;
-                while (set.Contains(n+length))
+                if (!set.Contains(n-1))
                 {
-                    length++;
-                    longest = Math.Max(longest, length);
+                    var length = 0;
+                    while (set.Contains(n+length))
+                    {
+                        length++;
+                        longest = Math.Max(longest, length);
+                    }
                 }
             }
-        }
         
-        return longest;
+            return longest;
+        }
     }
-}
 
 
 ## 2. Two Pointers
@@ -395,64 +395,64 @@ A phrase is a palindrome if, after converting all uppercase letters into lowerca
 
 Given a string s, return true if it is a palindrome, or false otherwise.
 ***
-public class Solution {
-    public bool IsPalindrome(string s) {
-        int left = 0;
-        int right = s.Length - 1;
+    public class Solution {
+        public bool IsPalindrome(string s) {
+            int left = 0;
+            int right = s.Length - 1;
 
-        while (left < right) {
-            if (!char.IsLetterOrDigit(s[left])) {
-                left++;
-            } else if (!char.IsLetterOrDigit(s[right])) {
-                right--;
-            } else {
-                if (char.ToLower(s[left]) != char.ToLower(s[right])) {
-                    return false;
+            while (left < right) {
+                if (!char.IsLetterOrDigit(s[left])) {
+                    left++;
+                } else if (!char.IsLetterOrDigit(s[right])) {
+                    right--;
+                } else {
+                    if (char.ToLower(s[left]) != char.ToLower(s[right])) {
+                        return false;
+                    }
+                    left++;
+                    right--;
                 }
-                left++;
-                right--;
             }
+            return true;
         }
-        return true;
     }
-}
 
 ### [3Sum](https://leetcode.com/problems/3sum/)
 Given an integer array nums, return all the triplets [nums[i], nums[j], nums[k]] such that i != j, i != k, and j != k, and nums[i] + nums[j] + nums[k] == 0.
 
 Notice that the solution set must not contain duplicate triplets.
 ***
-public class Solution {
-    public IList<IList<int>> ThreeSum(int[] nums) {
-        List<IList<int>> res = new List<IList<int>>();
-        int left, right;
-        Array.Sort(nums);
+    public class Solution {
+        public IList<IList<int>> ThreeSum(int[] nums) {
+            List<IList<int>> res = new List<IList<int>>();
+            int left, right;
+            Array.Sort(nums);
         
-        for(int i = 0; i < nums.Length; i++){
-            if(i > 0 && nums[i] == nums[i-1]){
-                continue;
-            }
+            for(int i = 0; i < nums.Length; i++){
+                if(i > 0 && nums[i] == nums[i-1]){
+                    continue;
+                }
             
-            left = i+1;
-            right = nums.Length-1;
+                left = i+1;
+                right = nums.Length-1;
             
-            while(left < right){
-                if(nums[i] + nums[left] + nums[right] > 0){
-                    right--;                    
-                }else if(nums[i] + nums[left] + nums[right] < 0){
-                    left++;
-                }else {
-                    res.Add(new List<int> {nums[i], nums[left], nums[right]});
-                    left++;
-                    while(nums[left] == nums[left-1] && left < right){
+                while(left < right){
+                    if(nums[i] + nums[left] + nums[right] > 0){
+                        right--;                    
+                    }else if(nums[i] + nums[left] + nums[right] < 0){
                         left++;
+                    }else {
+                        res.Add(new List<int> {nums[i], nums[left], nums[right]});
+                        left++;
+                        while(nums[left] == nums[left-1] && left < right){
+                            left++;
+                        }
                     }
                 }
             }
+            return res;
         }
-        return res;
     }
-}
 
 ### [Container With Most Water](https://leetcode.com/problems/container-with-most-water/)
 You are given an integer array height of length n. There are n vertical lines drawn such that the two endpoints of the ith line are (i, 0) and (i, height[i]).
@@ -463,25 +463,25 @@ Return the maximum amount of water a container can store.
 
 Notice that you may not slant the container.
 ***
-public class Solution {
-    public int MaxArea(int[] height) {
-        int res = 0, area = 0, left = 0, right = height.Length-1;
+    public class Solution {
+        public int MaxArea(int[] height) {
+            int res = 0, area = 0, left = 0, right = height.Length-1;
         
-        while (left < right){
+            while (left < right){
            
-            area = (Math.Min(height[left], height[right])) * (right - left);
-            res = Math.Max(area, res);
+                area = (Math.Min(height[left], height[right])) * (right - left);
+                res = Math.Max(area, res);
             
-            if(height[left] < height[right]){
-                left++;
-            }else{
-                right--;
+                if(height[left] < height[right]){
+                    left++;
+                }else{
+                    right--;
+                }
+            
             }
-            
+            return res;
         }
-        return res;
     }
-}
 
 
 ## 3 Sliding Window
@@ -494,70 +494,71 @@ Return the maximum profit you can achieve from this transaction. If you cannot a
 
 ***
 
-public class Solution {
-    public int MaxProfit(int[] prices) {
-        int maxProfit = 0;
-        int minPrice = prices[0];
+    public class Solution {
+        public int MaxProfit(int[] prices) {
+            int maxProfit = 0;
+            int minPrice = prices[0];
 
-        for (int i = 1; i < prices.Length; i++) {
-            int currPrice = prices[i];
-            minPrice = Math.Min(minPrice, currPrice);
-            maxProfit = Math.Max(maxProfit, currPrice - minPrice);
+            for (int i = 1; i < prices.Length; i++) {
+                int currPrice = prices[i];
+                minPrice = Math.Min(minPrice, currPrice);
+                maxProfit = Math.Max(maxProfit, currPrice - minPrice);
+            }
+            return maxProfit;
         }
-        return maxProfit;
     }
-}
 
 ### [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)
 Longest Substring Without Repeating Characters
 https://leetcode.com/problems/longest-substring-without-repeating-characters/
 
 Given a string s, find the length of the longest substring without repeating characters.
-public class Solution {
-    public int LengthOfLongestSubstring(string s) {
-        int leftPointer = 0, rightPointer = 0, maxLength = 0;
-        HashSet<int> chars = new HashSet<int>();
+    public class Solution {
+        public int LengthOfLongestSubstring(string s) {
+            int leftPointer = 0, rightPointer = 0, maxLength = 0;
+            HashSet<int> chars = new HashSet<int>();
 
-        while (rightPointer < s.Length) {
-            char currChar = s[rightPointer];
-            if (chars.Contains(currChar)) { // Move left pointer until all duplicate chars removed
-                chars.Remove(s[leftPointer]);
-                leftPointer++;
-            } else {
-                chars.Add(currChar);
-                maxLength = Math.Max(maxLength, rightPointer - leftPointer + 1);
-                rightPointer++;
+            while (rightPointer < s.Length) {
+                char currChar = s[rightPointer];
+                if (chars.Contains(currChar)) { // Move left pointer until all duplicate chars removed
+                    chars.Remove(s[leftPointer]);
+                    leftPointer++;
+                } else {
+                    chars.Add(currChar);
+                    maxLength = Math.Max(maxLength, rightPointer - leftPointer + 1);
+                    rightPointer++;
+                }
             }
+            return maxLength;
         }
-        return maxLength;
     }
-}
 
 ### [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/)
 You are given a string s and an integer k. You can choose any character of the string and change it to any other uppercase English character. You can perform this operation at most k times.
 
 Return the length of the longest substring containing the same letter you can get after performing the above operations.
-public class Solution {
-    public int CharacterReplacement(string s, int k) {
-        int left = 0, maxLength = 0;
-        int mostFrequentLetterCount = 0; // Count of most frequent letter in the window
-        int[] charCounts = new int[26]; // Counts per letter
+***
+    public class Solution {
+        public int CharacterReplacement(string s, int k) {
+            int left = 0, maxLength = 0;
+            int mostFrequentLetterCount = 0; // Count of most frequent letter in the window
+            int[] charCounts = new int[26]; // Counts per letter
 
-        for (int right = 0; right < s.Length; right++) {
-            charCounts[s[right] - 'A']++;
-            mostFrequentLetterCount = Math.Max(mostFrequentLetterCount, charCounts[s[right] - 'A']);
+            for (int right = 0; right < s.Length; right++) {
+                charCounts[s[right] - 'A']++;
+                mostFrequentLetterCount = Math.Max(mostFrequentLetterCount, charCounts[s[right] - 'A']);
 
-            int lettersToChange = (right - left + 1) - mostFrequentLetterCount;
-            if (lettersToChange > k) { // Window is invalid, decrease char count and move left pointer
-                charCounts[s[left] - 'A']--;
-                left++;
+                int lettersToChange = (right - left + 1) - mostFrequentLetterCount;
+                if (lettersToChange > k) { // Window is invalid, decrease char count and move left pointer
+                    charCounts[s[left] - 'A']--;
+                    left++;
+                }
+
+                maxLength = Math.Max(maxLength, (right - left + 1));
             }
-
-            maxLength = Math.Max(maxLength, (right - left + 1));
+            return maxLength;
         }
-        return maxLength;
     }
-}
 
 ### [Minimum Window Substring](https://leetcode.com/problems/minimum-window-substring/)
 Given two strings s and t of lengths m and n respectively, return the minimum window substring of s such that every character in t (including duplicates) is included in the window. If there is no such substring, return the empty string "".

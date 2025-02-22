@@ -264,8 +264,8 @@ char[] hash = new char[26];
 ### [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)
 Given an integer array nums and an integer k, return the k most frequent elements. You may return the answer in any order.
 ***
-int[] arr = new int[k];
-var dict = new Dictionary<int, int>();
+    int[] arr = new int[k];
+    var dict = new Dictionary<int, int>();
 ***
     public class Solution {
        public int[] TopKFrequent(int[] nums, int k) {
@@ -304,7 +304,7 @@ The product of any prefix or suffix of nums is guaranteed to fit in a 32-bit int
 
 You must write an algorithm that runs in O(n) time and without using the division operation.
 ***
-int[] res = new int[nums.Length];    
+    int[] res = new int[nums.Length];    
 ***
     public class Solution {
         public int[] ProductExceptSelf(int[] nums) {
@@ -329,9 +329,9 @@ Design an algorithm to encode a list of strings to a string. The encoded string 
 
 Please implement encode and decode
 ***
-return string.Concat(strs.SelectMany(s=>  $"{s.Length}#{s}"));
-var res = new List<string>();
-int.TryParse(s.Substring(i, j-i), out var len);
+    return string.Concat(strs.SelectMany(s=>  $"{s.Length}#{s}"));
+    var res = new List<string>();
+    int.TryParse(s.Substring(i, j-i), out var len);
 ***
     public class Codec {
 

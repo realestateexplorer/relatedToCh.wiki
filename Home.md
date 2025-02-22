@@ -861,64 +861,65 @@ public class Solution
 Given the roots of two binary trees p and q, write a function to check if they are the same or not.
 
 Two binary trees are considered the same if they are structurally identical, and the nodes have the same value.
-/**
- * Definition for a binary tree node.
- * public class TreeNode {
- *     public int val;
- *     public TreeNode left;
- *     public TreeNode right;
- *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
- *         this.val = val;
- *         this.left = left;
- *         this.right = right;
- *     }
- * }
- */
-public class Solution {
-    public bool IsSameTree(TreeNode p, TreeNode q) {
-        if (p == null || q == null)
-            return p == q;
+***
+    /**
+     * Definition for a binary tree node.
+     * public class TreeNode {
+     *     public int val;
+     *     public TreeNode left;
+     *     public TreeNode right;
+     *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+     *         this.val = val;
+     *         this.left = left;
+     *         this.right = right;
+     *     }
+     * }
+     */
+    public class Solution {
+        public bool IsSameTree(TreeNode p, TreeNode q) {
+            if (p == null || q == null)
+                return p == q;
         
-        return
-            p.val == q.val &&
-            IsSameTree(p.left, q.left) &&
-            IsSameTree(p.right, q.right);
+            return
+                p.val == q.val &&
+                IsSameTree(p.left, q.left) &&
+                IsSameTree(p.right, q.right);
+        }
     }
-}
 ### [Subtree of Another Tree](https://leetcode.com/problems/subtree-of-another-tree/)
 Given the roots of two binary trees root and subRoot, return true if there is a subtree of root with the same structure and node values of subRoot and false otherwise.
 
 A subtree of a binary tree tree is a tree that consists of a node in tree and all of this node's descendants. The tree tree could also be considered as a subtree of itself.
+***
+    /**
+     * Definition for a binary tree node.
+     * public class TreeNode {
+     *     public int val;
+     *     public TreeNode left;
+     *     public TreeNode right;
+     *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+     *         this.val = val;
+     *         this.left = left;
+     *         this.right = right;
+     *     }
+     * }
+     */
+    public class Solution {
+        public bool IsSubtree(TreeNode root, TreeNode subRoot) {
+            if (root == null) return root == subRoot;
+            if (root.val == subRoot?.val && IsSameTree(root, subRoot)) return true;
 
-/**
- * Definition for a binary tree node.
- * public class TreeNode {
- *     public int val;
- *     public TreeNode left;
- *     public TreeNode right;
- *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
- *         this.val = val;
- *         this.left = left;
- *         this.right = right;
- *     }
- * }
- */
-public class Solution {
-    public bool IsSubtree(TreeNode root, TreeNode subRoot) {
-        if (root == null) return root == subRoot;
-        if (root.val == subRoot?.val && IsSameTree(root, subRoot)) return true;
+            return IsSubtree(root.left, subRoot) || IsSubtree(root.right, subRoot);
+        }
 
-        return IsSubtree(root.left, subRoot) || IsSubtree(root.right, subRoot);
+        public bool IsSameTree(TreeNode p, TreeNode q) {
+            if (p == null || q == null) return p == q;
+
+            return p.val == q.val 
+                && IsSameTree(p.left, q.left) 
+                && IsSameTree(p.right, q.right);
+        }
     }
-
-    public bool IsSameTree(TreeNode p, TreeNode q) {
-        if (p == null || q == null) return p == q;
-
-        return p.val == q.val 
-            && IsSameTree(p.left, q.left) 
-            && IsSameTree(p.right, q.right);
-    }
-}
 
 
 ## 8. Tries
@@ -937,14 +938,15 @@ Note:
 
 Note that in some languages, such as Java, there is no unsigned integer type. In this case, the input will be given as a signed integer type. It should not affect your implementation, as the integer's internal binary representation is the same, whether it is signed or unsigned.
 In Java, the compiler represents the signed integers using 2's complement notation. Therefore, in Example 3, the input represents the signed integer. -3.
-public class Solution {
-    public int HammingWeight(uint n) {
-        var binary = Convert.ToString(n, 2);
-        var hammingWeight = 0;
-        for (int i = 0; i < binary.Length; i++)
-        {
-            hammingWeight += binary[i] - '0';
+***
+    public class Solution {
+        public int HammingWeight(uint n) {
+            var binary = Convert.ToString(n, 2);
+            var hammingWeight = 0;
+            for (int i = 0; i < binary.Length; i++)
+            {
+                hammingWeight += binary[i] - '0';
+            }
+            return hammingWeight;
         }
-        return hammingWeight;
     }
-}

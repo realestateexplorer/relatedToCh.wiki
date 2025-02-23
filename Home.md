@@ -1018,15 +1018,614 @@ Note: A board does not need to be full or be solvable to be valid.
 ### Two Sum II Input Array Is Sorted | Medium |  
 ### 3Sum | Medium |  
 ### Container With Most Water | Medium |  
-### Trapping Rain Water | Hard |  
+### Trapping Rain Water | Hard |
+1. Brute Force
+public class Solution {
+    public int Trap(int[] height) {
+        if (height == null || height.Length == 0) {
+            return 0;
+        }
+        int n = height.Length;
+        int res = 0;
+
+        for (int i = 0; i < n; i++) {
+            int leftMax = height[i];
+            int rightMax = height[i];
+
+            for (int j = 0; j < i; j++) {
+                leftMax = Math.Max(leftMax, height[j]);
+            }
+            for (int j = i + 1; j < n; j++) {
+                rightMax = Math.Max(rightMax, height[j]);
+            }
+
+            res += Math.Min(leftMax, rightMax) - height[i];
+        }
+
+        return res;
+    }
+}
+2. Prefix & Suffix Arrays
+public class Solution {
+    public int Trap(int[] height) {
+        int n = height.Length;
+        if (n == 0) {
+            return 0;
+        }
+
+        int[] leftMax = new int[n];
+        int[] rightMax = new int[n];
+
+        leftMax[0] = height[0];
+        for (int i = 1; i < n; i++) {
+            leftMax[i] = Math.Max(leftMax[i - 1], height[i]);
+        }
+
+        rightMax[n - 1] = height[n - 1];
+        for (int i = n - 2; i >= 0; i--) {
+            rightMax[i] = Math.Max(rightMax[i + 1], height[i]);
+        }
+
+        int res = 0;
+        for (int i = 0; i < n; i++) {
+            res += Math.Min(leftMax[i], rightMax[i]) - height[i];
+        }
+        return res;
+    }
+}
+3. Stack
+public class Solution {
+    public int Trap(int[] height) {
+        if (height.Length == 0) {
+            return 0;
+        }
+
+        Stack<int> stack = new Stack<int>();
+        int res = 0;
+
+        for (int i = 0; i < height.Length; i++) {
+            while (stack.Count > 0 && height[i] >= height[stack.Peek()]) {
+                int mid = height[stack.Pop()];
+                if (stack.Count > 0) {
+                    int right = height[i];
+                    int left = height[stack.Peek()];
+                    int h = Math.Min(right, left) - mid;
+                    int w = i - stack.Peek() - 1;
+                    res += h * w;
+                }
+            }
+            stack.Push(i);
+        }
+        return res;
+    }
+}
+4. Two Pointers
+public class Solution {
+    public int Trap(int[] height) {
+        if (height == null || height.Length == 0) {
+            return 0;
+        }
+
+        int l = 0, r = height.Length - 1;
+        int leftMax = height[l], rightMax = height[r];
+        int res = 0;
+        while (l < r) {
+            if (leftMax < rightMax) {
+                l++;
+                leftMax = Math.Max(leftMax, height[l]);
+                res += leftMax - height[l];
+            } else {
+                r--;
+                rightMax = Math.Max(rightMax, height[r]);
+                res += rightMax - height[r];
+            }
+        }
+        return res;
+    }
+}
+
 ### Best Time to Buy And Sell Stock | Easy |  
 ### Longest Substring Without Repeating Characters | Medium |  
-### Longest Repeating Character Replacement | Medium |  
-### Permutation In String | Medium |  
+Given a string s, find the length of the longest substring without duplicate characters.
+
+A substring is a contiguous sequence of characters within a string.
+
+Example 1:
+
+Input: s = "zxyzxyz"
+
+Output: 3
+Explanation: The string "xyz" is the longest without duplicate characters.
+
+Example 2:
+
+Input: s = "xxxx"
+
+Output: 1
+Constraints:
+
+0 <= s.length <= 1000
+s may consist of printable ASCII characters.
+1. Brute Force
+public class Solution {
+    public int LengthOfLongestSubstring(string s) {
+        int res = 0;
+        for (int i = 0; i < s.Length; i++) {
+            HashSet<char> charSet = new HashSet<char>();
+            for (int j = i; j < s.Length; j++) {
+                if (charSet.Contains(s[j])) {
+                    break;
+                }
+                charSet.Add(s[j]);
+            }
+            res = Math.Max(res, charSet.Count);
+        }
+        return res;
+    }
+}
+2. Sliding Window
+public class Solution {
+    public int LengthOfLongestSubstring(string s) {
+        HashSet<char> charSet = new HashSet<char>();
+        int l = 0;
+        int res = 0;
+
+        for (int r = 0; r < s.Length; r++) {
+            while (charSet.Contains(s[r])) {
+                charSet.Remove(s[l]);
+                l++;
+            }
+            charSet.Add(s[r]);
+            res = Math.Max(res, r - l + 1);
+        }
+        return res;
+    }
+}
+3. Sliding Window (Optimal)
+public class Solution {
+    public int LengthOfLongestSubstring(string s) {
+        Dictionary<char, int> mp = new Dictionary<char, int>();
+        int l = 0, res = 0;
+        
+        for (int r = 0; r < s.Length; r++) {
+            if (mp.ContainsKey(s[r])) {
+                l = Math.Max(mp[s[r]] + 1, l);
+            }
+            mp[s[r]] = r;
+            res = Math.Max(res, r - l + 1);
+        }
+        return res;
+    }
+}
+### Longest Repeating Character Replacement | Medium |
+You are given a string s consisting of only uppercase english characters and an integer k. You can choose up to k characters of the string and replace them with any other uppercase English character.
+
+After performing at most k replacements, return the length of the longest substring which contains only one distinct character.
+
+Example 1:
+
+Input: s = "XYYX", k = 2
+
+Output: 4
+Explanation: Either replace the 'X's with 'Y's, or replace the 'Y's with 'X's.
+
+Example 2:
+
+Input: s = "AAABABB", k = 1
+
+Output: 5
+Constraints:
+
+1 <= s.length <= 1000
+0 <= k <= s.length
+1. Brute Force
+public class Solution {
+    public int CharacterReplacement(string s, int k) {
+        int res = 0;
+        for (int i = 0; i < s.Length; i++) {
+            Dictionary<char, int> count = new Dictionary<char, int>();
+            int maxf = 0;
+            for (int j = i; j < s.Length; j++) {
+                if (count.ContainsKey(s[j])) {
+                    count[s[j]]++;
+                } else {
+                    count[s[j]] = 1;
+                }
+                maxf = Math.Max(maxf, count[s[j]]);
+                if ((j - i + 1) - maxf <= k) {
+                    res = Math.Max(res, j - i + 1);
+                }
+            }
+        }
+        return res;
+    }
+}
+2. Sliding Window
+public class Solution {
+    public int CharacterReplacement(string s, int k) {
+        int res = 0;
+        HashSet<char> charSet = new HashSet<char>(s);
+
+        foreach (char c in charSet) {
+            int count = 0, l = 0;
+            for (int r = 0; r < s.Length; r++) {
+                if (s[r] == c) {
+                    count++;
+                }
+
+                while ((r - l + 1) - count > k) {
+                    if (s[l] == c) {
+                        count--;
+                    }
+                    l++;
+                }
+
+                res = Math.Max(res, r - l + 1);
+            }
+        }
+        return res;
+    }
+}
+3. Sliding Window (Optimal)
+public class Solution {
+    public int CharacterReplacement(string s, int k) {
+        Dictionary<char, int> count = new Dictionary<char, int>();
+        int res = 0;
+
+        int l = 0, maxf = 0;
+        for (int r = 0; r < s.Length; r++) {
+            if (count.ContainsKey(s[r])) {
+                count[s[r]]++;
+            } else {
+                count[s[r]] = 1;
+            }
+            maxf = Math.Max(maxf, count[s[r]]);
+
+            while ((r - l + 1) - maxf > k) {
+                count[s[l]]--;
+                l++;
+            }
+            res = Math.Max(res, r - l + 1);
+        }
+
+        return res;
+    }
+}
+### Permutation In String | Medium |
+You are given two strings s1 and s2.
+
+Return true if s2 contains a permutation of s1, or false otherwise. That means if a permutation of s1 exists as a substring of s2, then return true.
+
+Both strings only contain lowercase letters.
+
+Example 1:
+
+Input: s1 = "abc", s2 = "lecabee"
+
+Output: true
+Explanation: The substring "cab" is a permutation of "abc" and is present in "lecabee".
+
+Example 2:
+
+Input: s1 = "abc", s2 = "lecaabee"
+
+Output: false
+Constraints:
+
+1 <= s1.length, s2.length <= 1000
+1. Brute Force
+public class Solution {
+    public bool CheckInclusion(string s1, string s2) {
+        char[] s1Arr = s1.ToCharArray();
+        Array.Sort(s1Arr);
+        string sortedS1 = new string(s1Arr);
+
+        for (int i = 0; i < s2.Length; i++) {
+            for (int j = i; j < s2.Length; j++) {
+                char[] subStrArr = s2.Substring(i, j - i + 1).ToCharArray();
+                Array.Sort(subStrArr);
+                string sortedSubStr = new string(subStrArr);
+
+                if (sortedSubStr == sortedS1) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+2. Hash Table
+public class Solution {
+    public bool CheckInclusion(string s1, string s2) {
+        Dictionary<char, int> count1 = new Dictionary<char, int>();
+        foreach (char c in s1) {
+            if (count1.ContainsKey(c)) {
+                count1[c]++;
+            } else {
+                count1[c] = 1;
+            }
+        }
+
+        int need = count1.Count;
+        for (int i = 0; i < s2.Length; i++) {
+            Dictionary<char, int> count2 = new Dictionary<char, int>();
+            int cur = 0;
+            for (int j = i; j < s2.Length; j++) {
+                char c = s2[j];
+                if (count2.ContainsKey(c)) {
+                    count2[c]++;
+                } else {
+                    count2[c] = 1;
+                }
+
+                if (!count1.ContainsKey(c) || count1[c] < count2[c]) {
+                    break;
+                }
+
+                if (count1[c] == count2[c]) {
+                    cur++;
+                }
+
+                if (cur == need) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+3. Sliding Window
+public class Solution {
+    public bool CheckInclusion(string s1, string s2) {
+        if (s1.Length > s2.Length) {
+            return false;
+        }
+
+        int[] s1Count = new int[26];
+        int[] s2Count = new int[26];
+        for (int i = 0; i < s1.Length; i++) {
+            s1Count[s1[i] - 'a']++;
+            s2Count[s2[i] - 'a']++;
+        }
+
+        int matches = 0;
+        for (int i = 0; i < 26; i++) {
+            if (s1Count[i] == s2Count[i]) {
+                matches++;
+            }
+        }
+
+        int l = 0;
+        for (int r = s1.Length; r < s2.Length; r++) {
+            if (matches == 26) {
+                return true;
+            }
+
+            int index = s2[r] - 'a';
+            s2Count[index]++;
+            if (s1Count[index] == s2Count[index]) {
+                matches++;
+            } else if (s1Count[index] + 1 == s2Count[index]) {
+                matches--;
+            }
+
+            index = s2[l] - 'a';
+            s2Count[index]--;
+            if (s1Count[index] == s2Count[index]) {
+                matches++;
+            } else if (s1Count[index] - 1 == s2Count[index]) {
+                matches--;
+            }
+            l++;
+        }
+
+        return matches == 26;
+    }
+}
+
 ### Minimum Window Substring | Hard |  
 ### Sliding Window Maximum | Hard |  
-### Valid Parentheses | Easy |  
-### Min Stack | Medium |  
+### Valid Parentheses | Easy |
+You are given a string s consisting of the following characters: '(', ')', '{', '}', '[' and ']'.
+
+The input string s is valid if and only if:
+
+Every open bracket is closed by the same type of close bracket.
+Open brackets are closed in the correct order.
+Every close bracket has a corresponding open bracket of the same type.
+Return true if s is a valid string, and false otherwise.
+
+Example 1:
+
+Input: s = "[]"
+
+Output: true
+Example 2:
+
+Input: s = "([{}])"
+
+Output: true
+Example 3:
+
+Input: s = "[(])"
+
+Output: false
+Explanation: The brackets are not closed in the correct order.
+
+Constraints:
+
+1 <= s.length <= 1000
+1. Brute Force
+public class Solution {
+    public bool IsValid(string s) {
+        while (s.Contains("()") || s.Contains("{}") || s.Contains("[]")) {
+            s = s.Replace("()", "");
+            s = s.Replace("{}", "");
+            s = s.Replace("[]", "");
+        }
+        return s == "";
+    }
+}
+2. Stack
+public class Solution {
+    public bool IsValid(string s) {
+        Stack<char> stack = new Stack<char>();
+        Dictionary<char, char> closeToOpen = new Dictionary<char, char> {
+            { ')', '(' },
+            { ']', '[' },
+            { '}', '{' }
+        };
+
+        foreach (char c in s) {
+            if (closeToOpen.ContainsKey(c)) {
+                if (stack.Count > 0 && stack.Peek() == closeToOpen[c]) {
+                    stack.Pop();
+                } else {
+                    return false;
+                }
+            } else {
+                stack.Push(c);
+            }
+        }
+        return stack.Count == 0;
+    }
+}
+### Min Stack | Medium | 
+Design a stack class that supports the push, pop, top, and getMin operations.
+
+MinStack() initializes the stack object.
+void push(int val) pushes the element val onto the stack.
+void pop() removes the element on the top of the stack.
+int top() gets the top element of the stack.
+int getMin() retrieves the minimum element in the stack.
+Each function should run in 
+O
+(
+1
+)
+O(1) time.
+
+Example 1:
+
+Input: ["MinStack", "push", 1, "push", 2, "push", 0, "getMin", "pop", "top", "getMin"]
+
+Output: [null,null,null,null,0,null,2,1]
+
+Explanation:
+MinStack minStack = new MinStack();
+minStack.push(1);
+minStack.push(2);
+minStack.push(0);
+minStack.getMin(); // return 0
+minStack.pop();
+minStack.top();    // return 2
+minStack.getMin(); // return 1
+Constraints:
+
+-2^31 <= val <= 2^31 - 1.
+pop, top and getMin will always be called on non-empty stacks.
+1. Brute Force
+public class MinStack {
+    private Stack<int> stack;
+
+    public MinStack() {
+        stack = new Stack<int>();
+    }
+    
+    public void Push(int val) {
+        stack.Push(val);
+    }
+    
+    public void Pop() {
+        stack.Pop();
+    }
+    
+    public int Top() {
+        return stack.Peek();
+    }
+    
+    public int GetMin() {
+        Stack<int> tmp = new Stack<int>();
+        int mini = stack.Peek();
+
+        while (stack.Count > 0) {
+            mini = System.Math.Min(mini, stack.Peek());
+            tmp.Push(stack.Pop());
+        }
+        
+        while (tmp.Count > 0) {
+            stack.Push(tmp.Pop());
+        }
+        
+        return mini;
+    }
+}
+2. Two Stacks
+public class MinStack {
+    
+    private Stack<int> stack;
+    private Stack<int> minStack;
+
+    public MinStack() {
+        stack = new Stack<int>();
+        minStack = new Stack<int>();
+    }
+
+    public void Push(int val) {
+        stack.Push(val);
+        val = Math.Min(val, minStack.Count == 0 ? val : minStack.Peek());
+        minStack.Push(val);
+    }
+
+    public void Pop() {
+        stack.Pop();
+        minStack.Pop();
+    }
+
+    public int Top() {
+        return stack.Peek();
+    }
+
+    public int GetMin() {
+        return minStack.Peek();
+    }
+}
+3. One Stack
+public class MinStack {
+    private long min;
+    private Stack<long> stack;
+
+    public MinStack() {
+        stack = new Stack<long>();
+    }
+
+    public void Push(int val) {
+        if (stack.Count == 0) {
+            stack.Push(0L);
+            min = val;
+        } else {
+            stack.Push(val - min);
+            if (val < min) min = val;
+        }
+    }
+
+    public void Pop() {
+        if (stack.Count == 0) return;
+
+        long pop = stack.Pop();
+
+        if (pop < 0) min -= pop;
+    }
+
+    public int Top() {
+        long top = stack.Peek();
+        return top > 0 ? (int)(top + min) : (int)(min);
+    }
+
+    public int GetMin() {
+        return (int)min;
+    }
+} 
 ### Evaluate Reverse Polish Notation | Medium |  
 ### Generate Parentheses | Medium |  
 ### Daily Temperatures | Medium |  

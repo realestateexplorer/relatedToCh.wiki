@@ -1639,8 +1639,183 @@ public class MinStack {
 ### Time Based Key Value Store | Medium |  
 ### Median of Two Sorted Arrays | Hard |  
 ### Reverse Linked List | Easy |  
-### Merge Two Sorted Lists | Easy |  
-### Linked List Cycle | Easy |  
+### Merge Two Sorted Lists | Easy |
+You are given the heads of two sorted linked lists list1 and list2.
+
+Merge the two lists into one sorted linked list and return the head of the new sorted linked list.
+
+The new list should be made up of nodes from list1 and list2.
+
+Example 1:
+
+
+
+Input: list1 = [1,2,4], list2 = [1,3,5]
+
+Output: [1,1,2,3,4,5]
+Example 2:
+
+Input: list1 = [], list2 = [1,2]
+
+Output: [1,2]
+Example 3:
+
+Input: list1 = [], list2 = []
+
+Output: []
+Constraints:
+
+0 <= The length of the each list <= 100.
+-100 <= Node.val <= 100
+1. Recursion
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     public ListNode(int val=0, ListNode next=null) {
+ *         this.val = val;
+ *         this.next = next;
+ *     }
+ * }
+ */
+ 
+public class Solution {
+    public ListNode MergeTwoLists(ListNode list1, ListNode list2) {
+        if (list1 == null) {
+            return list2;
+        }
+        if (list2 == null) {
+            return list1;
+        }
+        if (list1.val <= list2.val) {
+            list1.next = MergeTwoLists(list1.next, list2);
+            return list1;
+        } else {
+            list2.next = MergeTwoLists(list1, list2.next);
+            return list2;
+        }
+    }
+}
+2. Iteration
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     public ListNode(int val=0, ListNode next=null) {
+ *         this.val = val;
+ *         this.next = next;
+ *     }
+ * }
+ */
+ 
+public class Solution {
+    public ListNode MergeTwoLists(ListNode list1, ListNode list2) {
+        ListNode dummy = new ListNode(0);
+        ListNode node = dummy;
+
+        while (list1 != null && list2 != null) {
+            if (list1.val < list2.val) {
+                node.next = list1;
+                list1 = list1.next;
+            } else {
+                node.next = list2;
+                list2 = list2.next;
+            }
+            node = node.next;
+        }
+
+        if (list1 != null) {
+            node.next = list1;
+        } else {
+            node.next = list2;
+        }
+
+        return dummy.next;
+    }
+}  
+### Linked List Cycle | Easy |
+Given the beginning of a linked list head, return true if there is a cycle in the linked list. Otherwise, return false.
+
+There is a cycle in a linked list if at least one node in the list can be visited again by following the next pointer.
+
+Internally, index determines the index of the beginning of the cycle, if it exists. The tail node of the list will set it's next pointer to the index-th node. If index = -1, then the tail node points to null and no cycle exists.
+
+Note: index is not given to you as a parameter.
+
+Example 1:
+
+
+
+Input: head = [1,2,3,4], index = 1
+
+Output: true
+Explanation: There is a cycle in the linked list, where the tail connects to the 1st node (0-indexed).
+
+Example 2:
+
+Input: head = [1,2], index = -1
+
+Output: false
+Constraints:
+
+1 <= Length of the list <= 1000.
+-1000 <= Node.val <= 1000
+index is -1 or a valid index in the linked list.
+
+1. Hash Set
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     public ListNode(int val=0, ListNode next=null) {
+ *         this.val = val;
+ *         this.next = next;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public bool HasCycle(ListNode head) {
+        HashSet<ListNode> seen = new HashSet<ListNode>();
+        ListNode cur = head;
+        while (cur != null) {
+            if (seen.Contains(cur)) {
+                return true;
+            }
+            seen.Add(cur);
+            cur = cur.next;
+        }
+        return false;
+    }
+}
+2. Fast And Slow Pointers
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     public int val;
+ *     public ListNode next;
+ *     public ListNode(int val=0, ListNode next=null) {
+ *         this.val = val;
+ *         this.next = next;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public bool HasCycle(ListNode head) {
+        ListNode slow = head, fast = head;
+
+        while (fast != null && fast.next != null) {
+            fast = fast.next.next;
+            slow = slow.next;
+            if (slow.Equals(fast)) return true;
+        }
+        return false;
+    }
+}
 ### Reorder List | Medium |  
 ### Remove Nth Node From End of List | Medium |  
 ### Copy List With Random Pointer | Medium |  
@@ -1651,10 +1826,556 @@ public class MinStack {
 ### Reverse Nodes In K Group | Hard |  
 ### Invert Binary Tree | Easy |  
 ### Maximum Depth of Binary Tree | Easy |  
-### Diameter of Binary Tree | Easy |  
-### Balanced Binary Tree | Easy |  
-### Same Tree | Easy |  
-### Subtree of Another Tree | Easy |  
+### Diameter of Binary Tree | Easy |
+The diameter of a binary tree is defined as the length of the longest path between any two nodes within the tree. The path does not necessarily have to pass through the root.
+
+The length of a path between two nodes in a binary tree is the number of edges between the nodes.
+
+Given the root of a binary tree root, return the diameter of the tree.
+
+Example 1:
+
+
+
+Input: root = [1,null,2,3,4,5]
+
+Output: 3
+Explanation: 3 is the length of the path [1,2,3,5] or [5,3,2,4].
+
+Example 2:
+
+Input: root = [1,2,3]
+
+Output: 2
+Constraints:
+
+1 <= number of nodes in the tree <= 100
+-100 <= Node.val <= 100
+1. Brute Force
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public int DiameterOfBinaryTree(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+
+        int leftHeight = MaxHeight(root.left);
+        int rightHeight = MaxHeight(root.right);
+        int diameter = leftHeight + rightHeight;
+        int sub = Math.Max(DiameterOfBinaryTree(root.left), 
+                           DiameterOfBinaryTree(root.right));
+        return Math.Max(diameter, sub);
+    }
+
+    public int MaxHeight(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+        return 1 + Math.Max(MaxHeight(root.left), MaxHeight(root.right));
+    }
+}
+2. Depth First Search
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    
+    public int DiameterOfBinaryTree(TreeNode root) {
+        int res = 0;
+        DFS(root, ref res);
+        return res;
+    }
+
+    private int DFS(TreeNode root, ref int res) {
+        if (root == null) {
+            return 0;
+        }
+        int left = DFS(root.left, ref res);
+        int right = DFS(root.right, ref res);
+        res = Math.Max(res, left + right);
+        return 1 + Math.Max(left, right);
+    }
+}
+3. Iterative DFS
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public int DiameterOfBinaryTree(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+
+        Stack<TreeNode> stack = new Stack<TreeNode>();
+        Dictionary<TreeNode, (int, int)> mp = new Dictionary<TreeNode, (int, int)>();
+        stack.Push(root);
+
+        while (stack.Count > 0) {
+            TreeNode node = stack.Peek();
+
+            if (node.left != null && !mp.ContainsKey(node.left)) {
+                stack.Push(node.left);
+            } else if (node.right != null && !mp.ContainsKey(node.right)) {
+                stack.Push(node.right);
+            } else {
+                node = stack.Pop();
+
+                int leftHeight = 0, leftDiameter = 0;
+                if (node.left != null && mp.ContainsKey(node.left)) {
+                    (leftHeight, leftDiameter) = mp[node.left];
+                }
+
+                int rightHeight = 0, rightDiameter = 0;
+                if (node.right != null && mp.ContainsKey(node.right)) {
+                    (rightHeight, rightDiameter) = mp[node.right];
+                }
+
+                int height = 1 + Math.Max(leftHeight, rightHeight);
+                int diameter = Math.Max(leftHeight + rightHeight, 
+                               Math.Max(leftDiameter, rightDiameter));
+
+                mp[node] = (height, diameter);
+            }
+        }
+
+        return mp[root].Item2;
+    }
+}
+### Balanced Binary Tree | Easy |
+Given a binary tree, return true if it is height-balanced and false otherwise.
+
+A height-balanced binary tree is defined as a binary tree in which the left and right subtrees of every node differ in height by no more than 1.
+
+Example 1:
+
+
+
+Input: root = [1,2,3,null,null,4]
+
+Output: true
+Example 2:
+
+
+
+Input: root = [1,2,3,null,null,4,null,5]
+
+Output: false
+Example 3:
+
+Input: root = []
+
+Output: true
+Constraints:
+
+The number of nodes in the tree is in the range [0, 1000].
+-1000 <= Node.val <= 1000
+1. Brute Force
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public bool IsBalanced(TreeNode root) {
+        if (root == null) return true;
+
+        int left = Height(root.left);
+        int right = Height(root.right);
+        if (Math.Abs(left - right) > 1) return false;
+        return IsBalanced(root.left) && IsBalanced(root.right);
+    }
+
+    public int Height(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+
+        return 1 + Math.Max(Height(root.left), Height(root.right));
+    }
+}
+2. Depth First Search
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    
+    public bool IsBalanced(TreeNode root) {
+        return Dfs(root)[0] == 1;
+    }
+
+    private int[] Dfs(TreeNode root) {
+        if (root == null) {
+            return new int[]{1, 0};
+        }
+
+        int[] left = Dfs(root.left);
+        int[] right = Dfs(root.right);
+
+        bool balanced = (left[0] == 1 && right[0] == 1) &&
+                        (Math.Abs(left[1] - right[1]) <= 1);
+        int height = 1 + Math.Max(left[1], right[1]);
+
+        return new int[]{balanced ? 1 : 0, height};
+    }
+}
+3. Depth First Search (Stack)
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public bool IsBalanced(TreeNode root) {
+        Stack<TreeNode> stack = new Stack<TreeNode>();
+        TreeNode node = root, last = null;
+        Dictionary<TreeNode, int> depths = new Dictionary<TreeNode, int>();
+
+        while (stack.Count > 0 || node != null) {
+            if (node != null) {
+                stack.Push(node);
+                node = node.left;
+            } else {
+                node = stack.Peek();
+                if (node.right == null || last == node.right) {
+                    stack.Pop();
+                    
+                    int left = (node.left != null && depths.ContainsKey(node.left)) 
+                                ? depths[node.left] : 0;
+                    int right = (node.right != null && depths.ContainsKey(node.right)) 
+                                ? depths[node.right] : 0;
+
+                    if (Math.Abs(left - right) > 1) return false;
+
+                    depths[node] = 1 + Math.Max(left, right);
+                    last = node;
+                    node = null;
+                } else {
+                    node = node.right;
+                }
+            }
+        }
+        return true;
+    }
+}
+### Same Binary Tree | Easy |
+Given the roots of two binary trees p and q, return true if the trees are equivalent, otherwise return false.
+
+Two binary trees are considered equivalent if they share the exact same structure and the nodes have the same values.
+
+Example 1:
+
+
+
+Input: p = [1,2,3], q = [1,2,3]
+
+Output: true
+Example 2:
+
+
+
+Input: p = [4,7], q = [4,null,7]
+
+Output: false
+Example 3:
+
+
+
+Input: p = [1,2,3], q = [1,3,2]
+
+Output: false
+Constraints:
+
+0 <= The number of nodes in both trees <= 100.
+-100 <= Node.val <= 100
+1. Depth First Search
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public bool IsSameTree(TreeNode p, TreeNode q) {
+        if (p == null && q == null) {
+            return true;
+        }
+        if (p != null && q != null && p.val == q.val) {
+            return IsSameTree(p.left, q.left) && IsSameTree(p.right, q.right);
+        } else {
+            return false;
+        }
+    }
+}
+2. Iterative DFS
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public bool IsSameTree(TreeNode p, TreeNode q) {
+        var stack = new Stack<(TreeNode, TreeNode)>();
+        stack.Push((p, q));
+        
+        while (stack.Count > 0) {
+            var (node1, node2) = stack.Pop();
+            
+            if (node1 == null && node2 == null) continue;
+            if (node1 == null || node2 == null || node1.val != node2.val) {
+                return false;
+            }
+            stack.Push((node1.right, node2.right));
+            stack.Push((node1.left, node2.left));
+        }
+        
+        return true;
+    }
+}
+3. Breadth First Search
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public bool IsSameTree(TreeNode p, TreeNode q) {
+        var q1 = new Queue<TreeNode>(new[] { p });
+        var q2 = new Queue<TreeNode>(new[] { q });
+
+        while (q1.Count > 0 && q2.Count > 0) {
+            for (int i = q1.Count; i > 0; i--) {
+                var nodeP = q1.Dequeue();
+                var nodeQ = q2.Dequeue();
+
+                if (nodeP == null && nodeQ == null) continue;
+                if (nodeP == null || nodeQ == null || nodeP.val != nodeQ.val) {
+                    return false;
+                }
+
+                q1.Enqueue(nodeP.left);
+                q1.Enqueue(nodeP.right);
+                q2.Enqueue(nodeQ.left);
+                q2.Enqueue(nodeQ.right);
+            }
+        }
+
+        return true;
+    }
+}
+### Subtree of Another Tree | Easy |
+Given the roots of two binary trees root and subRoot, return true if there is a subtree of root with the same structure and node values of subRoot and false otherwise.
+
+A subtree of a binary tree tree is a tree that consists of a node in tree and all of this node's descendants. The tree tree could also be considered as a subtree of itself.
+
+Example 1:
+
+
+
+Input: root = [1,2,3,4,5], subRoot = [2,4,5]
+
+Output: true
+Example 2:
+
+
+
+Input: root = [1,2,3,4,5,null,null,6], subRoot = [2,4,5]
+
+Output: false
+Constraints:
+
+0 <= The number of nodes in both trees <= 100.
+-100 <= root.val, subRoot.val <= 100
+1. Depth First Search (DFS)
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    
+    public bool IsSubtree(TreeNode root, TreeNode subRoot) {
+        if (subRoot == null) {
+            return true;
+        }
+        if (root == null) {
+            return false;
+        }
+
+        if (SameTree(root, subRoot)) {
+            return true;
+        }
+        return IsSubtree(root.left, subRoot) || 
+               IsSubtree(root.right, subRoot);
+    }
+
+    public bool SameTree(TreeNode root, TreeNode subRoot) {
+        if (root == null && subRoot == null) {
+            return true;
+        }
+        if (root != null && subRoot != null && root.val == subRoot.val) {
+            return SameTree(root.left, subRoot.left) && 
+                   SameTree(root.right, subRoot.right);
+        }
+        return false;
+    }
+}
+2. Serialization And Pattern Matching
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     public int val;
+ *     public TreeNode left;
+ *     public TreeNode right;
+ *     public TreeNode(int val=0, TreeNode left=null, TreeNode right=null) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public string Serialize(TreeNode root) {
+        if (root == null) {
+            return "$#";
+        }
+        return "$" + root.val + 
+                Serialize(root.left) + Serialize(root.right);
+    }
+
+    public int[] ZFunction(string s) {
+        int[] z = new int[s.Length];
+        int l = 0, r = 0, n = s.Length;
+        for (int i = 1; i < n; i++) {
+            if (i <= r) {
+                z[i] = Math.Min(r - i + 1, z[i - l]);
+            }
+            while (i + z[i] < n && s[z[i]] == s[i + z[i]]) {
+                z[i]++;
+            }
+            if (i + z[i] - 1 > r) {
+                l = i;
+                r = i + z[i] - 1;
+            }
+        }
+        return z;
+    }
+
+    public bool IsSubtree(TreeNode root, TreeNode subRoot) {
+        string serialized_root = Serialize(root);
+        string serialized_subRoot = Serialize(subRoot);
+        string combined = serialized_subRoot + "|" + serialized_root;
+        
+        int[] z_values = ZFunction(combined);
+        int sub_len = serialized_subRoot.Length;
+        
+        for (int i = sub_len + 1; i < combined.Length; i++) {
+            if (z_values[i] == sub_len) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
 ### Lowest Common Ancestor of a Binary Search Tree | Medium |  
 ### Binary Tree Level Order Traversal | Medium |  
 ### Binary Tree Right Side View | Medium |  
@@ -1664,8 +2385,214 @@ public class MinStack {
 ### Construct Binary Tree From Preorder And Inorder Traversal | Medium |  
 ### Binary Tree Maximum Path Sum | Hard |  
 ### Serialize And Deserialize Binary Tree | Hard |  
-### Kth Largest Element In a Stream | Easy |  
-### Last Stone Weight | Easy |  
+### Kth Largest Element In a Stream | Easy |
+Design a class to find the kth largest integer in a stream of values, including duplicates. E.g. the 2nd largest from [1, 2, 3, 3] is 3. The stream is not necessarily sorted.
+
+Implement the following methods:
+
+constructor(int k, int[] nums) Initializes the object given an integer k and the stream of integers nums.
+int add(int val) Adds the integer val to the stream and returns the kth largest integer in the stream.
+Example 1:
+
+Input:
+["KthLargest", [3, [1, 2, 3, 3]], "add", [3], "add", [5], "add", [6], "add", [7], "add", [8]]
+
+Output:
+[null, 3, 3, 3, 5, 6]
+
+Explanation:
+KthLargest kthLargest = new KthLargest(3, [1, 2, 3, 3]);
+kthLargest.add(3);   // return 3
+kthLargest.add(5);   // return 3
+kthLargest.add(6);   // return 3
+kthLargest.add(7);   // return 5
+kthLargest.add(8);   // return 6
+Constraints:
+
+1 <= k <= 1000
+0 <= nums.length <= 1000
+-1000 <= nums[i] <= 1000
+-1000 <= val <= 1000
+There will always be at least k integers in the stream when you search for the kth integer.
+1. Sorting
+public class KthLargest {
+    private List<int> arr;
+    private int K;
+
+    public KthLargest(int k, int[] nums) {
+        arr = new List<int>(nums);
+        K = k;
+    }
+
+    public int Add(int val) {
+        arr.Add(val);
+        arr.Sort();
+        return arr[arr.Count - K];
+    }
+}
+2. Min-Heap
+public class KthLargest {
+    
+    private PriorityQueue<int, int> minHeap;
+    private int k;
+
+    public KthLargest(int k, int[] nums) {
+        this.k = k;
+        this.minHeap = new PriorityQueue<int, int>();
+        foreach (int num in nums) {
+            minHeap.Enqueue(num, num);
+            if (minHeap.Count > k) {
+                minHeap.Dequeue();
+            }
+        }
+    }
+
+    public int Add(int val) {
+        minHeap.Enqueue(val, val);
+        if (minHeap.Count > k) {
+            minHeap.Dequeue();
+        }
+        return minHeap.Peek();
+    }
+}
+### Last Stone Weight | Easy |
+You are given an array of integers stones where stones[i] represents the weight of the ith stone.
+
+We want to run a simulation on the stones as follows:
+
+At each step we choose the two heaviest stones, with weight x and y and smash them togethers
+If x == y, both stones are destroyed
+If x < y, the stone of weight x is destroyed, and the stone of weight y has new weight y - x.
+Continue the simulation until there is no more than one stone remaining.
+
+Return the weight of the last remaining stone or return 0 if none remain.
+
+Example 1:
+
+Input: stones = [2,3,6,2,4]
+
+Output: 1
+Explanation:
+We smash 6 and 4 and are left with a 2, so the array becomes [2,3,2,2].
+We smash 3 and 2 and are left with a 1, so the array becomes [1,2,2].
+We smash 2 and 2, so the array becomes [1].
+
+Example 2:
+
+Input: stones = [1,2]
+
+Output: 1
+Constraints:
+
+1 <= stones.length <= 20
+1 <= stones[i] <= 100
+1. Sorting
+public class Solution {
+    public int LastStoneWeight(int[] stones) {
+        List<int> stoneList = new List<int>(stones);
+        while (stoneList.Count > 1) {
+            stoneList.Sort();
+            int cur = stoneList[stoneList.Count - 1] - stoneList[stoneList.Count - 2];
+            stoneList.RemoveAt(stoneList.Count - 1); 
+            stoneList.RemoveAt(stoneList.Count - 1); 
+            if (cur != 0) {
+                stoneList.Add(cur); 
+            }
+        }
+
+        return stoneList.Count == 0 ? 0 : stoneList[0];
+    }
+}
+2. Binary Search
+public class Solution {
+    public int LastStoneWeight(int[] stones) {
+        Array.Sort(stones);
+        int n = stones.Length;
+
+        while (n > 1) {
+            int cur = stones[n - 1] - stones[n - 2];
+            n -= 2;
+            if (cur > 0) {
+                int l = 0, r = n;
+                while (l < r) {
+                    int mid = (l + r) / 2;
+                    if (stones[mid] < cur) {
+                        l = mid + 1;
+                    } else {
+                        r = mid;
+                    }
+                }
+                int pos = l;
+                Array.Resize(ref stones, n + 1);
+                for (int i = n; i > pos; i--) {
+                    stones[i] = stones[i - 1];
+                }
+                stones[pos] = cur;
+                n++;
+            }
+        }
+        return n > 0 ? stones[0] : 0;
+    }
+}
+3. Heap
+public class Solution {
+    public int LastStoneWeight(int[] stones) {
+        PriorityQueue<int, int> minHeap = new PriorityQueue<int, int>();
+        foreach (int s in stones) {
+            minHeap.Enqueue(-s, -s);
+        }
+
+        while (minHeap.Count > 1) {
+            int first = minHeap.Dequeue();
+            int second = minHeap.Dequeue();
+            if (second > first) {
+                minHeap.Enqueue(first - second, first - second);
+            }
+        }
+
+        minHeap.Enqueue(0, 0);
+        return Math.Abs(minHeap.Peek());
+    }
+}
+4. Bucket Sort
+public class Solution {
+    public int LastStoneWeight(int[] stones) {
+        int maxStone = 0;
+        foreach (int stone in stones) {
+            maxStone = Math.Max(maxStone, stone);
+        }
+
+        int[] bucket = new int[maxStone + 1];
+        foreach (int stone in stones) {
+            bucket[stone]++;
+        }
+
+        int first = maxStone, second = maxStone;
+        while (first > 0) {
+            if (bucket[first] % 2 == 0) {
+                first--;
+                continue;
+            }
+
+            int j = Math.Min(first - 1, second);
+            while (j > 0 && bucket[j] == 0) {
+                j--;
+            }
+
+            if (j == 0) {
+                return first;
+            }
+
+            second = j;
+            bucket[first]--;
+            bucket[second]--;
+            bucket[first - second]++;
+            first = Math.Max(first - second, second);
+        }
+
+        return first;
+    }
+}
 ### K Closest Points to Origin | Medium |  
 ### Kth Largest Element In An Array | Medium |  
 ### Task Scheduler | Medium |  
@@ -1702,8 +2629,226 @@ public class MinStack {
 ### Swim In Rising Water | Hard |  
 ### Alien Dictionary | Hard |  
 ### Cheapest Flights Within K Stops | Medium |  
-### Climbing Stairs | Easy |  
-### Min Cost Climbing Stairs | Easy |  
+### Climbing Stairs | Easy |
+You are given an integer n representing the number of steps to reach the top of a staircase. You can climb with either 1 or 2 steps at a time.
+
+Return the number of distinct ways to climb to the top of the staircase.
+
+Example 1:
+
+Input: n = 2
+
+Output: 2
+Explanation:
+
+1 + 1 = 2
+2 = 2
+Example 2:
+
+Input: n = 3
+
+Output: 3
+Explanation:
+
+1 + 1 + 1 = 3
+1 + 2 = 3
+2 + 1 = 3
+Constraints:
+
+1 <= n <= 30
+1. Recursion
+public class Solution {
+    public int ClimbStairs(int n) {     
+        return Dfs(n, 0);
+    }
+
+    public int Dfs(int n, int i) {
+        if (i >= n) return i == n ? 1 : 0;
+        return Dfs(n, i + 1) + Dfs(n, i + 2);
+    }
+}
+
+2. Dynamic Programming (Top-Down)
+public class Solution {
+    int[] cache;
+    public int ClimbStairs(int n) { 
+        cache = new int[n];
+        for (int i = 0; i < n; i++) {
+            cache[i] = -1;
+        }    
+        return Dfs(n, 0);
+    }
+
+    public int Dfs(int n, int i) {
+        if (i >= n) return i == n ? 1 : 0;
+        if (cache[i] != -1) return cache[i];
+        return cache[i] = Dfs(n, i + 1) + Dfs(n, i + 2);
+    }
+}
+3. Dynamic Programming (Bottom-Up)
+public class Solution {
+    public int ClimbStairs(int n) {
+        if (n <= 2) {
+            return n;
+        }
+        int[] dp = new int[n + 1];
+        dp[1] = 1;
+        dp[2] = 2;
+        for (int i = 3; i <= n; i++) {
+            dp[i] = dp[i - 1] + dp[i - 2];
+        }
+        return dp[n];
+    }
+}
+4. Dynamic Programming (Space Optimized)
+public class Solution {
+    public int ClimbStairs(int n) {
+        int one = 1, two = 1;
+        
+        for (int i = 0; i < n - 1; i++) {
+            int temp = one;
+            one = one + two;
+            two = temp;
+        }
+        
+        return one;
+    }
+}
+5. Matrix Exponentiation
+public class Solution {
+    public int ClimbStairs(int n) {
+        if (n == 1) return 1;
+
+        int[,] M = new int[,] {{1, 1}, {1, 0}};
+        int[,] result = MatrixPow(M, n);
+
+        return result[0, 0];
+    }
+
+    private int[,] MatrixMult(int[,] A, int[,] B) {
+        return new int[,] {
+            {A[0, 0] * B[0, 0] + A[0, 1] * B[1, 0],
+             A[0, 0] * B[0, 1] + A[0, 1] * B[1, 1]},
+            {A[1, 0] * B[0, 0] + A[1, 1] * B[1, 0],
+             A[1, 0] * B[0, 1] + A[1, 1] * B[1, 1]}
+        };
+    }
+
+    private int[,] MatrixPow(int[,] M, int p) {
+        int[,] result = new int[,] {{1, 0}, {0, 1}};  
+        int[,] baseM = M;
+
+        while (p > 0) {
+            if (p % 2 == 1) {
+                result = MatrixMult(result, baseM);
+            }
+            baseM = MatrixMult(baseM, baseM);
+            p /= 2;
+        }
+
+        return result;
+    }
+}
+6. Math
+public class Solution {
+    public int ClimbStairs(int n) {     
+        double sqrt5 = Math.Sqrt(5);
+        double phi = (1 + sqrt5) / 2;
+        double psi = (1 - sqrt5) / 2;
+        n++;
+        return (int) Math.Round((Math.Pow(phi, n) -
+                     Math.Pow(psi, n)) / sqrt5);
+    }
+} 
+### Min Cost Climbing Stairs | Easy |
+You are given an array of integers cost where cost[i] is the cost of taking a step from the ith floor of a staircase. After paying the cost, you can step to either the (i + 1)th floor or the (i + 2)th floor.
+
+You may choose to start at the index 0 or the index 1 floor.
+
+Return the minimum cost to reach the top of the staircase, i.e. just past the last index in cost.
+
+Example 1:
+
+Input: cost = [1,2,3]
+
+Output: 2
+Explanation: We can start at index = 1 and pay the cost of cost[1] = 2 and take two steps to reach the top. The total cost is 2.
+
+Example 2:
+
+Input: cost = [1,2,1,2,1,1,1]
+
+Output: 4
+Explanation: Start at index = 0.
+
+Pay the cost of cost[0] = 1 and take two steps to reach index = 2.
+Pay the cost of cost[2] = 1 and take two steps to reach index = 4.
+Pay the cost of cost[4] = 1 and take two steps to reach index = 6.
+Pay the cost of cost[6] = 1 and take one step to reach the top.
+The total cost is 4.
+Constraints:
+
+2 <= cost.length <= 100
+0 <= cost[i] <= 100
+1. Recursion
+public class Solution {
+    public int MinCostClimbingStairs(int[] cost) {
+        return Math.Min(Dfs(cost, 0), Dfs(cost, 1));
+    }
+    
+    private int Dfs(int[] cost, int i) {
+        if (i >= cost.Length) {
+            return 0;
+        }
+        return cost[i] + Math.Min(Dfs(cost, i + 1),
+                                  Dfs(cost, i + 2));
+    }
+}
+2. Dynamic Programming (Top-Down)
+public class Solution {
+    int[] memo;
+    
+    public int MinCostClimbingStairs(int[] cost) {
+        memo = new int[cost.Length];
+        Array.Fill(memo, -1);
+        return Math.Min(Dfs(cost, 0), Dfs(cost, 1));
+    }
+    
+    private int Dfs(int[] cost, int i) {
+        if (i >= cost.Length) {
+            return 0;
+        }
+        if (memo[i] != -1) {
+            return memo[i];
+        }
+        memo[i] = cost[i] + Math.Min(Dfs(cost, i + 1),
+                                     Dfs(cost, i + 2));
+        return memo[i];
+    }
+}
+3. Dynamic Programming (Bottom-Up)
+public class Solution {
+    public int MinCostClimbingStairs(int[] cost) {
+        int n = cost.Length;
+        int[] dp = new int[n + 1];
+        
+        for (int i = 2; i <= n; i++) {
+            dp[i] = Math.Min(dp[i - 1] + cost[i - 1],
+                             dp[i - 2] + cost[i - 2]);
+        }
+        
+        return dp[n];
+    }
+}
+4. Dynamic Programming (Space Optimized)
+public class Solution {
+    public int MinCostClimbingStairs(int[] cost) {
+        for (int i = cost.Length - 3; i >= 0; i--) {
+            cost[i] += Math.Min(cost[i + 1], cost[i + 2]);
+        }
+        return Math.Min(cost[0], cost[1]);
+    }
+}
 ### House Robber | Medium |  
 ### House Robber II | Medium |  
 ### Longest Palindromic Substring | Medium |  
@@ -1736,7 +2881,85 @@ public class MinStack {
 ### Insert Interval | Medium |  
 ### Merge Intervals | Medium |  
 ### Non Overlapping Intervals | Medium |  
-### Meeting Rooms | Easy |  
+### Meeting Rooms | Easy |
+Given an array of meeting time interval objects consisting of start and end times [[start_1,end_1],[start_2,end_2],...] (start_i < end_i), determine if a person could add all meetings to their schedule without any conflicts.
+
+Example 1:
+
+Input: intervals = [(0,30),(5,10),(15,20)]
+
+Output: false
+Explanation:
+
+(0,30) and (5,10) will conflict
+(0,30) and (15,20) will conflict
+Example 2:
+
+Input: intervals = [(5,8),(9,15)]
+
+Output: true
+Note:
+
+(0,8),(8,10) is not considered a conflict at 8
+Constraints:
+
+0 <= intervals.length <= 500
+0 <= intervals[i].start < intervals[i].end <= 1,000,000
+1. Brute Force
+/**
+ * Definition of Interval:
+ * public class Interval {
+ *     public int start, end;
+ *     public Interval(int start, int end) {
+ *         this.start = start;
+ *         this.end = end;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public bool CanAttendMeetings(List<Interval> intervals) {
+        int n = intervals.Count;
+        for (int i = 0; i < n; i++) {
+            Interval A = intervals[i];
+            for (int j = i + 1; j < n; j++) {
+                Interval B = intervals[j];
+                if (Math.Min(A.end, B.end) > Math.Max(A.start, B.start)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+}
+2. Sorting
+/**
+ * Definition of Interval:
+ * public class Interval {
+ *     public int start, end;
+ *     public Interval(int start, int end) {
+ *         this.start = start;
+ *         this.end = end;
+ *     }
+ * }
+ */
+
+public class Solution {
+    public bool CanAttendMeetings(List<Interval> intervals) {
+        intervals.Sort((i1, i2) => i1.start.CompareTo(i2.start));
+
+        for (int i = 1; i < intervals.Count; i++) {
+            Interval i1 = intervals[i - 1];
+            Interval i2 = intervals[i];
+
+            if (i1.end > i2.start) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
 ### Meeting Rooms II | Medium |  
 ### Minimum Interval to Include Each Query | Hard |  
 ### Rotate Image | Medium |  

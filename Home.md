@@ -2965,15 +2965,502 @@ public class Solution {
 ### Rotate Image | Medium |  
 ### Spiral Matrix | Medium |  
 ### Set Matrix Zeroes | Medium |  
-### Happy Number | Easy |  
-### Plus One | Easy |  
+### Non-Cyclical Number | Easy | 
+A non-cyclical number is an integer defined by the following algorithm:
+
+Given a positive integer, replace it with the sum of the squares of its digits.
+Repeat the above step until the number equals 1, or it loops infinitely in a cycle which does not include 1.
+If it stops at 1, then the number is a non-cyclical number.
+Given a positive integer n, return true if it is a non-cyclical number, otherwise return false.
+
+Example 1:
+
+Input: n = 100
+
+Output: true
+Explanation: 1^2 + 0^2 + 0^2 = 1
+
+Example 2:
+
+Input: n = 101
+
+Output: false
+Explanation:
+1^2 + 0^2 + 1^2 = 2
+2^2 = 4
+4^2 = 16
+1^2 + 6^2 = 37
+3^2 + 7^2 = 58
+5^2 + 8^2 = 89
+8^2 + 9^2 = 145
+1^2 + 4^2 + 5^2 = 42
+4^2 + 2^2 = 20
+2^2 + 0^2 = 4 (This number has already been seen)
+
+Constraints:
+
+1 <= n <= 1000
+1. Hash Set
+public class Solution {
+    public bool IsHappy(int n) {
+        HashSet<int> visit = new HashSet<int>();
+
+        while (!visit.Contains(n)) {
+            visit.Add(n);
+            n = SumOfSquares(n);
+            if (n == 1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int SumOfSquares(int n) {
+        int output = 0;
+
+        while (n > 0) {
+            int digit = n % 10;
+            digit = digit * digit;
+            output += digit;
+            n /= 10;
+        }
+        return output;
+    }
+}
+2. Fast And Slow Pointers - I
+public class Solution {
+    public bool IsHappy(int n) {
+        int slow = n, fast = sumOfSquares(n);
+
+        while (slow != fast) {
+            fast = sumOfSquares(fast);
+            fast = sumOfSquares(fast);
+            slow = sumOfSquares(slow);
+        }
+
+        return fast == 1;
+    }
+
+    private int sumOfSquares(int n) {
+        int output = 0;
+        while (n != 0) {
+            output += (n % 10) * (n % 10);
+            n /= 10;
+        }
+        return output;
+    }
+}
+3. Fast And Slow Pointers - II
+public class Solution {
+    public bool IsHappy(int n) {
+        int slow = n, fast = sumOfSquares(n);
+        int power = 1, lam = 1;
+
+        while (slow != fast) {
+            if (power == lam) {
+                slow = fast;
+                power *= 2;
+                lam = 0;
+            }
+            lam++;
+            fast = sumOfSquares(fast);
+        }
+
+        return fast == 1;
+    }
+
+    private int sumOfSquares(int n) {
+        int output = 0;
+        while (n != 0) {
+            output += (n % 10) * (n % 10);
+            n /= 10;
+        }
+        return output;
+    }
+}
+### Plus One | Easy |
+You are given an integer array digits, where each digits[i] is the ith digit of a large integer. It is ordered from most significant to least significant digit, and it will not contain any leading zero.
+
+Return the digits of the given integer after incrementing it by one.
+
+Example 1:
+
+Input: digits = [1,2,3,4]
+
+Output: [1,2,3,5]
+Explanation 1234 + 1 = 1235.
+
+Example 2:
+
+Input: digits = [9,9,9]
+
+Output: [1,0,0,0]
+Constraints:
+
+1 <= digits.length <= 100
+0 <= digits[i] <= 9
+1. Recursion
+public class Solution {
+    public int[] PlusOne(int[] digits) {
+        if (digits.Length == 0)
+            return new int[] { 1 };
+
+        if (digits[digits.Length - 1] < 9) {
+            digits[digits.Length - 1] += 1;
+            return digits;
+        } else {
+            int[] newDigits = new int[digits.Length - 1];
+            Array.Copy(digits, 0, newDigits, 0, digits.Length - 1);
+            int[] result = PlusOne(newDigits);
+            Array.Resize(ref result, result.Length + 1);
+            result[result.Length - 1] = 0;
+            return result;
+        }
+    }
+}
+2. Iteration
+public class Solution {
+    public int[] PlusOne(int[] digits) {
+        int one = 1;
+        int i = 0;
+        bool carry = true;
+
+        for (int j = digits.Length - 1; j >= 0; j--) {
+            if (carry) {
+                if (digits[j] == 9) {
+                    digits[j] = 0;
+                } else {
+                    digits[j]++;
+                    carry = false;
+                }
+            }
+        }
+        if (carry) {
+            int[] result = new int[digits.Length + 1];
+            result[0] = 1;
+            for (int j = 0; j < digits.Length; j++) {
+                result[j + 1] = digits[j];
+            }
+            return result;
+        }
+        return digits;
+    }
+}
+3. Iteration (Optimal)
+public class Solution {
+    public int[] PlusOne(int[] digits) {
+        int n = digits.Length;
+        for (int i = n - 1; i >= 0; i--) {
+            if (digits[i] < 9) {
+                digits[i]++;
+                return digits;
+            }
+            digits[i] = 0;
+        }
+        int[] result = new int[n + 1];
+        result[0] = 1;
+        return result;
+    }
+}
 ### Pow(x, n) | Medium |  
 ### Multiply Strings | Medium |  
 ### Detect Squares | Medium |  
-### Single Number | Easy |  
+### Single Number | Easy |
+You are given a non-empty array of integers nums. Every integer appears twice except for one.
+
+Return the integer that appears only once.
+
+You must implement a solution with 
+O
+(
+n
+)
+O(n) runtime complexity and use only 
+O
+(
+1
+)
+O(1) extra space.
+
+Example 1:
+
+Input: nums = [3,2,3]
+
+Output: 2
+Example 2:
+
+Input: nums = [7,6,6,7,8]
+
+Output: 8
+Constraints:
+
+1 <= nums.length <= 10000
+-10000 <= nums[i] <= 10000
+1. Brute Force
+public class Solution {
+    public int SingleNumber(int[] nums) {
+        for (int i = 0; i < nums.Length; i++) {
+            bool flag = true;
+            for (int j = 0; j < nums.Length; j++) {
+                if (i != j && nums[i] == nums[j]) {
+                    flag = false;
+                    break;
+                }
+            }
+            if (flag) {
+                return nums[i];
+            }
+        }
+        return -1;
+    }
+}
+2. Hash Set
+public class Solution {
+    public int SingleNumber(int[] nums) {
+        var seen = new HashSet<int>();
+        foreach (int num in nums) {
+            if (seen.Contains(num)) {
+                seen.Remove(num);
+            } else {
+                seen.Add(num);
+            }
+        }
+        foreach (int num in seen) {
+            return num; 
+        }
+        return -1; 
+    }
+}
+3. Sorting
+public class Solution {
+    public int SingleNumber(int[] nums) {
+        Array.Sort(nums);
+        int i = 0;
+        while (i < nums.Length - 1) {
+            if (nums[i] == nums[i + 1]) {
+                i += 2;
+            } else {
+                return nums[i];
+            }
+        }
+        return nums[i];
+    }
+}
+4. Bit Manipulation
+public class Solution {
+    public int SingleNumber(int[] nums) {
+        int res = 0;
+        foreach (int num in nums) {
+            res ^= num;
+        }
+        return res;
+    }
+} 
 ### Number of 1 Bits | Easy |  
-### Counting Bits | Easy |  
-### Reverse Bits | Easy |  
-### Missing Number | Easy |  
+### Counting Bits | Easy |
+Given an integer n, count the number of 1's in the binary representation of every number in the range [0, n].
+
+Return an array output where output[i] is the number of 1's in the binary representation of i.
+
+Example 1:
+
+Input: n = 4
+
+Output: [0,1,1,2,1]
+Explanation:
+0 --> 0
+1 --> 1
+2 --> 10
+3 --> 11
+4 --> 100
+
+Constraints:
+
+0 <= n <= 1000
+1. Bit Manipulation - I
+public class Solution {
+    public int[] CountBits(int n) {
+        int[] res = new int[n + 1];
+        for (int num = 1; num <= n; num++) {
+            for (int i = 0; i < 32; i++) {
+                if ((num & (1 << i)) != 0) {
+                    res[num]++;
+                }
+            }
+        }       
+        return res;
+    }
+}
+2. Bit Manipulation - II
+public class Solution {
+    public int[] CountBits(int n) {
+        int[] res = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            int num = i;
+            while (num != 0) {
+                res[i]++;
+                num &= (num - 1);
+            }
+        }
+        return res;
+    }
+}
+3. In-Built Function
+public class Solution {
+    public int[] CountBits(int n) {
+        int[] res = new int[n + 1];
+        for (int i = 0; i <= n; i++) {
+            res[i] = Convert.ToString(i, 2).Count(c => c == '1');
+        }
+        return res;
+    }
+}
+4. Bit Manipulation (DP)
+public class Solution {
+    public int[] CountBits(int n) {
+        int[] dp = new int[n + 1];
+        int offset = 1;
+
+        for (int i = 1; i <= n; i++) {
+            if (offset * 2 == i) {
+                offset = i;
+            }
+            dp[i] = 1 + dp[i - offset];
+        }
+        return dp;
+    }
+}
+5. Bit Manipulation (Optimal)
+public class Solution {
+    public int[] CountBits(int n) {
+        int[] dp = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            dp[i] = dp[i >> 1] + (i & 1);
+        }
+        return dp;
+    }
+}
+### Reverse Bits | Easy |
+Given a 32-bit unsigned integer n, reverse the bits of the binary representation of n and return the result.
+
+Example 1:
+
+Input: n = 00000000000000000000000000010101
+
+Output:    2818572288 (10101000000000000000000000000000)
+Explanation: Reversing 00000000000000000000000000010101, which represents the unsigned integer 21, gives us 10101000000000000000000000000000 which represents the unsigned integer 2818572288.
+1. Brute Force
+public class Solution {
+    public uint ReverseBits(uint n) {
+        string binary = "";
+        for (int i = 0; i < 32; i++) {
+            if ((n & (1 << i)) != 0) {
+                binary += "1";
+            } else {
+                binary += "0";
+            }
+        }
+        
+        uint res = 0;
+        for (int i = 0; i < 32; i++) {
+            if (binary[31 - i] == '1') { 
+                res |= (1u << i);
+            }
+        }
+        
+        return res;
+    }
+}
+2. Bit Manipulation
+public class Solution {
+    public uint ReverseBits(uint n) {
+        uint res = 0;
+        for (int i = 0; i < 32; i++) {
+            uint bit = (n >> i) & 1;
+            res += (bit << (31 - i));
+        }
+        return res;
+    }
+}
+3. Bit Manipulation (Optimal)
+public class Solution {
+    public uint ReverseBits(uint n) {
+        uint ret = n;
+        ret = (ret >> 16) | (ret << 16);
+        ret = ((ret & 0xff00ff00) >> 8) | ((ret & 0x00ff00ff) << 8);
+        ret = ((ret & 0xf0f0f0f0) >> 4) | ((ret & 0x0f0f0f0f) << 4);
+        ret = ((ret & 0xcccccccc) >> 2) | ((ret & 0x33333333) << 2);
+        ret = ((ret & 0xaaaaaaaa) >> 1) | ((ret & 0x55555555) << 1);
+        return ret;
+    }
+}
+### Missing Number | Easy |
+Given an array nums containing n integers in the range [0, n] without any duplicates, return the single number in the range that is missing from nums.
+
+Follow-up: Could you implement a solution using only O(1) extra space complexity and O(n) runtime complexity?
+
+Example 1:
+
+Input: nums = [1,2,3]
+
+Output: 0
+Explanation: Since there are 3 numbers, the range is [0,3]. The missing number is 0 since it does not appear in nums.
+
+Example 2:
+
+Input: nums = [0,2]
+
+Output: 1
+Constraints:
+
+1 <= nums.length <= 1000
+1. Sorting
+public class Solution {
+    public int MissingNumber(int[] nums) {
+        int n = nums.Length;
+        Array.Sort(nums);
+        for (int i = 0; i < n; i++) {
+            if (nums[i] != i) {
+                return i;
+            }
+        }
+        return n;
+    }
+}
+2. Hash Set
+public class Solution {
+    public int MissingNumber(int[] nums) {
+        HashSet<int> numSet = new HashSet<int>(nums);
+        int n = nums.Length;
+        for (int i = 0; i <= n; i++) {
+            if (!numSet.Contains(i)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+}
+3. Bitwise XOR
+public class Solution {
+    public int MissingNumber(int[] nums) {
+        int n = nums.Length;
+        int xorr = n;  
+        for (int i = 0; i < n; i++) {
+            xorr ^= i ^ nums[i];
+        }
+        return xorr;
+    }
+}
+4. Math
+public class Solution {
+    public int MissingNumber(int[] nums) {
+        int res = nums.Length;
+
+        for (int i = 0; i < nums.Length; i++) {
+            res += i - nums[i];
+        }
+        return res;
+    }
+}  
 ### Sum of Two Integers | Medium |  
-### Reverse Integer
+### Reverse Integer | Medium |

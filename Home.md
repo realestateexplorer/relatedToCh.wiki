@@ -959,7 +959,7 @@ In Java, the compiler represents the signed integers using 2's complement notati
             return hammingWeight;
         }
     }
-
+[Contains Duplicate](https://github.com/realestateexplorer/relatedToCh/wiki#contains-duplicate)
 ### Contains Duplicate | Easy |  
 ### Valid Anagram | Easy |  
 ### Two Sum | Easy |  

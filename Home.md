@@ -1,7 +1,48 @@
 ### copilot
 [github.com/copilot](https://github.com/copilot)
+
 [https://www.interviewcoder.co/](https://www.interviewcoder.co/)
+
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
+***
+    // Define an interface
+    public interface IVehicle
+    {
+        string Brand { get; }
+        int Speed { get; }
+        void Drive();
+    }
+
+    // Implement the interface in a class
+    public class Car : IVehicle
+    {
+        public string Brand { get; private set; }
+        public int Speed { get; private set; }
+
+        // Constructor
+        public Car(string brand, int speed)
+        {
+            Brand = brand;
+            Speed = speed;
+        }
+
+        // Implementing the interface method
+        public void Drive()
+        {
+            Console.WriteLine($"The {Brand} car is driving at {Speed} km/h.");
+        }
+    }
+
+// Example usage
+class Program
+{
+    static void Main()
+    {
+        IVehicle myCar = new Car("Toyota", 100);
+        myCar.Drive();
+    }
+}
+
 
 ## 1. Arrays & Hashing
 

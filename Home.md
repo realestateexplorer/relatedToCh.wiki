@@ -152,7 +152,7 @@ Here's how we can implement this reverse traversal:
                 } else {
                     if (row == library.GetLength(0) - 1) {
                         goingUp = true;
-                        col += 1;
+                        col -= 1;
                     } else {
                         row += 1;
                     }

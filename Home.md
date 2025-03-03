@@ -33,15 +33,15 @@
         }
     }
 
-// Example usage
-class Program
-{
-    static void Main()
+    // Example usage
+    class Program
     {
-        IVehicle myCar = new Car("Toyota", 100);
-        myCar.Drive();
+        static void Main()
+        {
+            IVehicle myCar = new Car("Toyota", 100);
+            myCar.Drive();
+        }
     }
-}
 ***
     class Solution {
         public static int[] ColumnTraverse(int[,] matrix) {

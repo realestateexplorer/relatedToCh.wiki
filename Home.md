@@ -91,7 +91,38 @@ We'll now implement a while loop to traverse the matrix. This loop will continue
             }
         }
     }
+Here's how we can implement this reverse traversal:
 ***
+    class Solution {
+        public static int[] ReverseTraverse(int[,] matrix) {
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+            int[] output = new int[rows * cols];
+            int index = 0;
+
+            for (int row = rows - 1; row >= 0; --row) {
+                for (int col = cols - 1; col >= 0; --col) {
+                    output[index++] = matrix[row, col];
+                }
+            }
+
+            return output;
+        }
+
+        public static void Main(string[] args) {
+            int[,] matrix = {
+                {1, 2, 3, 4},
+                {5, 6, 7, 8},
+                {9, 10, 11, 12}
+            };
+
+            int[] result = ReverseTraverse(matrix);
+            foreach (int num in result) {
+                Console.Write(num + " ");
+            }
+        }
+    }
+
 ## 1. Arrays & Hashing
 
 ### [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)

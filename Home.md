@@ -164,6 +164,40 @@ Here's how we can implement this reverse traversal:
             }
         }
     }
+transposing the matrix. For every element in the original matrix, we want to move it from the ith row and jth column to the jth row and ith column of the transposed matrix. A straightforward nested for-loop can effortlessly execute this swap for all elements of the matrix.
+***
+    class Solution {
+
+        public static int[,] TransformMatrix(int[,] matrix) {
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+            int[,] result = new int[cols, rows];
+
+            for (int i = 0; i < rows; ++i) {
+                for (int j = 0; j < cols; ++j) {
+                    result[j, i] = matrix[i, j];
+                }
+            }
+            return result;
+        }
+
+        public static void Main(string[] args) {
+            // Initial matrix (2D array)
+            int[,] matrix = {
+                {1, 2, 3},
+                {4, 5, 6}
+            };
+
+            // Call our function on the matrix and output the result
+            int[,] transposed = TransformMatrix(matrix);
+            for (int i = 0; i < transposed.GetLength(0); ++i) {
+                for (int j = 0; j < transposed.GetLength(1); ++j) {
+                    Console.Write(transposed[i, j] + " ");
+                }
+                Console.WriteLine();
+            }
+        }
+    }
 
 ## 1. Arrays & Hashing
 

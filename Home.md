@@ -42,6 +42,8 @@
             myCar.Drive();
         }
     }
+
+We'll now implement a while loop to traverse the matrix. This loop will continue until we have covered all the cells in the matrix. As we "visit" each cell, we'll add the value in the cell to our array.
 ***
     class Solution {
         public static int[] ColumnTraverse(int[,] matrix) {

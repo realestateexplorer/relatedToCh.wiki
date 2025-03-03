@@ -42,8 +42,54 @@ class Program
         myCar.Drive();
     }
 }
+***
+    class Solution {
+        public static int[] ColumnTraverse(int[,] matrix) {
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+            string direction = "up";
+            int row = rows - 1;
+            int col = cols - 1;
+            int[] output = new int[rows * cols];
+            int index = 0;
 
+            while (index < rows * cols) {
+                output[index++] = matrix[row, col];
 
+                if (direction == "up") {
+                    if (row - 1 < 0) {
+                        direction = "down";
+                        col -= 1;
+                    } else {
+                        row -= 1;
+                    }
+                } else {
+                    if (row + 1 == rows) {
+                        direction = "up";
+                        col -= 1;
+                    } else {
+                        row += 1;
+                    }
+                }
+            }
+
+            return output;
+        }
+
+        public static void Main(string[] args) {
+            int[,] matrix = {
+                {1, 2, 3, 4},
+                {5, 6, 7, 8},
+                {9, 10, 11, 12}
+            };
+
+            int[] result = ColumnTraverse(matrix);
+            foreach (int num in result) {
+                Console.Write(num + " ");
+            }
+        }
+    }
+***
 ## 1. Arrays & Hashing
 
 ### [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)

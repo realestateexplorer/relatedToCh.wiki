@@ -122,6 +122,48 @@ Here's how we can implement this reverse traversal:
             }
         }
     }
+***
+    using System;
+    using System.Collections.Generic;
+
+    class Program {
+        public static void Main(string[] args) {
+            int[,] library = {
+                {1, 3, 5, 7},
+                {2, 4, 6, 8},
+                {9, 11, 13, 15}
+            };
+
+            int row = library.GetLength(0) - 1;
+            int col = library.GetLength(1) - 1;
+            bool goingUp = true;
+
+            List<int> result = new List<int>();
+
+            while (col >= 0) {
+                result.Add(library[row, col]);
+                if (goingUp) {
+                    if (row == 0) {
+                        goingUp = false;
+                        col -= 1;
+                    } else {
+                        row -= 1;
+                    }
+                } else {
+                    if (row == library.GetLength(0) - 1) {
+                        goingUp = true;
+                        col += 1;
+                    } else {
+                        row += 1;
+                    }
+                }
+            }
+
+            foreach (int num in result) {
+                Console.Write(num + " ");
+            }
+        }
+    }
 
 ## 1. Arrays & Hashing
 

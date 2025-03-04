@@ -198,7 +198,47 @@ transposing the matrix. For every element in the original matrix, we want to mov
             }
         }
     }
+reflecting the original matrix over its secondary diagonal
+***
+    using System;
 
+    class Program {
+
+        public static int[,] ReflectOverSecondaryDiagonal(int[,] matrix) {
+            int size = matrix.GetLength(0);
+            int[,] newMatrix = new int[size, size];
+            for (int i = 0; i < size; ++i) {
+                // TODO: Complete the code to obtain the reflected square matrix in newMatrix.
+                for (int j = 0; j < size ; ++j) {
+                    newMatrix[i, j] = matrix[size-1-j, size-i-1];
+                    newMatrix[size-1-j, size-i-1] = matrix[i, j];
+            
+                }
+            
+            }
+            return newMatrix;
+        }
+
+        public static void Main(string[] args) {
+            // Example square matrix to reflect over the secondary diagonal
+            int[,] squareMatrix = {
+                {1, 2, 3},
+                {4, 5, 6},
+                {7, 8, 9}
+            };
+
+            // TODO: Call the function on squareMatrix and store the result in transformedMatrix.
+            // Print the transformed matrix.
+            int[,] transformedMatrix = ReflectOverSecondaryDiagonal(squareMatrix);
+            for (int i = 0; i < transformedMatrix.GetLength(0); ++i) {
+                for (int j = 0; j <transformedMatrix.GetLength(1); ++j) {
+                    Console.Write(transformedMatrix[i, j] + " ");
+                }
+                Console.WriteLine();
+            }
+        
+        }
+    }
 ## 1. Arrays & Hashing
 
 ### [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)

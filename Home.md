@@ -346,7 +346,56 @@ reflecting the original matrix over its secondary diagonal
          }
       }
     }
+***
+    using System.Collections.Generic;
+    using System;
+    namespace Solution
+    {
+      public class IntegerContainer : IntegerContainerBase
+      {
+        private List<int> numbers = new List<int>();
 
+      // TODO: implement interface methods here
+        public override int Add(int value) {
+  
+          numbers.Add(value);
+          Console.WriteLine($"Add value {value}");
+          Console.WriteLine($"Add {numbers.Count}");
+          return numbers.Count;
+         }
+ 
+         public override bool Delete(int value) {
+          Console.WriteLine($"Delete value {value}");
+          Console.WriteLine($"Delete {numbers.Count}");
+          return numbers.Remove(value);
+         }
+     
+         public override int? GetMedian() {
+          // default implementation
+          numbers.Sort();
+      
+          Console.WriteLine($"GetMedian count {numbers.Count}");
+          foreach(var item in numbers) {
+            Console.WriteLine($"GetMedian numbers {item}");
+          }
+          int mid;
+          if(numbers.Count != 0) {
+            if (numbers.Count % 2 !=0)
+            mid = numbers.Count/2;
+            else 
+            mid = numbers.Count/2 -1;
+            Console.WriteLine($"GetMedian mid {mid}");
+            return numbers[mid];
+          }
+      
+          else {
+            Console.WriteLine($"GetMedian mid {null}");
+            return null;
+          }
+      
+        }
+      }
+    }
 
 ## 1. Arrays & Hashing
 

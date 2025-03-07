@@ -239,6 +239,22 @@ reflecting the original matrix over its secondary diagonal
         
         }
     }
+***
+     public static void Main()
+        {
+            int N = 10;
+            for (int i =0; i <N; i++)
+            {
+            for (int j =0; j < N-i-1; j++)
+            Console.Write(" ");
+            for (int k=0; k < (2*i+1); k++)
+            Console.Write("*");  
+            Console.WriteLine();  
+            }
+        
+        
+        }
+
 ## 1. Arrays & Hashing
 
 ### [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)

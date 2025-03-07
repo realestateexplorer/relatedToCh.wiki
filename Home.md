@@ -321,6 +321,32 @@ reflecting the original matrix over its secondary diagonal
         })
     </script>
 
+***
+    using System.Collections.Generic;
+    using System;
+    namespace Solution
+    {
+      public class IntegerContainer : IntegerContainerBase
+      {
+        private List<int> numbers = new List<int>();
+
+      // TODO: implement interface methods here
+        public override int Add(int value) {
+      
+          numbers.Add(value);
+          Console.WriteLine($"Add value {value}");
+          Console.WriteLine($"Add {numbers.Count}");
+          return numbers.Count;
+         }
+     
+         public override bool Delete(int value) {
+          Console.WriteLine($"Delete value {value}");
+          Console.WriteLine($"Delete {numbers.Count}");
+          return numbers.Remove(value);
+         }
+      }
+    }
+
 
 ## 1. Arrays & Hashing
 

@@ -300,6 +300,26 @@ reflecting the original matrix over its secondary diagonal
         }
       }
     }
+***
+    <div class="container">
+        <button id = "incrementButton">
+            Click Me!
+        </button>
+        <div class="counter">
+            <span class="counter-label">Times Clicked:</span>
+            <span class="counter-value" id = "counter">0</span>
+        </div>
+    </div>
+    <script>
+        let count = 0;
+        function increaseCounter(){
+            count++;
+            document.getElementById("counter").innerText = count;
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            document.getElementById("incrementButton").addEventListener("click", increaseCounter)
+        })
+    </script>
 
 
 ## 1. Arrays & Hashing

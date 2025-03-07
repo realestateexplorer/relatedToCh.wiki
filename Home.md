@@ -254,6 +254,53 @@ reflecting the original matrix over its secondary diagonal
         
         
         }
+***
+    using System.Collections.Generic;
+    using System.Linq;
+    using System;
+
+    namespace Container
+    {
+      public class Container: IContainer
+      {
+       private List<int> numbers;
+        public Container()
+        {
+          // write your code here
+          numbers = new List<int>();
+        }
+
+        public void Add(int value)
+        {
+          // write your code here
+          numbers.Add(value);
+          Console.Writeline(numbers)      
+        }
+
+        public bool Delete(int value)
+        {
+          if(numbers.Contains(value)){
+            return numbers.Remove(value);
+          }
+          // write your code here
+          else
+            return false;
+        }
+
+        public int GetMedian()
+        {
+          // write your code here
+          if(numbers.Count == 0) {
+            throw new Exception("Empty");
+          }
+          numbers.Sort();
+          int mid = numbers.Count/2;
+          return numbers[mid];
+          //return 0;
+        }
+      }
+    }
+
 
 ## 1. Arrays & Hashing
 

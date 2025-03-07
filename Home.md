@@ -397,6 +397,45 @@ reflecting the original matrix over its secondary diagonal
       }
     }
 
+***
+    string[] solution(string[][] queries) {
+
+        //IntegerContainer container = new IntegerContainer();
+            HashSet<int> container = new HashSet<int>();
+            List<string> results = new List<string>();
+
+            foreach (var query in queries)
+            {
+                string command = query[0];
+                string value = query[1];
+            
+                //Console.WriteLine($"{command} {value}");
+                //foreach (var item in results) {
+                    //Console.WriteLine($"{item}");
+                //}
+
+                if (command == "ADD") {
+                    container.Add(int.Parse(value));
+                    results.Add("");
+                }
+                
+                else if (command == "EXISTS") {
+                
+                    //if(container.Contains(int.Parse(value)) ? "true" : "false")
+                    results.Add(container.Contains(int.Parse(value)) ? "true" : "false");
+                }
+                //foreach (var item in results) {
+                  //  Console.WriteLine($"{item}");
+                //}
+            }
+        
+            foreach (var item in results) {
+                    Console.WriteLine($"{item}");
+                }
+
+            return results.ToArray();
+    }
+
 ## 1. Arrays & Hashing
 
 ### [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)

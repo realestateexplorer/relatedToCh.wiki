@@ -398,10 +398,10 @@ reflecting the original matrix over its secondary diagonal
     }
 
 ***
-    //using System;
-//using System.Collections.Generic;
+        //using System;
+    //using System.Collections.Generic;
 
-//private HashSet<int> container = new HashSet<int>();
+    //private HashSet<int> container = new HashSet<int>();
 
     string[] solution(string[][] queries) {
 
@@ -428,9 +428,18 @@ reflecting the original matrix over its secondary diagonal
                     var tmp = container.Remove(int.Parse(value));
                     results.Add(tmp ? "true" : "false");
                 }    
+                else if (command == "GET_NEXT") {
+                    container.Sort();
+                    string found = "";
+                    foreach(var item in container){
+                        if(item > int.Parse(value)){
+                            found = item.ToString();
+                            break;
+                        }
+                    }
+                    results.Add(found);
+                }
                 else if (command == "EXISTS") {
-                
-                    //if(container.Contains(int.Parse(value)) ? "true" : "false")
                     results.Add(container.Contains(int.Parse(value)) ? "true" : "false");
                 }
                 //foreach (var item in results) {

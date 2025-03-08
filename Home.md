@@ -503,6 +503,16 @@ reflecting the original matrix over its secondary diagonal
       }
       return atLeastOneDigit;
     }
+***
+    int solution(int n) {
+        string nSt = n.ToString();
+        int sum =0;
+        foreach(char c in nSt){
+            Console.WriteLine(c.ToString(), sum);
+            sum += int.Parse(c.ToString());
+        }
+        return sum;
+    }
 
 ## 1. Arrays & Hashing
 

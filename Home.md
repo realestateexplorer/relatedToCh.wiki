@@ -513,6 +513,46 @@ reflecting the original matrix over its secondary diagonal
         }
         return sum;
     }
+***
+    int[] solution(int[] heights) {
+    
+        List<int> highlightOrder = new List<int>();
+        var heightsL = heights.ToList<int>();
+    
+        foreach (var item in heightsL)
+        {
+            List<int> highlights = GetHighlights(item);
+            //foraech (var one in highlights ) {
+                //Console.WriteLine(one);
+            //}
+        
+            if (highlights.Count == 0)
+            break;
+        
+            int minHighlightIndex = highlights[0];
+            for (int i = 1; i < highlights.Count; i++){
+                if(heights[highlights[i]] < heights[minHighlightIndex]){
+                    minHighlightIndex = highlights[i];
+                }
+            }
+            highlightOrder.Add(heights[minHighlightIndex]);
+            heightsL.RemoveAt(minHighlightIndex);
+            //return highlightOrder.ToArray();
+        }
+    //var sorted = heights.Sort();
+        return highlightOrder.ToArray();
+    }
+
+    static List<int> GetHighlights(List<int> heights){
+        List<int> highlights = new List<int>();
+        int n = heights.Count;
+        for(int i=0; i< n; i++){
+            if((i==0 || heights[i] > heights[i-1]) && (i == n-1 || heights[i] > heights[i+1])){
+                highlights.Add(i);
+            }
+        }
+        return highlights;
+    }
 
 ## 1. Arrays & Hashing
 

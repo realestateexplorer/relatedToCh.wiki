@@ -4,6 +4,97 @@
 [https://www.interviewcoder.co/](https://www.interviewcoder.co/)
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
+
+Certainly! Here’s a simple example of how you might structure a Codility test using an API in C#. This example will demonstrate how to create a basic API and a test function that interacts with it.
+
+Step 1: Create a Basic API
+
+First, let's create a simple API using ASP.NET Core.
+
+Copy the code
+***
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
+
+    public class Startup
+    {
+        public void ConfigureServices(IServiceCollection services)
+        {
+            services.AddControllers();
+        }
+
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            if (env.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
+
+            app.UseRouting();
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers();
+            });
+        }
+    }
+
+     public class WeatherForecastController : ControllerBase
+    {
+        [HttpGet("weather")]
+        public IActionResult GetWeather()
+        {
+            var weatherData = new { Temperature = 72, Condition = "Sunny" };
+            return Ok(weatherData);
+        }
+    }
+
+Step 2: Create a Codility Test Function
+
+Next, let's create a function that will call this API and process the response.
+
+Copy the code
+***
+    using System;
+    using System.Net.Http;
+    using System.Threading.Tasks;
+
+    public class CodilityTest
+    {
+        private static readonly HttpClient client = new HttpClient();
+
+        public async Task<string> GetWeatherAsync()
+        {
+            HttpResponseMessage response = await client.GetAsync("http://localhost:5000/weather");
+            response.EnsureSuccessStatusCode();
+            string responseBody = await response.Content.ReadAsStringAsync();
+            return responseBody;
+        }
+
+        public void RunTest()
+        {
+            var weatherTask = GetWeatherAsync();
+            weatherTask.Wait();
+            string weatherData = weatherTask.Result;
+            Console.WriteLine($"Weather Data: {weatherData}");
+        }
+    }
+
+Step 3: Run the Application
+
+To run this application:
+
+Ensure you have the .NET SDK installed.
+Create a new ASP.NET Core project and replace the Startup.cs and WeatherForecastController.cs files with the code provided.
+Create a new console application for the Codility test and add the CodilityTest class.
+Run the API project and ensure it is listening on http://localhost:5000.
+Run the console application to see the test in action.
+
+This example demonstrates a simple API and a test function that interacts with it. You can expand this by adding more complex logic and additional endpoints as needed.
+
 ***
     // Define an interface
     public interface IVehicle

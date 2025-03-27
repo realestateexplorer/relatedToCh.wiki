@@ -5,6 +5,253 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 
+***
+Okay, here are questions and answers for the topics you listed.
+
+---
+
+**React**
+
+1.  **Topic: React - Virtual DOM**
+    *   **Q:** What is the Virtual DOM in React, and why is it used?
+    *   **A:** The Virtual DOM (VDOM) is an in-memory representation or abstraction of the actual browser DOM. React uses it to optimize updates. When state changes, React first updates the VDOM, then compares ("diffs") the updated VDOM with a previous snapshot. It calculates the minimal set of changes needed and applies only those changes to the real DOM, improving performance by reducing direct and potentially costly DOM manipulations.
+
+2.  **Topic: React - Keys**
+    *   **Q:** Why are `keys` important when rendering lists of elements in React?
+    *   **A:** `Keys` help React identify which items in a list have changed, been added, or been removed. They should be stable, unique among siblings, and predictable. Using keys allows React to efficiently update the UI by matching elements between the previous and current renders, preventing unnecessary re-renders, state loss in list items, and potential bugs. Index should generally be avoided as a key if the list order can change or items can be inserted/deleted.
+
+3.  **Topic: React - State Management**
+    *   **Q:** What is state management in React, and what are some common approaches?
+    *   **A:** State management refers to managing data that changes over time within a React application and affects the UI. It involves how state is stored, accessed, and updated. Common approaches include:
+        *   **Local Component State:** Using `useState` or `useReducer` for state confined to a single component or its immediate children.
+        *   **Context API:** Built-in React mechanism for sharing state across the component tree without prop drilling. Often combined with `useReducer` for more complex state logic.
+        *   **External Libraries:** Libraries like Redux, Zustand, MobX, or Recoil provide more robust solutions for managing complex, application-wide state, often with features like middleware, dev tools integration, and optimized updates.
+
+4.  **Topic: React - Hooks**
+    *   **Q:** What are React Hooks, and what problem do they solve?
+    *   **A:** Hooks are functions (like `useState`, `useEffect`, `useContext`) that let you "hook into" React state and lifecycle features from functional components. They solve the problem of needing class components solely for state or lifecycle methods, allowing developers to use simpler functional components for almost all use cases. Hooks promote code reuse, composition, and make complex components easier to understand.
+
+5.  **Topic: React - Lifecycle Methods**
+    *   **Q:** Explain the main phases of a React class component's lifecycle and name a key method for each (or its Hook equivalent).
+    *   **A:** Class components have three main lifecycle phases:
+        *   **Mounting:** The component is being created and inserted into the DOM. Key Method: `componentDidMount()` (runs after mounting). Hook Equivalent: `useEffect(() => { /* setup */ return () => { /* cleanup */ }; }, [])`.
+        *   **Updating:** The component is re-rendering due to changes in props or state. Key Method: `componentDidUpdate()` (runs after updating). Hook Equivalent: `useEffect(() => { /* effect for update */ }, [dependency1, dependency2])`.
+        *   **Unmounting:** The component is being removed from the DOM. Key Method: `componentWillUnmount()` (runs just before unmounting). Hook Equivalent: The cleanup function returned from `useEffect`.
+
+6.  **Topic: React - Components**
+    *   **Q:** What are React Components, and what are the two main types?
+    *   **A:** Components are the fundamental building blocks of React applications. They are independent, reusable pieces of UI. They accept inputs called "props" and return React elements describing what should appear on the screen. The two main types are:
+        *   **Functional Components:** Simple JavaScript functions that accept props and return JSX. With Hooks, they can manage state and lifecycle effects. This is the modern, preferred way.
+        *   **Class Components:** ES6 classes that extend `React.Component`. They have built-in state management (`this.state`) and lifecycle methods.
+
+7.  **Topic: React - Form Validation**
+    *   **Q:** How is form validation typically handled in React?
+    *   **A:** Form validation in React is often handled using controlled components, where the component's state holds the form data. Validation logic can be implemented:
+        *   **On Change:** Validate input as the user types.
+        *   **On Blur:** Validate when a field loses focus.
+        *   **On Submit:** Validate all fields when the user tries to submit the form.
+        State is used to track input values and error messages, which are then conditionally rendered in the UI. Libraries like `Formik` or `React Hook Form` can simplify complex form handling and validation.
+
+8.  **Topic: React - Code Review**
+    *   **Q:** What are key aspects to look for during a React code review?
+    *   **A:** Key aspects include:
+        *   **Component Design:** Are components small, focused, and reusable? Is logic separated appropriately (e.g., UI vs. business logic)?
+        *   **State Management:** Is state managed effectively? Is the chosen approach appropriate (local, context, library)? Is state being lifted unnecessarily or is prop drilling excessive?
+        *   **Props:** Are prop types defined (PropTypes or TypeScript)? Are props destructured cleanly?
+        *   **Keys:** Are keys used correctly and effectively in lists?
+        *   **Hooks Usage:** Are Hooks used correctly (following rules of Hooks)? Is `useEffect` dependency array correct? Is cleanup handled?
+        *   **Performance:** Are there potential performance bottlenecks (e.g., unnecessary re-renders, large computations in render)?
+        *   **Readability & Consistency:** Is the code clean, well-formatted, and consistent with project conventions?
+        *   **Testing:** Are there corresponding unit or integration tests?
+
+---
+
+**Node.js**
+
+9.  **Topic: Node - Architecture**
+    *   **Q:** Describe the basic architecture of Node.js.
+    *   **A:** Node.js uses an event-driven, non-blocking I/O model built on Google's V8 JavaScript engine. It operates on a single main thread with an event loop. When an asynchronous I/O operation (like reading a file or making a network request) is initiated, Node.js delegates it to the underlying system (often using a worker thread pool like libuv) and continues executing other JavaScript code. When the I/O operation completes, a callback (or Promise resolution) is placed onto the event queue, which the event loop processes when the call stack is empty. This allows Node.js to handle many concurrent connections efficiently without needing multiple threads for each connection.
+
+10. **Topic: Node - Dependencies**
+    *   **Q:** How are dependencies managed in a Node.js project?
+    *   **A:** Dependencies (external libraries or modules) are managed using a package manager, typically `npm` (Node Package Manager) or `yarn`.
+        *   `package.json`: A manifest file listing project metadata, scripts, and dependencies (`dependencies`, `devDependencies`).
+        *   `package-lock.json` (or `yarn.lock`): Automatically generated file that locks down the exact versions of all installed dependencies and their sub-dependencies, ensuring consistent installations across different environments.
+        *   `node_modules` folder: Where the actual dependency code is downloaded and stored.
+        Commands like `npm install <package>`, `npm uninstall <package>`, and `npm update` are used to manage packages.
+
+11. **Topic: Node - Database**
+    *   **Q:** How does a Node.js application typically interact with a database?
+    *   **A:** Node.js applications interact with databases using database drivers or Object-Relational Mappers (ORMs) / Object-Document Mappers (ODMs).
+        *   **Drivers:** Low-level libraries specific to a database (e.g., `pg` for PostgreSQL, `mysql2` for MySQL, `mongodb` for MongoDB) that provide methods to connect and execute raw queries/commands.
+        *   **ORMs/ODMs:** Higher-level abstractions (e.g., Sequelize, Prisma, TypeORM for SQL; Mongoose for MongoDB) that map database tables/collections to JavaScript/TypeScript objects, simplifying data access, migrations, and validation.
+        All database operations in Node.js are typically asynchronous, using callbacks, Promises (`async`/`await`), to avoid blocking the event loop.
+
+12. **Topic: Node - nextTick**
+    *   **Q:** What is `process.nextTick()` in Node.js, and how does it differ from `setImmediate()`?
+    *   **A:** `process.nextTick()` defers the execution of a function until the *very next* phase of the event loop, immediately after the current operation completes but *before* any other I/O events or timers are processed. Callbacks passed to `nextTick` are executed before callbacks passed to `setImmediate`. `setImmediate()` schedules a callback to run in the "check" phase of the event loop, which occurs after the "poll" phase (I/O) and "timer" phases. Use `nextTick` sparingly, as recursive calls can starve the event loop, blocking I/O.
+
+13. **Topic: Node - Static Files**
+    *   **Q:** How are static files typically served in a Node.js application (e.g., using Express)?
+    *   **A:** In frameworks like Express, static files (HTML, CSS, JavaScript, images) are typically served using built-in middleware. For Express, this is `express.static()`. You configure the middleware by providing the path to the directory containing the static assets (e.g., `app.use(express.static('public'))`). When a request comes in that matches a file in the specified directory, the middleware serves that file directly without hitting other routes.
+
+14. **Topic: Node.js - Code Review**
+    *   **Q:** What are important points to consider during a Node.js code review?
+    *   **A:** Key points include:
+        *   **Asynchronous Patterns:** Correct use of Callbacks, Promises, and especially `async`/`await`. Proper error handling in async operations.
+        *   **Error Handling:** Robust error handling strategy (e.g., centralized error handling middleware, distinguishing operational vs. programmer errors). Are errors being logged appropriately?
+        *   **Security:** Checking for common vulnerabilities like SQL injection, Cross-Site Scripting (XSS), insecure dependency usage, proper input validation, rate limiting.
+        *   **Performance:** Avoiding blocking operations on the main thread, efficient database queries, proper use of streams, caching strategies.
+        *   **Code Structure:** Modularity (separating concerns), adherence to project structure conventions, readability.
+        *   **Dependency Management:** Using appropriate packages, keeping them updated, checking for known vulnerabilities (`npm audit`).
+        *   **Testing:** Adequate test coverage (unit, integration, end-to-end).
+        *   **Logging:** Sufficient and structured logging for monitoring and debugging.
+
+---
+
+**.NET**
+
+15. **Topic: .NET - Entity Framework**
+    *   **Q:** What is Entity Framework (EF) in .NET?
+    *   **A:** Entity Framework (specifically EF Core in modern .NET) is an open-source Object-Relational Mapper (ORM) for .NET applications. It enables developers to work with databases using .NET objects, eliminating the need for most of the data-access code (like writing ADO.NET or raw SQL) they usually need to write. EF Core supports LINQ queries, change tracking, updates, and schema migrations.
+
+16. **Topic: .NET Security**
+    *   **Q:** What are some key security considerations in .NET application development?
+    *   **A:** Key security considerations include:
+        *   **Authentication:** Verifying user identity (e.g., using ASP.NET Core Identity, JWT, OAuth).
+        *   **Authorization:** Controlling what authenticated users can access (e.g., using roles, policies, claims).
+        *   **Input Validation:** Preventing injection attacks (SQL Injection, XSS) by validating and sanitizing all user input.
+        *   **Data Protection:** Encrypting sensitive data both at rest and in transit (using HTTPS). Using .NET Data Protection APIs for sensitive application data like tokens.
+        *   **Secret Management:** Storing sensitive configuration (API keys, connection strings) securely, not in source code (e.g., using User Secrets, Azure Key Vault, environment variables).
+        *   **Cross-Site Request Forgery (CSRF) Protection:** Using anti-forgery tokens.
+        *   **Dependency Security:** Regularly scanning dependencies for known vulnerabilities.
+        *   **Secure Headers:** Configuring appropriate HTTP security headers (CSP, HSTS).
+
+17. **Topic: .NET - Action Methods**
+    *   **Q:** What is an Action Method in ASP.NET Core?
+    *   **A:** An Action Method is a public method on a Controller class in an ASP.NET Core application (MVC or Web API) that handles incoming HTTP requests. Routing middleware typically maps a request's URL and HTTP verb (GET, POST, PUT, DELETE, etc.) to a specific action method. The method processes the request (often interacting with models or services), performs actions, and returns an `IActionResult` (or a type implicitly convertible to one), which represents the response (e.g., a View, JSON data, a status code, a redirect).
+
+18. **Topic: .NET - Diffs** *(Assuming "Differences", e.g., in source control or object comparison)*
+    *   **Q:** In the context of .NET development, where might you encounter the need to analyze "diffs" (differences)?
+    *   **A:** Analyzing differences ("diffs") is common in several .NET development scenarios:
+        *   **Source Control:** Comparing code changes between commits, branches, or local modifications using tools like Git (e.g., `git diff`).
+        *   **Database Migrations:** EF Core Migrations generates code representing schema changes. Reviewing these migrations involves understanding the "diff" between the current model and the database schema. Tools can also compare database schemas directly.
+        *   **Object Comparison:** Programmatically comparing two object instances to identify changes, often used in auditing, change tracking, or unit testing.
+        *   **Configuration:** Comparing configuration files (`appsettings.json`, `web.config`) between environments or versions.
+        *   **Code Review:** Review tools present changes as diffs for reviewers to analyze.
+
+19. **Topic: .NET - Middleware**
+    *   **Q:** What is Middleware in ASP.NET Core?
+    *   **A:** Middleware refers to software components that are assembled into an application pipeline to handle requests and responses. Each component chooses whether to pass the request to the next component in the pipeline, potentially performing work before and after the next component executes. They are configured in the `Program.cs` (or `Startup.cs`) file. Examples include middleware for authentication, authorization, routing, static file serving, exception handling, logging, and CORS. The order of middleware registration is crucial as it defines the order in which they process requests and responses.
+
+20. **Topic: .NET - Code Review**
+    *   **Q:** What specific aspects should be focused on during a .NET code review?
+    *   **A:** Focus areas for a .NET code review include:
+        *   **Correctness & Logic:** Does the code fulfill the requirements accurately?
+        *   **Async/Await Usage:** Proper use of `async` and `await`, avoiding blocking calls (`.Result`, `.Wait()`), configuring await (`ConfigureAwait(false)` where appropriate).
+        *   **Dependency Injection (DI):** Correct registration and usage of services. Following DI principles (e.g., constructor injection). Lifetime management (`Singleton`, `Scoped`, `Transient`).
+        *   **EF Core Usage:** Efficient LINQ queries (avoiding N+1 problems, using projections), correct change tracking usage, transaction management.
+        *   **Error Handling & Logging:** Robust exception handling (`try-catch`), appropriate logging levels and content.
+        *   **Security:** Checking for vulnerabilities (see .NET Security Q&A), proper use of security features.
+        *   **Performance:** Identifying potential bottlenecks, inefficient algorithms or data structures, memory usage (e.g., large object allocations, disposal of `IDisposable` objects).
+        *   **SOLID Principles & Design Patterns:** Adherence to good object-oriented design principles.
+        *   **Readability & Conventions:** Following .NET naming conventions, code formatting, clear variable names, comments where necessary.
+        *   **Testing:** Is the code testable? Are there sufficient unit/integration tests?
+
+---
+
+**T-SQL**
+
+21. **Topic: T-SQL - Filter**
+    *   **Q:** How do you filter rows in a T-SQL query?
+    *   **A:** You filter rows in T-SQL using the `WHERE` clause in a `SELECT`, `UPDATE`, or `DELETE` statement. The `WHERE` clause specifies a condition that must be true for a row to be included in the result set or affected by the operation. Conditions can involve comparisons (`=`, `>`, `<`, `<>`, `!=`), logical operators (`AND`, `OR`, `NOT`), range checks (`BETWEEN`), list checks (`IN`), pattern matching (`LIKE`), and checking for nulls (`IS NULL`, `IS NOT NULL`).
+
+22. **Topic: T-SQL - SPA** *(Assuming Stored Procedures / Functions, not Single Page App)*
+    *   **Q:** What are Stored Procedures and User-Defined Functions in T-SQL, and why use them?
+    *   **A:**
+        *   **Stored Procedures (SPs):** Pre-compiled collections of one or more T-SQL statements stored in the database. They can accept input parameters, perform operations (queries, data modifications), and return output parameters or result sets.
+        *   **User-Defined Functions (UDFs):** Routines that accept parameters, perform an action (like a complex calculation or query), and return the result of that action as a value (scalar UDF) or a table (table-valued UDF). UDFs generally cannot modify database state.
+        *   **Why Use Them:** Encapsulation of logic, reusability, improved performance (SPs can have cached execution plans), enhanced security (granting permissions on the SP/UDF instead of underlying tables), reduced network traffic (multiple statements executed on the server).
+
+23. **Topic: T-SQL - HAVING**
+    *   **Q:** What is the purpose of the `HAVING` clause in T-SQL?
+    *   **A:** The `HAVING` clause is used to filter groups based on a specified condition *after* aggregation has been performed using the `GROUP BY` clause. While `WHERE` filters individual rows *before* they are grouped and aggregated, `HAVING` filters the grouped results based on aggregate functions (like `COUNT()`, `SUM()`, `AVG()`, `MIN()`, `MAX()`).
+
+24. **Topic: T-SQL - JOINS**
+    *   **Q:** Explain the purpose of `JOIN` clauses in T-SQL and name common types.
+    *   **A:** `JOIN` clauses are used to combine rows from two or more tables based on a related column between them. They allow you to retrieve data spread across multiple tables in a single result set. Common types include:
+        *   `INNER JOIN`: Returns only rows where the join condition is met in both tables.
+        *   `LEFT JOIN` (or `LEFT OUTER JOIN`): Returns all rows from the left table and the matched rows from the right table. If there's no match, NULLs are returned for columns from the right table.
+        *   `RIGHT JOIN` (or `RIGHT OUTER JOIN`): Returns all rows from the right table and the matched rows from the left table. If there's no match, NULLs are returned for columns from the left table.
+        *   `FULL OUTER JOIN`: Returns all rows when there is a match in either the left or the right table. Returns NULLs for columns where there is no match in the corresponding table.
+        *   `CROSS JOIN`: Returns the Cartesian product of the two tables (all possible combinations of rows).
+
+25. **Topic: T-SQL - Transaction**
+    *   **Q:** What is a Transaction in T-SQL, and why is it important?
+    *   **A:** A transaction is a sequence of T-SQL operations performed as a single logical unit of work. It ensures that all operations within the unit either complete successfully (`COMMIT`) or are entirely undone (`ROLLBACK`) if any single operation fails. Transactions guarantee the ACID properties (Atomicity, Consistency, Isolation, Durability), which are crucial for maintaining data integrity, especially during complex operations involving multiple statements or tables. Key commands are `BEGIN TRANSACTION`, `COMMIT TRANSACTION`, and `ROLLBACK TRANSACTION`.
+
+26. **Topic: T-SQL - OPTIMIZE**
+    *   **Q:** What are some common ways to optimize T-SQL query performance?
+    *   **A:** Common optimization techniques include:
+        *   **Indexing:** Creating appropriate indexes (Clustered, Non-Clustered, Covering, Filtered) on columns used in `WHERE` clauses, `JOIN` conditions, and `ORDER BY` clauses.
+        *   **Efficient Query Writing:** Avoiding `SELECT *`, using specific column names. Writing SARGable (Search ARGumentable) predicates in `WHERE` clauses so indexes can be used effectively.
+        *   **Analyzing Execution Plans:** Using SQL Server Management Studio (SSMS) or other tools to view graphical or XML execution plans to identify bottlenecks like table scans, costly joins, or missing indexes.
+        *   **Minimizing Data Transfer:** Filtering data as early as possible (`WHERE` vs. `HAVING`).
+        *   **Updating Statistics:** Ensuring database statistics are up-to-date so the query optimizer can make good choices.
+        *   **Avoiding Cursors/Loops:** Using set-based operations instead of row-by-row processing where possible.
+        *   **Appropriate Data Types:** Using the most efficient data types for columns.
+
+27. **Topic: T-SQL - CODE REVIEW**
+    *   **Q:** What should you look for when reviewing T-SQL code (queries, SPs, functions)?
+    *   **A:** Key areas for T-SQL code review:
+        *   **Correctness:** Does the code produce the intended results? Does it handle edge cases and NULLs correctly?
+        *   **Performance:** Are queries efficient? Are appropriate indexes likely available/used? (Check execution plans if possible). Are SARGable predicates used? Are cursors or loops used unnecessarily? Is `NOLOCK` used appropriately (or inappropriately)?
+        *   **Readability & Formatting:** Is the code well-formatted, consistently styled, and easy to understand? Are aliases used effectively?
+        *   **Security:** Is the code vulnerable to SQL Injection (especially if constructing dynamic SQL)? Are permissions handled correctly?
+        *   **Error Handling:** Is `TRY...CATCH` used appropriately in Stored Procedures? Is transaction handling correct (`COMMIT`/`ROLLBACK`)?
+        *   **Maintainability:** Is the code modular (using SPs/UDFs)? Are comments used where logic is complex? Are naming conventions followed?
+        *   **Best Practices:** Avoiding deprecated features, using appropriate data types, consistency with project standards.
+
+---
+
+**General Software Development**
+
+28. **Topic: GENERAL - REST**
+    *   **Q:** What is REST (Representational State Transfer)?
+    *   **A:** REST is an architectural style, not a protocol or standard, for designing networked applications, primarily web services. It relies on a stateless, client-server communication model where resources (identified by URIs) are manipulated using a uniform interface. Key principles include:
+        *   **Client-Server Separation:** Clients and servers evolve independently.
+        *   **Statelessness:** Each request from client to server must contain all information needed to understand and process the request. The server does not store client context between requests.
+        *   **Cacheability:** Responses must implicitly or explicitly define themselves as cacheable or not.
+        *   **Uniform Interface:** Using standard methods (HTTP verbs like GET, POST, PUT, DELETE, PATCH), resource identification (URIs), resource representations (like JSON, XML), and hypermedia (HATEOAS - links in responses to guide the client).
+        *   **Layered System:** Clients cannot ordinarily tell whether they are connected directly to the end server or an intermediary.
+
+29. **Topic: General - Microservices**
+    *   **Q:** Describe the Microservices architectural style.
+    *   **A:** Microservices is an architectural style that structures an application as a collection of small, autonomous, loosely coupled services. Each service:
+        *   Focuses on a specific business capability.
+        *   Runs in its own process.
+        *   Is independently deployable and scalable.
+        *   Communicates with other services over a network, often using lightweight protocols like HTTP/REST or asynchronous messaging.
+        *   Can be developed, deployed, and managed independently by small, focused teams.
+        *   Can use different technology stacks.
+        Benefits include improved scalability, resilience, faster development cycles, and technology diversity. Challenges include operational complexity, distributed transactions, inter-service communication overhead, and monitoring.
+
+30. **Topic: General - Micro frontends**
+    *   **Q:** What are Micro frontends?
+    *   **A:** Micro frontends are an architectural approach to frontend web development inspired by microservices. The idea is to decompose a large, monolithic frontend application into smaller, more manageable, semi-independent "micro apps" or fragments. Each micro frontend can be developed, tested, and deployed independently by different teams, potentially using different technologies or frameworks, and then composed together into a cohesive user experience at runtime (e.g., via client-side or server-side composition). This allows for greater team autonomy, scalability of development, and easier upgrades or technology migrations.
+
+31. **Topic: General - Function** *(Assuming context of FaaS/Serverless)*
+    *   **Q:** In a modern cloud or distributed systems context, what does "Function" often refer to?
+    *   **A:** In modern contexts, particularly cloud computing, "Function" often refers to **Function-as-a-Service (FaaS)** or **serverless functions**. These are small, single-purpose pieces of code deployed to a cloud platform (like AWS Lambda, Azure Functions, Google Cloud Functions) that run in response to events (e.g., HTTP requests, database changes, file uploads). The platform manages the underlying infrastructure (servers, scaling, patching). Developers only provide the code, and typically pay only for the execution time and resources consumed. They are stateless and event-driven by nature.
+
+32. **Topic: General - Circuit Breaker**
+    *   **Q:** What is the Circuit Breaker pattern?
+    *   **A:** The Circuit Breaker is a design pattern used in distributed systems to improve resilience when calling remote services. It acts like an electrical circuit breaker, monitoring calls to a service. It has three states:
+        *   **Closed:** Calls pass through normally. If failures exceed a threshold within a certain time, the breaker trips to the Open state.
+        *   **Open:** Calls fail immediately without attempting to contact the service. A timeout period starts.
+        *   **Half-Open:** After the timeout, the breaker allows a limited number of test calls through. If they succeed, the breaker resets to Closed. If they fail, it returns to Open.
+        This pattern prevents an application from repeatedly trying to execute an operation that's likely to fail, saving resources and preventing cascading failures across the system.
+***
 Certainly! Here’s a simple example of how you might structure a Codility test using an API in C#. This example will demonstrate how to create a basic API and a test function that interacts with it.
 
 Step 1: Create a Basic API

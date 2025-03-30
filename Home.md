@@ -4,6 +4,98 @@
 [https://www.interviewcoder.co/](https://www.interviewcoder.co/)
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
+
+***
+    using Microsoft.AspNetCore.Mvc;
+    using System;
+
+    [ApiController]
+    [Route("api/articles")]
+    public class ArticlesController : ControllerBase
+    {
+        private readonly IRepository _repository;
+    
+        public ArticlesController(IRepository repository)
+        {
+            _repository = repository;
+        }
+    
+        // GET api/articles/{id}
+        [HttpGet("{id}")]
+        public ActionResult<Article> Get(Guid id)
+        {
+            var article = _repository.Get(id);
+        
+            if (article == null)
+            {
+                return NotFound();
+            }
+        
+            return Ok(article);
+        }
+    
+        // POST api/articles
+        [HttpPost]
+        public ActionResult<Guid> Create([FromBody] Article article)
+        {
+            try
+            {
+                var id = _repository.Create(article);
+                return CreatedAtAction(nameof(Get), new { id = id }, id);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+    
+        // DELETE api/articles/{id}
+        [HttpDelete("{id}")]
+        public ActionResult Delete(Guid id)
+        {
+            var result = _repository.Delete(id);
+        
+            if (!result)
+            {
+                return NotFound();
+            }
+        
+            return NoContent();
+        }
+    
+        // PUT api/articles
+        [HttpPut]
+        public ActionResult Update([FromBody] Article article)
+        {
+            try
+            {
+                var result = _repository.Update(article);
+            
+                if (!result)
+                {
+                    return NotFound();
+                }
+            
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+    }
+
+    // For completeness, assuming the Article class might look like this
+    // (not shown in your requirements, but needed for the solution)
+    public class Article
+    {
+        public Guid Id { get; set; }
+        public string Title { get; set; }
+        public string Content { get; set; }
+        // Additional properties as needed
+    }
+
+    // The IRepository interface is already defined in your requirements
 ***
 Okay, here are detailed answers to your questions, framed from the perspective of an experienced software architect/developer.
 

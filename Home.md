@@ -97,6 +97,95 @@
 
     // The IRepository interface is already defined in your requirements
 ***
+# Senior .NET Developer Interview Prep
+
+## 🧠 Technical Questions and Answers
+
+### 1. What’s your experience with .NET Core and how is it different from .NET Framework?
+**Answer:**  
+.NET Core is a cross-platform, open-source version of .NET, optimized for modern app development. I've used .NET Core extensively for building scalable APIs and microservices. It's more modular, supports CLI tools, and works across Windows, Linux, and macOS—unlike the .NET Framework which is Windows-only.
+
+---
+
+### 2. Explain how Entity Framework works and when to use Code-First vs. Database-First.
+**Answer:**  
+Entity Framework is an ORM that allows developers to interact with databases using C# objects. I prefer Code-First when starting fresh projects to have control via code migrations. I use Database-First when working with existing databases to avoid disrupting the schema.
+
+---
+
+### 3. How do you optimize SQL Server performance in your applications?
+**Answer:**  
+I focus on indexing strategies, query optimization, avoiding unnecessary joins, using stored procedures for heavy operations, and monitoring execution plans. I also regularly refactor queries that hit performance bottlenecks using SQL Profiler and Query Store.
+
+---
+
+### 4. Describe your experience with Microservices architecture.
+**Answer:**  
+I've built microservices using .NET Core, Docker, and Kubernetes. Each service was independently deployable, with its own DB (ensuring loose coupling). We used Redis for caching, RabbitMQ for messaging, and service discovery tools like Consul. We monitored everything via ElasticSearch, Kibana, and Prometheus.
+
+---
+
+### 5. What’s your approach to writing unit and integration tests?
+**Answer:**  
+I follow TDD where feasible, especially for core logic. I use **XUnit** for unit tests, mocking dependencies with Moq. For integration testing, I use **Selenium** for end-to-end UI testing and **Postman/Newman** for API automation. Coverage tools help ensure we're not missing key paths.
+
+---
+
+### 6. How do you implement authentication and authorization in Web APIs?
+**Answer:**  
+I use JWT for stateless authentication and implement role-based or claims-based authorization in ASP.NET Core using `[Authorize]` attributes. For external auth, I’ve integrated OAuth 2.0 and OpenID Connect providers.
+
+---
+
+## 🏗️ System Design & Architecture Questions
+
+### 7. How would you approach modernizing a legacy ASP.NET application?
+**Answer:**  
+First, I'd assess current dependencies and performance pain points. Then, create a roadmap to decouple components into microservices or modular .NET Core apps. Gradual migration—starting with APIs and shared libraries—is key. Dockerization can help simulate production environments early on.
+
+---
+
+### 8. Describe a time you implemented loosely coupled architecture.
+**Answer:**  
+In a logistics platform, I used dependency injection, event-driven communication, and interfaces to decouple services. For instance, shipping logic and pricing modules operated independently via message queues. This made updates safer and deployments faster.
+
+---
+
+### 9. What is your experience with Docker and Kubernetes in production environments?
+**Answer:**  
+I've containerized APIs and background services with Docker and deployed them using Helm charts on AKS (Azure Kubernetes Service). We set up auto-scaling, health checks, and rolling deployments, with persistent storage via Azure Disks.
+
+---
+
+### 10. What design patterns do you use regularly?
+**Answer:**
+- **Repository** and **Unit of Work** for data access  
+- **Factory** for object creation  
+- **Singleton** for shared resources like config managers  
+- **Mediator** to reduce coupling between modules  
+- **Decorator** for adding runtime behaviors to services
+
+---
+
+## 🤝 Behavioral & Teamwork Questions
+
+### 11. How do you ensure quality while working with offshore teams?
+**Answer:**  
+I set up clear documentation, conduct code reviews, and sync daily through standups. We use tools like Azure DevOps and Bitbucket Pipelines to standardize the CI/CD process, ensuring everyone delivers consistent, tested code.
+
+---
+
+### 12. Describe a challenge you faced in a fast-paced environment and how you handled it.
+**Answer:**  
+We once had to launch a critical feature in under 10 days. I split the team across key modules, used feature flags to isolate development, and implemented parallel testing. Clear task ownership and short feedback loops made it a success.
+
+---
+
+### 13. Have you mentored junior developers?
+**Answer:**  
+Yes, I regularly mentor juniors by pairing on complex tasks, reviewing their PRs, and hosting mini-sessions on patterns, architecture, and debugging. I find that teaching is one
+
+***
 Okay, here are detailed answers to your questions, framed from the perspective of an experienced software architect/developer.
 
 ---

@@ -4,6 +4,460 @@
 [https://www.interviewcoder.co/](https://www.interviewcoder.co/)
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
+***
+// Models
+namespace UserRegistration.Models
+{
+    public class User
+    {
+        public int Id { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Username { get; set; }
+        public string PasswordHash { get; set; }
+    }
+
+    public class RegisterRequest
+    {
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Username { get; set; }
+        public string Password { get; set; }
+    }
+
+    public class UpdateRequest
+    {
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Username { get; set; }
+        public string Password { get; set; }
+    }
+
+    public class LoginRequest
+    {
+        public string Username { get; set; }
+        public string Password { get; set; }
+    }
+
+    public class AuthenticateResponse
+    {
+        public int Id { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Username { get; set; }
+        public string Token { get; set; }
+    }
+}
+
+// Exceptions
+namespace UserRegistration.Exceptions
+{
+    public class AppException : Exception
+    {
+        public AppException() : base() {}
+        public AppException(string message) : base(message) {}
+        public AppException(string message, Exception innerException) : base(message, innerException) {}
+    }
+
+    public class NotFoundException : Exception
+    {
+        public NotFoundException() : base() {}
+        public NotFoundException(string message) : base(message) {}
+        public NotFoundException(string message, Exception innerException) : base(message, innerException) {}
+    }
+}
+
+// Helpers
+namespace UserRegistration.Helpers
+{
+    public static class HashHelper
+    {
+        public static string HashPassword(string password)
+        {
+            // Using BCrypt for secure password hashing
+            return BCrypt.Net.BCrypt.HashPassword(password);
+        }
+
+        public static bool VerifyPassword(string password, string hash)
+        {
+            return BCrypt.Net.BCrypt.Verify(password, hash);
+        }
+    }
+
+    // Exception Middleware
+    public class ErrorHandlerMiddleware
+    {
+        private readonly RequestDelegate _next;
+        private readonly ILogger<ErrorHandlerMiddleware> _logger;
+
+        public ErrorHandlerMiddleware(RequestDelegate next, ILogger<ErrorHandlerMiddleware> logger)
+        {
+            _next = next;
+            _logger = logger;
+        }
+
+        public async Task Invoke(HttpContext context)
+        {
+            try
+            {
+                await _next(context);
+            }
+            catch (Exception error)
+            {
+                var response = context.Response;
+                response.ContentType = "application/json";
+
+                switch (error)
+                {
+                    case AppException e:
+                        // Custom application error
+                        response.StatusCode = StatusCodes.Status400BadRequest;
+                        break;
+                    case NotFoundException e:
+                        // Not found error
+                        response.StatusCode = StatusCodes.Status404NotFound;
+                        break;
+                    default:
+                        // Unhandled error
+                        _logger.LogError(error, error.Message);
+                        response.StatusCode = StatusCodes.Status500InternalServerError;
+                        break;
+                }
+
+                var result = JsonSerializer.Serialize(new { message = error?.Message });
+                await response.WriteAsync(result);
+            }
+        }
+    }
+
+    // JWT Token Service
+    public interface IJwtService
+    {
+        string GenerateToken(User user);
+    }
+
+    public class JwtService : IJwtService
+    {
+        private readonly IConfiguration _configuration;
+
+        public JwtService(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        public string GenerateToken(User user)
+        {
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Secret"]);
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new[] 
+                {
+                    new Claim("id", user.Id.ToString()),
+                    new Claim(ClaimTypes.Name, user.Username)
+                }),
+                Expires = DateTime.UtcNow.AddDays(7),
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(key), 
+                    SecurityAlgorithms.HmacSha256Signature)
+            };
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
+        }
+    }
+}
+
+// Services
+namespace UserRegistration.Services
+{
+    public interface IUserService
+    {
+        AuthenticateResponse Authenticate(LoginRequest model);
+        IEnumerable<User> GetAll();
+        User GetById(int id);
+        void Register(RegisterRequest model);
+        void Update(int id, UpdateRequest model);
+        void Delete(int id);
+    }
+
+    public class UserService : IUserService
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly IJwtService _jwtService;
+
+        public UserService(ApplicationDbContext context, IJwtService jwtService)
+        {
+            _context = context;
+            _jwtService = jwtService;
+        }
+
+        public AuthenticateResponse Authenticate(LoginRequest model)
+        {
+            var user = _context.Users.SingleOrDefault(x => x.Username == model.Username);
+
+            // Validate
+            if (user == null || !HashHelper.VerifyPassword(model.Password, user.PasswordHash))
+                throw new AppException("Username or password is incorrect");
+
+            // Authentication successful, generate JWT token
+            var token = _jwtService.GenerateToken(user);
+
+            return new AuthenticateResponse
+            {
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Username = user.Username,
+                Token = token
+            };
+        }
+
+        public IEnumerable<User> GetAll()
+        {
+            return _context.Users;
+        }
+
+        public User GetById(int id)
+        {
+            var user = _context.Users.Find(id);
+            if (user == null)
+                throw new NotFoundException("User not found");
+            return user;
+        }
+
+        public void Register(RegisterRequest model)
+        {
+            // Validate
+            if (_context.Users.Any(x => x.Username == model.Username))
+                throw new AppException($"Username '{model.Username}' is already taken");
+
+            // Create new user
+            var user = new User
+            {
+                FirstName = model.FirstName,
+                LastName = model.LastName,
+                Username = model.Username,
+                PasswordHash = HashHelper.HashPassword(model.Password)
+            };
+
+            // Save user
+            _context.Users.Add(user);
+            _context.SaveChanges();
+        }
+
+        public void Update(int id, UpdateRequest model)
+        {
+            var user = GetById(id);
+
+            // Validate username (if changed)
+            if (model.Username != user.Username && _context.Users.Any(x => x.Username == model.Username))
+                throw new AppException($"Username '{model.Username}' is already taken");
+
+            // Update user properties
+            if (!string.IsNullOrWhiteSpace(model.FirstName))
+                user.FirstName = model.FirstName;
+            
+            if (!string.IsNullOrWhiteSpace(model.LastName))
+                user.LastName = model.LastName;
+            
+            if (!string.IsNullOrWhiteSpace(model.Username))
+                user.Username = model.Username;
+            
+            if (!string.IsNullOrWhiteSpace(model.Password))
+                user.PasswordHash = HashHelper.HashPassword(model.Password);
+
+            _context.Users.Update(user);
+            _context.SaveChanges();
+        }
+
+        public void Delete(int id)
+        {
+            var user = GetById(id);
+            _context.Users.Remove(user);
+            _context.SaveChanges();
+        }
+    }
+}
+
+// Controllers
+namespace UserRegistration.Controllers
+{
+    [Authorize]
+    [ApiController]
+    [Route("api/[controller]")]
+    public class UsersController : ControllerBase
+    {
+        private readonly IUserService _userService;
+
+        public UsersController(IUserService userService)
+        {
+            _userService = userService;
+        }
+
+        [AllowAnonymous]
+        [HttpPost("authenticate")]
+        public IActionResult Authenticate(LoginRequest model)
+        {
+            var response = _userService.Authenticate(model);
+            return Ok(response);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("register")]
+        public IActionResult Register(RegisterRequest model)
+        {
+            _userService.Register(model);
+            return Ok(new { message = "Registration successful" });
+        }
+
+        [HttpGet]
+        public IActionResult GetAll()
+        {
+            var users = _userService.GetAll();
+            return Ok(users);
+        }
+
+        [HttpGet("{id}")]
+        public IActionResult GetById(int id)
+        {
+            var user = _userService.GetById(id);
+            return Ok(user);
+        }
+
+        [HttpPut("{id}")]
+        public IActionResult Update(int id, UpdateRequest model)
+        {
+            _userService.Update(id, model);
+            return Ok(new { message = "User updated successfully" });
+        }
+
+        [HttpDelete("{id}")]
+        public IActionResult Delete(int id)
+        {
+            _userService.Delete(id);
+            return Ok(new { message = "User deleted successfully" });
+        }
+    }
+}
+
+// DbContext
+namespace UserRegistration.Data
+{
+    public class ApplicationDbContext : DbContext
+    {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
+
+        public DbSet<User> Users { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Configure User model
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.Username)
+                .IsUnique();
+        }
+    }
+}
+
+// Program.cs - Application Setup
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Add JWT authentication
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(builder.Configuration["Jwt:Secret"])),
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+// Register services
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IJwtService, JwtService>();
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+// Add global error handler
+app.UseMiddleware<ErrorHandlerMiddleware>();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();
+
+// appsettings.json additions
+/*
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=UserRegistrationDb;Trusted_Connection=True;MultipleActiveResultSets=true"
+  },
+  "Jwt": {
+    "Secret": "YourSecretKeyHereMakeItLongEnoughForSecurity"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}
+*/
+***
+SELECT 
+    'PaaS' AS service_type,
+    name AS service_name,
+    CONCAT('$', CAST(price_per_second AS DECIMAL(10, 4))) AS price_per_second,
+    RIGHT('0' + CAST(usage_seconds / 3600 AS VARCHAR), 2) + ':' + 
+    RIGHT('0' + CAST((usage_seconds % 3600) / 60 AS VARCHAR), 2) + ':' + 
+    RIGHT('0' + CAST(usage_seconds % 60 AS VARCHAR), 2) AS total_usage,
+    CONCAT('$', FORMAT(price_per_second * usage_seconds, 'N2')) AS total_cost
+FROM paas
+JOIN paas_u
+ON paas.id = paas_u.key_id
+
+UNION ALL
+
+SELECT 
+    'SaaS' AS service_type,
+    name AS service_name,
+    CONCAT('$', CAST(price_per_second AS DECIMAL(10, 4))) AS price_per_second,
+    RIGHT('0' + CAST(usage_seconds / 3600 AS VARCHAR), 2) + ':' + 
+    RIGHT('0' + CAST((usage_seconds % 3600) / 60 AS VARCHAR), 2) + ':' + 
+    RIGHT('0' + CAST(usage_seconds % 60 AS VARCHAR), 2) AS total_usage,
+    CONCAT('$', FORMAT(price_per_second * usage_seconds, 'N2')) AS total_cost
+FROM saas
+JOIN saas_u
+ON saas.id = saas_u.key_id
+
+ORDER BY 
+    CAST(REPLACE(total_cost, '$', '') AS DECIMAL(10, 2)) DESC;
 
 ***
     using Microsoft.AspNetCore.Mvc;

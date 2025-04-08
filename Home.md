@@ -386,7 +386,7 @@
 **Q10: Write a SQL query to find the Top 5 customers (by ID) who placed an order in the last 30 days, along with the total value of their orders in that period. Assume `Customers` (CustomerID, Name) and `Orders` (OrderID, CustomerID, OrderDate, TotalAmount) tables.**
 
 **Answer:**
-```sql
+
 SELECT TOP 5
     c.CustomerID,
     c.Name,

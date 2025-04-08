@@ -5,6 +5,265 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Interview Questions and Answers: Senior .NET Developer (React, Azure)
+Target Experience: 6+ years .NET/C#, React, Azure, SQL Server, Security, SDLC, Agile.
+
+1. Introduction & General Experience
+Q1: Can you walk me through your resume, highlighting your experience with Microsoft web technologies (C#, ASP.NET), React, Azure services, and SQL Server over the last 6+ years?
+
+A (Ideal Candidate): "Certainly. For the past [Number] years at [Company/Companies], I've primarily worked on enterprise-level web applications using the .NET stack. My core language is C#. I started with ASP.NET MVC and Web Forms, moving more recently to ASP.NET Core Web API for backend services. On the frontend, I initially used jQuery and vanilla JavaScript, but for the last [Number] years, I've been heavily involved in developing user interfaces with React, managing state with [Context API/Redux/Zustand] and interacting with backend APIs. In terms of Azure, I have hands-on experience building and deploying solutions using Azure Functions for serverless compute, Logic Apps for workflow automation, Service Bus for messaging, and storing data in both Azure SQL and Cosmos DB. I've also utilized Azure Storage (Blobs, Queues) and managed deployments and CI/CD pipelines through Azure DevOps. My SQL Server experience includes designing schemas, writing complex stored procedures, performance tuning, and debugging. I'm comfortable working within Agile teams and contributing throughout the software development lifecycle."
+
+(Interviewer Follow-up: Probe specific projects mentioned, technologies used, and the candidate's role).
+
+2. .NET & C# Core Concepts
+Q2: Can you explain the difference between async/await in C# and how it improves application performance, especially in web applications?
+
+A: async and await are keywords used for asynchronous programming. async marks a method as capable of containing await expressions. await pauses the execution of the async method until the awaited task completes, but crucially, it yields the thread back to the thread pool instead of blocking it. In web applications (like ASP.NET Core), this is vital because it frees up request-handling threads to serve other incoming requests while waiting for I/O operations (like database calls or external API requests) to complete. This improves scalability and responsiveness by making better use of server resources and preventing thread pool starvation.
+
+Q3: Describe Dependency Injection (DI) in ASP.NET Core. What are the different service lifetimes (Singleton, Scoped, Transient) and when would you use each?
+
+A: DI is a design pattern where objects receive their dependencies from an external source (the DI container) rather than creating them internally. ASP.NET Core has built-in support for DI.
+
+Singleton: A single instance is created for the lifetime of the application. Used for services that are stateless or manage shared state carefully (e.g., logging configuration, caching services).
+
+Scoped: One instance is created per client request (scope). Useful for services that need to maintain state within a single request, like a database context (DbContext) or a unit of work.
+
+Transient: A new instance is created every time the service is requested. Used for lightweight, stateless services where no shared state is needed across different parts of a request or between requests.
+
+3. Web Technologies (ASP.NET, React, JS, HTML)
+Q4: How do you typically handle state management in your React applications? Can you compare different approaches like Context API, Redux, or Zustand?
+
+A: State management is crucial in React. For simple component-level state, useState and useReducer hooks are often sufficient. For sharing state across multiple components:
+
+Context API: Built into React, good for passing data down the component tree without prop drilling, suitable for low-frequency updates or global state like themes or user authentication status. Can become complex to manage for large amounts of frequently changing state.
+
+Redux: A predictable state container, excellent for complex applications with large amounts of shared, frequently updated state. It enforces a strict unidirectional data flow (actions, reducers, store). Has more boilerplate but offers powerful developer tools and middleware capabilities.
+
+Zustand/Jotai/Recoil: Lighter-weight state management libraries, often leveraging hooks. They aim to provide global state management with less boilerplate than Redux, sometimes offering simpler APIs or different approaches to state atomization. The choice depends on the complexity of the application state and team preference. I've primarily used [mention specific library] on recent projects for [reason].
+
+Q5: Describe the purpose of middleware in ASP.NET Core. Can you give an example of custom middleware you might write?
+
+A: Middleware components form a pipeline that handles requests and responses in ASP.NET Core. Each component can perform actions before or after invoking the next component in the pipeline. Examples of built-in middleware include authentication, routing, static file serving, and CORS. An example of custom middleware could be:
+
+Custom Logging: Log details about every incoming request (path, method, headers, timing) and the corresponding response.
+
+Exception Handling: A global exception handler that catches unhandled exceptions, logs them, and returns a standardized error response to the client.
+
+Tenant Identification: Middleware that inspects the request (e.g., hostname, header) to identify the tenant in a multi-tenant application and sets the tenant context for the rest of the request pipeline.
+
+Q6: What are some key differences between WCF/ASMX web services and modern ASP.NET Core Web APIs (RESTful services)? When might you encounter WCF/ASMX today?
+
+A:
+
+Protocol/Format: WCF/ASMX often relied heavily on SOAP and XML over HTTP/TCP/NamedPipes, while ASP.NET Core Web API primarily uses HTTP(S) with JSON (though XML is supported) following REST principles.
+
+Hosting: WCF/ASMX were traditionally hosted in IIS. ASP.NET Core is cross-platform and self-hostable (Kestrel) or can be hosted in IIS, Docker, etc.
+
+Design Philosophy: Web API is generally lighter weight, more aligned with web standards (HTTP verbs, status codes), and better suited for modern web/mobile clients. WCF was more feature-rich for enterprise scenarios (various bindings, security models, transaction support).
+
+Encountering Today: You might encounter WCF/ASMX in legacy enterprise systems that haven't been modernized or when integrating with older third-party services that only expose SOAP endpoints.
+
+4. Azure Platform
+Q7: Describe a scenario where you would choose Azure Functions over Logic Apps, and vice-versa.
+
+A:
+
+Choose Azure Functions: When you need more control over the execution environment, complex custom code logic, specific library dependencies, computationally intensive tasks, or want to write code in languages not fully supported by Logic Apps connectors. Ideal for event-driven compute, microservices backends, or scheduled tasks requiring custom code execution. (Code-first approach).
+
+Choose Logic Apps: When you need to orchestrate workflows involving multiple services (Azure or third-party) with minimal code, leveraging pre-built connectors. Ideal for integration scenarios, business process automation, and tasks where the visual designer and connector ecosystem speed up development significantly. (Configuration-first/Low-code approach). They can call Azure Functions for custom code execution steps within the workflow.
+
+Q8: How have you used Azure Service Bus? What are the differences between Queues and Topics?
+
+A: I've used Azure Service Bus for reliable asynchronous communication between different microservices or application components. It helps decouple systems, improve resilience (if a receiver is down, messages wait), and handle load leveling.
+
+Queues: Offer point-to-point communication. A message is sent to the queue, and one competing receiver processes it. Used for decoupling tasks, like sending an email notification request where only one service needs to handle it.
+
+Topics (with Subscriptions): Implement a publish/subscribe pattern. A message is sent to a topic, and multiple subscribers (each with its own subscription/filter rules) can receive a copy of the message independently. Used when multiple downstream systems need to react to the same event (e.g., an "Order Created" event might trigger inventory updates, notifications, and reporting).
+
+Q9: Describe your experience with Azure DevOps. What features have you used most frequently?
+
+A: I've used Azure DevOps extensively. My primary usage involves:
+
+Azure Repos: Managing Git repositories for source control, including branching strategies (like GitFlow or GitHub Flow) and pull requests for code reviews.
+
+Azure Pipelines: Setting up CI/CD (Continuous Integration/Continuous Deployment) pipelines using YAML or the classic editor. This includes building the .NET Core/React code, running unit/integration tests, and deploying applications to Azure App Service, Azure Functions, or Azure Kubernetes Service.
+
+Azure Boards: Tracking work items (User Stories, Bugs, Tasks) as part of an Agile process (Scrum/Kanban), managing sprints, and visualizing progress.
+
+(Optional: Azure Artifacts for package management, Azure Test Plans for manual test case management).
+
+Q10: When would you choose Azure SQL Database versus Cosmos DB for storing application data?
+
+A:
+
+Choose Azure SQL Database: For relational data with well-defined schemas, requirements for ACID transactions, complex queries involving joins, and when leveraging existing SQL expertise is beneficial. Ideal for traditional OLTP applications, financial systems, inventory management where data consistency and relationships are paramount.
+
+Choose Cosmos DB: For NoSQL data (document, key-value, graph, column-family), applications requiring massive scale (global distribution, high throughput, low latency), flexible or evolving schemas, and high availability. Ideal for user profiles, product catalogs, IoT data, gaming leaderboards, scenarios where schema flexibility and horizontal scalability are key drivers. Consider the query patterns and partitioning strategy carefully.
+
+5. Database (SQL Server, Stored Procedures, Cosmos DB)
+Q11: You encounter a slow-running stored procedure in SQL Server. What steps would you take to diagnose and optimize it?
+
+A:
+
+Gather Information: Understand how the SP is used, what parameters cause slowness, and the expected vs. actual performance.
+
+Execution Plan Analysis: Run the SP with SET STATISTICS IO ON, SET STATISTICS TIME ON, and examine the Actual Execution Plan in SSMS. Look for costly operators (table scans, key lookups, large sorts, hash joins), missing indexes, implicit conversions, and high I/O or CPU usage.
+
+Index Optimization: Check if appropriate indexes exist for the queried columns (especially in WHERE clauses and JOIN conditions). Consider adding missing indexes, updating existing ones, or removing unused ones. Check for index fragmentation.
+
+Query Refactoring: Rewrite parts of the query if needed. Break down complex logic, avoid SELECT *, use NOLOCK cautiously if appropriate, ensure SARGable predicates (search argument-able, allowing index usage).
+
+Parameter Sniffing: Check if parameter sniffing is causing issues (plan optimized for one parameter value performs poorly for others). Solutions include OPTION (RECOMPILE), OPTIMIZE FOR, using local variables, or Query Store hints.
+
+Update Statistics: Ensure statistics are up-to-date so the query optimizer has accurate information.
+
+Server Resources: Check if the server itself is under pressure (CPU, Memory, I/O).
+
+Isolate & Test: Test changes incrementally in a non-production environment.
+
+Q12: How do you debug stored procedures in SQL Server?
+
+A:
+
+Print Statements: Insert PRINT statements to output variable values or indicate progress at different points. Simple but effective for basic debugging.
+
+Select Statements: Use SELECT statements to output intermediate results or variable values into the Messages tab.
+
+SQL Server Management Studio (SSMS) Debugger: Use the built-in T-SQL debugger (though sometimes configuration can be tricky). Set breakpoints, step through code (F10, F11), inspect variable values in the Locals window, and examine the call stack.
+
+Temporary Tables: Store intermediate results in temporary tables (#temp or ##global) or table variables (@table) to inspect them after execution or at specific points.
+
+Logging Table: Create a dedicated logging table and insert diagnostic information into it from the stored procedure.
+
+6. Security
+Q13: What are common web security vulnerabilities you need to protect against in a .NET Core/React application, and how do you mitigate them?
+
+A: Common vulnerabilities include:
+
+Cross-Site Scripting (XSS): Injecting malicious scripts into web pages viewed by other users. Mitigation: Use framework features for output encoding (e.g., Razor automatically encodes), sanitize user input, set Content Security Policy (CSP) headers, use libraries like DOMPurify on the frontend.
+
+SQL Injection: Injecting malicious SQL code via user input. Mitigation: Use parameterized queries (e.g., with Dapper or EF Core) exclusively. Avoid dynamic SQL concatenation with user input. Use least-privilege database accounts.
+
+Cross-Site Request Forgery (CSRF): Tricking a user into submitting malicious requests using their credentials. Mitigation: Use anti-forgery tokens (built into ASP.NET Core forms and APIs), check the Origin or Referer header (less reliable), use SameSite cookies.
+
+Insecure Direct Object References (IDOR): Accessing unauthorized data by manipulating object IDs in requests. Mitigation: Implement proper authorization checks on the server-side for every request accessing resources, ensuring the logged-in user has permission for the specific resource ID they are requesting.
+
+Authentication/Authorization Flaws: Weak password policies, insecure session management, improper access control. Mitigation: Use robust identity providers (like Azure AD B2C, IdentityServer, ASP.NET Core Identity), enforce strong password policies, use HTTPS everywhere, implement role-based or policy-based authorization correctly.
+
+Q14: How would you typically handle authentication and authorization in a modern web application stack (e.g., React frontend, .NET Core backend API)?
+
+A: A common approach is token-based authentication using OpenID Connect (OIDC) and OAuth 2.0:
+
+Authentication: The React frontend redirects the user to an Identity Provider (IdP) like Azure AD B2C, Okta, or IdentityServer. The user authenticates with the IdP. The IdP redirects back to the React app with an authorization code or directly with tokens (ID token, access token).
+
+Token Storage: The React app securely stores the tokens (e.g., access token in memory, refresh token potentially in HttpOnly, Secure cookie or browser storage depending on security strategy).
+
+API Calls: For calls to the .NET Core backend API, the React app includes the access token (usually a JWT - JSON Web Token) in the Authorization: Bearer <token> header.
+
+API Validation: The ASP.NET Core API is configured with authentication middleware (e.g., AddJwtBearer) to validate the incoming JWT (checking signature, issuer, audience, expiry).
+
+Authorization: Once authenticated, the API uses authorization middleware and attributes (like [Authorize], [Authorize(Roles="Admin")], or policy-based authorization [Authorize(Policy="CanEditResource")]) to check if the authenticated user (based on claims in the token) has permission to access the requested resource or perform the action.
+
+7. SDLC, Agile & DevOps
+Q15: Describe your experience working within an Agile methodology like Scrum. What is your role in the various ceremonies (Sprint Planning, Daily Stand-up, Sprint Review, Sprint Retrospective)?
+
+A: I've worked in Scrum teams for several years.
+
+Sprint Planning: I participate by helping break down Product Backlog Items (User Stories) into smaller, manageable tasks, estimating the effort required (e.g., using story points or hours), and committing to the work the team can achieve in the upcoming sprint.
+
+Daily Stand-up: I briefly share what I completed yesterday, what I plan to work on today, and any impediments blocking my progress. It's a synchronization point for the team.
+
+Sprint Review: I often demo the features I've completed during the sprint to stakeholders, gather feedback, and discuss the overall progress towards the product goal.
+
+Sprint Retrospective: I actively participate in discussions about what went well during the sprint, what could be improved, and identifying actionable steps to enhance our process, collaboration, or tooling for future sprints.
+
+Q16: How do you ensure the quality of the software you develop throughout the SDLC?
+
+A: Quality is a continuous effort:
+
+Requirements: Ensure requirements are clear, testable, and understood before starting development. Ask clarifying questions.
+
+Design: Follow solid design principles (SOLID, DRY). Consider testability during design.
+
+Coding: Write clean, maintainable code. Follow team coding standards. Perform code reviews (both giving and receiving).
+
+Testing: Write unit tests for critical logic. Implement integration tests for interactions between components/services. Support QA efforts with automated UI tests (if applicable) and manual testing.
+
+CI/CD: Integrate automated testing into the CI/CD pipeline to catch regressions early.
+
+Monitoring/Logging: Implement robust logging and monitoring in production to quickly identify and diagnose issues.
+
+Refactoring: Continuously refactor code to improve its quality and adapt to changing requirements.
+
+8. Problem Solving & Design (Whiteboarding Style)
+Q17: (Whiteboard/Conceptual) Let's design a simple system for submitting and tracking user feedback on our website. The feedback should include a rating (1-5), a comment, and the page it refers to. We need a React frontend, a .NET Core API backend, and data storage. How would you approach this? What Azure services might you use?
+
+A: (Candidate should sketch/discuss components and flow)
+
+Frontend (React):
+
+A feedback component (modal/section) with inputs for rating, comment, and capture current page URL.
+
+Use useState for form input management.
+
+On submit, make an async POST request (fetch/axios) to the backend API with feedback JSON.
+
+Handle API success/error responses (show confirmation/error message).
+
+Backend API (.NET Core Web API):
+
+FeedbackController with POST /api/feedback endpoint.
+
+FeedbackDto for incoming data (rating, comment, pageUrl).
+
+Input validation (rating range, comment not empty).
+
+FeedbackService for business logic and data interaction.
+
+Map DTO to data entity.
+
+Save feedback to data store.
+
+Return appropriate HTTP status (201 Created, 400 Bad Request, 500 Internal Server Error).
+
+Data Storage (Azure):
+
+Option 1 (Simpler): Azure SQL Database. Feedback table (ID, Rating, Comment, PageUrl, SubmittedTimestamp, UserID [optional]). Good for structure, reporting.
+
+Option 2 (Scalable/Flexible): Cosmos DB. Store as JSON documents. Good for evolving schema, high volume. Choose partition key carefully (e.g., UserID, PageUrl, synthetic key).
+
+Option 3 (Serverless Processing): API drops message to Azure Service Bus Queue or Azure Storage Queue. An Azure Function trigger processes and saves to DB (Azure SQL/Cosmos DB). Decouples API, improves responsiveness/resilience.
+
+Hosting (Azure):
+
+React frontend: Static Web App or Blob Storage + CDN.
+
+.NET Core API: App Service or Azure Functions (if using serverless queue).
+
+Security: Secure API endpoint if user identification needed (JWT Bearer auth). Sanitize comment input (prevent XSS).
+
+9. Soft Skills & Culture Fit
+Q18: Tell me about a time you had a significant technical disagreement with a colleague or lead. How did you handle it, and what was the outcome?
+
+A: (Focus on respectful discussion, data/evidence, listening, compromise, project focus). "In a previous project, a colleague and I disagreed on the best approach for caching data – I favored using Redis, while they suggested an in-memory cache within the application. We discussed the pros and cons: I highlighted Redis's scalability and distributed nature for multiple instances, while they pointed out the simplicity and reduced infrastructure cost of in-memory. We looked at the specific requirements – data volatility, expected load, and deployment architecture. We agreed to do a small proof-of-concept for both and measure performance and complexity. Ultimately, based on the expected scale, we opted for Redis, but we documented the trade-offs clearly. The key was keeping the discussion focused on technical merits and project goals."
+
+Q19: How do you stay up-to-date with emerging trends and technologies in software development, particularly in the .NET and Azure ecosystems?
+
+A: I actively follow official Microsoft blogs (.NET Blog, Azure Blog), prominent developers/speakers on Twitter/LinkedIn (e.g., Scott Hanselman, David Fowler), subscribe to newsletters (e.g., C# Digest, Azure Weekly), read tech websites (Stack Overflow, Hacker News, InfoQ), occasionally attend virtual conferences or user groups, and experiment with new features or services in personal projects or through Azure free tier/credits. I also learn a lot from discussions and code reviews with my colleagues.
+
+Q20: Our team values a "Customer First" attitude. Can you give an example of how you've applied this principle in your work?
+
+A: "On one project, we received user feedback that a particular data entry form was cumbersome and slow. While the original requirement was just to capture the data, I took the initiative to analyze the user workflow. I proposed simplifying the form layout, adding type-ahead suggestions fetched asynchronously, and implementing client-side validation for a quicker feedback loop. I worked with the Product Owner to prioritize these usability improvements, even though they weren't explicitly asked for initially. The result was a significantly better user experience, which received positive feedback and improved efficiency for the end-users. It's about understanding the user's goal and pain points, not just implementing the letter of the requirement."
+
+Q21: What makes you passionate about software development?
+
+A: (Look for genuine enthusiasm). "I love the process of problem-solving and creation. Taking a complex requirement or idea and turning it into a working, useful piece of software is incredibly rewarding. I enjoy the continuous learning aspect – technology is always evolving, so there's always something new to explore and master. Collaborating with a team to build something bigger than any one person could do alone is also a major driver for me."
+
+10. Candidate Questions
+Q: Do you have any questions for me/us?
+
+(Candidate should ask thoughtful questions about the team, projects, technology stack in use, development process, company culture, challenges, opportunities for growth, etc.)
+***
 # .NET Interview Questions & Answers
 
 **Important Note:** These answers are templates. You should *always* personalize them with your *specific* experiences, projects, and technical choices. Use the STAR method (Situation, Task, Action, Result) for behavioral questions.

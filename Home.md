@@ -10,6 +10,36 @@
 **Target Experience:** 6+ years .NET/C#, React, Azure, SQL Server, Security, SDLC, Agile.
 
 ---
+***
+    using System;
+    using System.Threading.Tasks;
+
+    class Program
+    {
+        static async Task Main(string[] args)
+        {
+            var task1 = DoWorkAsync("A", 2000);
+            var task2 = DoWorkAsync("B", 1000);
+            var task3 = DoWorkAsync("C", 3000);
+
+            // Run all tasks concurrently
+            var results = await Task.WhenAll(task1, task2, task3);
+
+            Console.WriteLine("All tasks completed:");
+            foreach (var result in results)
+           {
+                Console.WriteLine(result);
+            }
+        }
+
+        static async Task<string> DoWorkAsync(string name, int delayMs)
+        {
+            await Task.Delay(delayMs);
+            Console.WriteLine($"Task {name} done after {delayMs}ms");
+            return $"Result from task {name}";
+        }
+    }
+***
 
 ## 1. Introduction & General Experience
 
@@ -374,7 +404,7 @@ ORDER BY
     TotalOrderValueLast30Days DESC, -- Or order by CustomerID if "Top 5 customers" means lowest IDs
     c.CustomerID ASC -- Added secondary sort for tie-breaking / specific customer definition
 Use code [with caution](https://support.google.com/legal/answer/13505487).
-Markdown
+
 (Explain the components: JOIN, WHERE clause for date range, GROUP BY for aggregation, SUM function, ORDER BY for ranking, TOP 5 for limiting results. Mention potential date function variations based on SQL dialect e.g., CURRENT_DATE - INTERVAL '30 day' in PostgreSQL).
 
 3. System Design and Architecture

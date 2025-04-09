@@ -5,6 +5,270 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+### I. .NET / C# Questions
+
+#### A. Multiple Choice Questions (MCQs)
+
+1.  **Concept:** OOP Principles
+    *   **Question:** Which OOP principle allows a class to have multiple methods with the same name but different parameters?
+    *   A) Encapsulation
+    *   B) Inheritance
+    *   C) Polymorphism (Method Overloading)
+    *   D) Abstraction
+    *   **Answer:** C) Polymorphism (Method Overloading)
+    *   **Explanation:** Method overloading is a form of compile-time polymorphism where multiple methods can share the same name as long as their parameter lists differ (in type or number of arguments).
+
+2.  **Concept:** Value vs. Reference Types
+    *   **Question:** In C#, `struct` is a \_\_\_\_\_\_ type, and `class` is a \_\_\_\_\_\_ type.
+    *   A) Reference, Value
+    *   B) Value, Reference
+    *   C) Primitive, Complex
+    *   D) Static, Dynamic
+    *   **Answer:** B) Value, Reference
+    *   **Explanation:** `struct`s are value types stored directly on the stack (or inline in containing objects), while `class`es are reference types stored on the heap, with a reference pointer on the stack.
+
+3.  **Concept:** LINQ
+    *   **Question:** Which LINQ method is used to filter a sequence based on a predicate?
+    *   A) `Select()`
+    *   B) `Where()`
+    *   C) `OrderBy()`
+    *   D) `GroupBy()`
+    *   **Answer:** B) `Where()`
+    *   **Explanation:** `Where()` filters elements based on a given condition (predicate) returning `true` or `false`.
+
+4.  **Concept:** Async/Await
+    *   **Question:** What is the primary benefit of using `async` and `await` in C#?
+    *   A) To make code run faster.
+    *   B) To improve application responsiveness by preventing UI thread blocking.
+    *   C) To simplify error handling.
+    *   D) To reduce memory usage.
+    *   **Answer:** B) To improve application responsiveness by preventing UI thread blocking.
+    *   **Explanation:** `async/await` allows long-running operations (like I/O) to be performed without blocking the calling thread, crucial for responsive UIs and scalable server applications.
+
+5.  **Concept:** Garbage Collection
+    *   **Question:** Which of the following is true about the .NET Garbage Collector (GC)?
+    *   A) It requires developers to explicitly deallocate memory.
+    *   B) It automatically reclaims memory occupied by unreachable objects.
+    *   C) It only runs when the application starts.
+    *   D) It prevents all memory leaks.
+    *   **Answer:** B) It automatically reclaims memory occupied by unreachable objects.
+    *   **Explanation:** The GC is an automatic memory management system in .NET. While it helps prevent many common memory leaks, leaks can still occur (e.g., through static references or unmanaged resources).
+
+6.  **Concept:** Dependency Injection (ASP.NET Core)
+    *   **Question:** In ASP.NET Core, where are services typically registered for Dependency Injection?
+    *   A) `appsettings.json`
+    *   B) In the Controller constructor.
+    *   C) In the `Program.cs` (or `Startup.cs` in older versions) `ConfigureServices` method.
+    *   D) In the `.csproj` file.
+    *   **Answer:** C) In the `Program.cs` (or `Startup.cs` in older versions) `ConfigureServices` method.
+    *   **Explanation:** The `ConfigureServices` method is the designated place to register services (like repositories, custom services, etc.) with the built-in DI container.
+
+#### B. Short Coding / Debugging Challenges
+
+1.  **Task:** Write a LINQ query.
+    *   **Scenario:** Given a `List<Product>` where `Product` has properties `Name` (string), `Category` (string), and `Price` (decimal).
+    *   **Question:** Write a C# LINQ query to find the names of all products in the "Electronics" category, ordered by price descending.
+    *   **Answer:**
+        ```csharp
+        var electronicProductNames = products
+                                    .Where(p => p.Category == "Electronics")
+                                    .OrderByDescending(p => p.Price)
+                                    .Select(p => p.Name)
+                                    .ToList(); // Or leave as IEnumerable<string>
+        ```
+
+2.  **Task:** Fix a common error.
+    *   **Scenario:** You have the following code intended to modify a list while iterating:
+        ```csharp
+        List<string> items = new List<string> { "apple", "banana", "cherry", "date" };
+        foreach (var item in items)
+        {
+            if (item.StartsWith("c"))
+            {
+                items.Remove(item); // Problematic line
+            }
+        }
+        ```
+    *   **Question:** What is the potential issue with this code, and how would you fix it?
+    *   **Answer:**
+        *   **Issue:** Modifying a collection (removing items) while iterating over it using `foreach` will throw an `InvalidOperationException` ("Collection was modified; enumeration operation may not execute.").
+        *   **Fix:** Iterate backward using a `for` loop, or create a new list of items to remove and remove them after the loop, or use LINQ's `RemoveAll`.
+        ```csharp
+        // Fix using RemoveAll (often cleanest)
+        items.RemoveAll(item => item.StartsWith("c"));
+
+        // Fix using a for loop (iterating backward)
+        for (int i = items.Count - 1; i >= 0; i--)
+        {
+            if (items[i].StartsWith("c"))
+            {
+                items.RemoveAt(i);
+            }
+        }
+        ```
+
+3.  **Task:** Implement an interface.
+    *   **Scenario:** Given the interface:
+        ```csharp
+        public interface ICalculator
+        {
+            int Add(int a, int b);
+        }
+        ```
+    *   **Question:** Implement a class `SimpleCalculator` that implements the `ICalculator` interface.
+    *   **Answer:**
+        ```csharp
+        public class SimpleCalculator : ICalculator
+        {
+            public int Add(int a, int b)
+            {
+                return a + b;
+            }
+        }
+        ```
+
+---
+
+### II. SQL Questions
+
+#### A. Multiple Choice Questions (MCQs)
+
+1.  **Concept:** Basic Querying
+    *   **Question:** Which SQL clause is used to filter rows based on a specified condition?
+    *   A) `SELECT`
+    *   B) `FROM`
+    *   C) `WHERE`
+    *   D) `GROUP BY`
+    *   **Answer:** C) `WHERE`
+    *   **Explanation:** The `WHERE` clause filters records *before* any grouping occurs.
+
+2.  **Concept:** Joins
+    *   **Question:** Which type of JOIN returns all rows from the `Left` table, and the matched rows from the `Right` table? If there is no match, the result is `NULL` on the right side.
+    *   A) `INNER JOIN`
+    *   B) `LEFT JOIN` (or `LEFT OUTER JOIN`)
+    *   C) `RIGHT JOIN` (or `RIGHT OUTER JOIN`)
+    *   D) `FULL OUTER JOIN`
+    *   **Answer:** B) `LEFT JOIN` (or `LEFT OUTER JOIN`)
+    *   **Explanation:** This is the definition of a `LEFT JOIN`.
+
+3.  **Concept:** Aggregation
+    *   **Question:** Which SQL clause is used to filter groups based on a specified condition after a `GROUP BY` clause has been applied?
+    *   A) `WHERE`
+    *   B) `ORDER BY`
+    *   C) `HAVING`
+    *   D) `SELECT`
+    *   **Answer:** C) `HAVING`
+    *   **Explanation:** `WHERE` filters individual rows; `HAVING` filters groups created by `GROUP BY`.
+
+4.  **Concept:** Indexing
+    *   **Question:** What is the primary purpose of creating an index on a database table column?
+    *   A) To enforce data uniqueness.
+    *   B) To improve the speed of data retrieval operations (queries).
+    *   C) To reduce the storage space required by the table.
+    *   D) To ensure data integrity through constraints.
+    *   **Answer:** B) To improve the speed of data retrieval operations (queries).
+    *   **Explanation:** Indexes allow the database engine to find rows matching `WHERE` clauses and `JOIN` conditions more quickly, avoiding full table scans.
+
+5.  **Concept:** Transactions
+    *   **Question:** Which command is used to make all changes performed since the beginning of a transaction permanent in the database?
+    *   A) `ROLLBACK`
+    *   B) `BEGIN TRANSACTION`
+    *   C) `SAVEPOINT`
+    *   D) `COMMIT`
+    *   **Answer:** D) `COMMIT`
+    *   **Explanation:** `COMMIT` saves the changes, while `ROLLBACK` discards them.
+
+6.  **Concept:** Normalization
+    *   **Question:** Eliminating repeating groups by putting each set of related attributes into its own table with a primary key is a goal of which Normal Form?
+    *   A) First Normal Form (1NF)
+    *   B) Second Normal Form (2NF)
+    *   C) Third Normal Form (3NF)
+    *   D) Boyce-Codd Normal Form (BCNF)
+    *   **Answer:** A) First Normal Form (1NF)
+    *   **Explanation:** 1NF deals with ensuring atomicity of values and eliminating repeating groups.
+
+#### B. SQL Coding Challenges
+
+*   **Scenario:** Assume you have two tables:
+    *   `Employees` (`EmployeeID` INT PRIMARY KEY, `Name` VARCHAR(100), `DepartmentID` INT, `Salary` DECIMAL)
+    *   `Departments` (`DepartmentID` INT PRIMARY KEY, `DepartmentName` VARCHAR(100))
+
+1.  **Task:** Write a query to retrieve employee names and their department names.
+    *   **Answer:**
+        ```sql
+        SELECT
+            e.Name,
+            d.DepartmentName
+        FROM
+            Employees e
+        INNER JOIN
+            Departments d ON e.DepartmentID = d.DepartmentID;
+        ```
+
+2.  **Task:** Write a query to find the average salary for each department. Display the Department Name and the average salary.
+    *   **Answer:**
+        ```sql
+        SELECT
+            d.DepartmentName,
+            AVG(e.Salary) AS AverageSalary
+        FROM
+            Employees e
+        INNER JOIN
+            Departments d ON e.DepartmentID = d.DepartmentID
+        GROUP BY
+            d.DepartmentName;
+        ```
+
+3.  **Task:** Write a query to find the names of employees who earn more than the average salary of all employees.
+    *   **Answer (using a subquery):**
+        ```sql
+        SELECT
+            Name
+        FROM
+            Employees
+        WHERE
+            Salary > (SELECT AVG(Salary) FROM Employees);
+        ```
+
+4.  **Task:** Write a query to find departments that have more than 10 employees. Display the Department Name and the count of employees.
+    *   **Answer:**
+        ```sql
+        SELECT
+            d.DepartmentName,
+            COUNT(e.EmployeeID) AS EmployeeCount
+        FROM
+            Employees e
+        INNER JOIN
+            Departments d ON e.DepartmentID = d.DepartmentID
+        GROUP BY
+            d.DepartmentName
+        HAVING
+            COUNT(e.EmployeeID) > 10;
+        ```
+
+---
+
+### III. Combined .NET (EF Core) + SQL Concepts
+
+*   **Task:** Conceptual Question (EF Core)
+    *   **Question:** When using Entity Framework Core, you write a LINQ query against a `DbSet<Customer>`. When is the actual SQL query typically generated and executed against the database?
+    *   A) As soon as the `DbSet<Customer>` is accessed.
+    *   B) When the LINQ query method (like `Where` or `Select`) is called.
+    *   C) When a method that causes enumeration or materialization is called (e.g., `ToList()`, `FirstOrDefault()`, `foreach` loop).
+    *   D) When `SaveChanges()` is called.
+    *   **Answer:** C) When a method that causes enumeration or materialization is called (e.g., `ToList()`, `FirstOrDefault()`, `foreach` loop).
+    *   **Explanation:** EF Core uses deferred execution. The LINQ query is built up, but the SQL is only generated and sent to the database when the results are actually needed (materialized). `SaveChanges()` executes `INSERT`, `UPDATE`, `DELETE` statements, not `SELECT` queries defined by LINQ.
+
+---
+
+### How to Prepare
+
+1.  **Review Fundamentals:** Go over C# basics, OOP, .NET Core concepts (DI, middleware, configuration), `async`/`await`, and LINQ.
+2.  **Master SQL:** Ensure you know `SELECT`, `INSERT`, `UPDATE`, `DELETE`, various `JOIN` types, `GROUP BY`, `HAVING`, subqueries, basic indexing, and transactions.
+3.  **Practice Coding:** Solve coding problems on platforms like LeetCode, HackerRank, or Codewars, focusing on C#. Write SQL queries frequently.
+4.  **Understand EF Core:** If the role involves it, know `DbContext`, `DbSet`, migrations, and how LINQ translates to SQL.
+5.  **Time Management:** Glider tests are often timed, so practice answering quickly and accurately.
+***
 What is C-Sharp (C#)?
 
 C# is a type-safe, managed and object oriented language, which is compiled by .Net framework for generating intermediate language (IL), its MicroSoft Technology.

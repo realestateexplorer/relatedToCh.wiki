@@ -343,7 +343,97 @@ List the events in page life cycle.
 Image 20:
 Can we have a web application running without web.Config file?
 
-- Yes, its possibleRetryClaude does not have the ability to run the code it generates yet.[Claude can make mistakes. Please double-check responses.](https://support.anthropic.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on)Your message is ove
+Image 1: What is tracing in .NET?
+What is tracing in .NET?
+Tracing will help to see the information of issues at the runtime of the application. By default Tracing is disabled.
+Tracing has the following important features:
+We can see the execution path of the page and application using the debug statement.
+We can access and manipulate trace messages programmatically.
+We can see the most recent tracing of the data.
+Tracing can be done with the following 2 types.
+Image 2: What are the major events in global.aspx?
+What are the major events in global.aspx?
+The Global.asax file, which is derived from the HttpApplication class, maintains a pool of HttpApplication objects, and assigns them to applications as needed. The Global.asax file contains the following events:
+Application_Init
+Application_Disposed
+Application_Error
+Application_Start
+Application_End
+Application_BeginReques
+Image 3: What is Databinding?
+What is Databinding?
+Databinding is the process of binding the data with graphical elements (controls in a window form). After binding the data in a window form, you can navigate through the records with the help of the Binding Navigator Control.
+One of the advantages of data binding is, the user does not need to write the codes explicitly, for establishing the connections and creating a data set, this feature will write the necessary ADO.NET code for the user.
+Image 4: (Continuation of Tracing types)
+Page Level: When the trace output is displayed on the page and for the page-level tracing we need to set the property of tracing at the page level.
+<%@ Page Trace="true" Language="C#" %>
+Use code [with caution](https://support.google.com/legal/answer/13505487).
+Application: Level: In Application-Level tracing the information is stored for each request of the application. The default number of requests to store is 10. But if you want to increase the number of requests and discard the older request and display a recent request then you need to set the property in the web.config file.
+<trace enabled="true"/>
+Use code with caution.
+Xml
+Image 5: What is the authentication and authorization in ASP.NET?
+What is the authentication and authorization in ASP.NET?
+Authentication: Prove genuineness
+Authorization: process of granting approval or permission on resources.
+In ASP.NET authentication means to identify the user or in other words its nothing but to validate that he exists in your database and he is the proper user.
+Authorization means does he have access to a particular resource on the IIS website. A resource can be an ASP.NET web page, media files (MP4, GIF, JPEG etc), compressed file (ZIP, RAR) etc.
+Image 6: What are the types of Databinding?
+What are the types of Databinding?
+This classification is based on the number of bound values that can be displayed through a control of the window form.
+Two types of Databinding
+Simple Data Binding
+Complex Data Binding
+Simple Data Binding: It is the process of binding a control to a single data element.
+For Example: Binding a textbox or label with a single value.
+Complex Data Binding: It is the process of binding a component to display one data element or multiple data elements.
+For Example: GridView or Listbox control binding one data element or more than one records in a table.
+
+Image 1: What is tracing in .NET?
+What is tracing in .NET?
+Tracing will help to see the information of issues at the runtime of the application. By default Tracing is disabled.
+Tracing has the following important features:
+We can see the execution path of the page and application using the debug statement.
+We can access and manipulate trace messages programmatically.
+We can see the most recent tracing of the data.
+Tracing can be done with the following 2 types.
+Image 2: What are the major events in global.aspx?
+What are the major events in global.aspx?
+The Global.asax file, which is derived from the HttpApplication class, maintains a pool of HttpApplication objects, and assigns them to applications as needed. The Global.asax file contains the following events:
+Application_Init
+Application_Disposed
+Application_Error
+Application_Start
+Application_End
+Application_BeginReques
+Image 3: What is Databinding?
+What is Databinding?
+Databinding is the process of binding the data with graphical elements (controls in a window form). After binding the data in a window form, you can navigate through the records with the help of the Binding Navigator Control.
+One of the advantages of data binding is, the user does not need to write the codes explicitly, for establishing the connections and creating a data set, this feature will write the necessary ADO.NET code for the user.
+Image 4: (Continuation of Tracing types)
+Page Level: When the trace output is displayed on the page and for the page-level tracing we need to set the property of tracing at the page level.
+<%@ Page Trace="true" Language="C#" %>
+Use code [with caution](https://support.google.com/legal/answer/13505487).
+Application: Level: In Application-Level tracing the information is stored for each request of the application. The default number of requests to store is 10. But if you want to increase the number of requests and discard the older request and display a recent request then you need to set the property in the web.config file.
+<trace enabled="true"/>
+Use code with caution.
+Xml
+Image 5: What is the authentication and authorization in ASP.NET?
+What is the authentication and authorization in ASP.NET?
+Authentication: Prove genuineness
+Authorization: process of granting approval or permission on resources.
+In ASP.NET authentication means to identify the user or in other words its nothing but to validate that he exists in your database and he is the proper user.
+Authorization means does he have access to a particular resource on the IIS website. A resource can be an ASP.NET web page, media files (MP4, GIF, JPEG etc), compressed file (ZIP, RAR) etc.
+Image 6: What are the types of Databinding?
+What are the types of Databinding?
+This classification is based on the number of bound values that can be displayed through a control of the window form.
+Two types of Databinding
+Simple Data Binding
+Complex Data Binding
+Simple Data Binding: It is the process of binding a control to a single data element.
+For Example: Binding a textbox or label with a single value.
+Complex Data Binding: It is the process of binding a component to display one data element or multiple data elements.
+For Example: GridView or Listbox control binding one data element or more than one records in a table.
 ***
 ## Understanding IKM Assessments
 

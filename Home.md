@@ -5,6 +5,92 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+What is C-Sharp (C#)?
+
+C# is a type-safe, managed and object oriented language, which is compiled by .Net framework for generating intermediate language (IL), its MicroSoft Technology.
+
+Image 2:
+Explain the features of C#?
+Below are few of the features supported in C#
+
+Constructors and Destructors
+Properties
+Passing Parameters
+Arrays
+Main
+XML Documentation and
+Indexes
+
+Image 3:
+What are the differences between static, public and void in C#?
+
+Static classes/methods/variables are accessible throughout the application without creating instance. Compiler will store the method address as an entry point.
+Public methods or variables are accessible throughout the application.
+Void is used for the methods to indicate it will not return any value.
+
+Image 4:
+List the advantages of C#?
+C# advantages -
+
+Easy to learn
+Object oriented
+Component oriented
+Part of .NET framework
+
+Image 5:
+What are IDE's provided by Microsoft for C# development?
+These are the IDE's use for C# Code Development—
+
+Visual Studio Express (VCE)
+Visual Studio (VS)
+Visual Web Developer
+
+Image 6 & 7:
+Which validator control you use if you need to make sure the values in two different controls matched?
+
+Compare Validator control.
+
+Image 8:
+Can we have only "try" block without "catch" block in C#?
+
+Yes, we can have only try block without catch block but we have to have finally block.
+
+Image 9:
+List out any 2 different types of errors in C#?
+Here are the 2 errors in C# -
+
+Compile Time Error
+Run Time Error
+
+Image 10:
+Tell me the difference between "out" and "ref" parameters in C#?
+
+"out" parameter can be passed to a method and it need not be initialized where as "ref" parameter has to be initialized before it is used.
+
+Image 11:
+Explain Jagged Arrays in C#?
+
+If the elements of an array is an array then it's called as jagged array. The elements can be of different sizes and dimensions.
+
+Image 12:
+Is Possible use "this" inside a static method in C#?
+
+No. We can't use "this" in static method.
+
+Image 13:
+What are reference types in C#?
+Here are the list of reference types in C# -
+
+class
+string
+interface
+object
+
+Image 14:
+Can we override private virtual method in C#?
+
+No. We can't override private virtual methods as it is not accessible outside the class.
+***
 ## Understanding IKM Assessments
 
 IKM assessments are typically used for skills evaluation and are known for:

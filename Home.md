@@ -3742,26 +3742,48 @@ You must write an algorithm that runs in O(n) time.
 A phrase is a palindrome if, after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters, it reads the same forward and backward. Alphanumeric characters include letters and numbers.
 
 Given a string s, return true if it is a palindrome, or false otherwise.
+
+1. Reverse String
+Time complexity: O(n)
+Space complexity: O(n)
 ***
     public class Solution {
         public bool IsPalindrome(string s) {
-            int left = 0;
-            int right = s.Length - 1;
-
-            while (left < right) {
-                if (!char.IsLetterOrDigit(s[left])) {
-                    left++;
-                } else if (!char.IsLetterOrDigit(s[right])) {
-                    right--;
-                } else {
-                    if (char.ToLower(s[left]) != char.ToLower(s[right])) {
-                        return false;
-                    }
-                    left++;
-                    right--;
+            string newStr = "";
+            foreach (char c in s) {
+                if (char.IsLetterOrDigit(c)) {
+                    newStr += char.ToLower(c);
                 }
             }
+            return newStr == new string(newStr.Reverse().ToArray());
+        }
+    }
+
+2. Two Pointers
+***
+    public class Solution {
+        public bool IsPalindrome(string s) {
+            int l = 0, r = s.Length - 1;
+
+            while (l < r) {
+                while (l < r && !AlphaNum(s[l])) {
+                    l++;
+                }
+                while (r > l && !AlphaNum(s[r])) {
+                    r--;
+                }
+                if (char.ToLower(s[l]) != char.ToLower(s[r])) {
+                    return false;
+                }
+                l++; r--;
+            }
             return true;
+        }
+
+        public bool AlphaNum(char c) {
+            return (c >= 'A' && c <= 'Z' || 
+                    c >= 'a' && c <= 'z' || 
+                    c >= '0' && c <= '9');
         }
     }
 

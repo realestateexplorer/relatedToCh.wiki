@@ -90,6 +90,121 @@ Image 14:
 Can we override private virtual method in C#?
 
 No. We can't override private virtual methods as it is not accessible outside the class.
+Image 1:
+What is ViewState?
+
+ViewState is used to retain the state of server-side objects between page post backs.
+
+Image 2:
+Where the viewstate is stored after the page postback done?
+
+ViewState is stored in a hidden field on the page at client side. ViewState is transported to the client and back to the server, and is not stored on the server or any other external source.
+
+Image 3:
+How long the items in ViewState exists?
+
+They exist for the current page life time.
+
+Image 4:
+Explain the types of comments in C#?
+Here are the types of comments in C#
+
+Single Line Comment Eg : //
+Multiline Comments Eg: /* */
+XML Comments Eg : ///
+
+Image 5:
+Explain sealed class in C#?
+
+Sealed class is used to prevent the class from being inherited from other classes. So "sealed" modifier also can be used with methods to avoid the methods to override in the child classes.
+
+Image 6:
+Explain the differences between Array and ArrayList in C#?
+
+Array stores the values or elements of same data type but arraylist stores values of different datatypes.
+Arrays will use the fixed length but arraylist does not uses fixed length like array.
+
+Image 7:
+Why to use "using" in C#?
+
+"Using" statement calls – "dispose" method internally, whenever any exception occurred in any method call and in "Using" statement objects are read only and cannot be re-assignable or modifiable.
+
+Image 8:
+Explain namespaces in C#?
+
+Namespaces are containers for the classes. We will use namespaces for grouping the related classes in C#. "Using" keyword can be used for using the namespace in other namespace.
+
+Image 9:
+What is .Net Framework ?
+
+The .NET framework is a programming framework from Microsoft. Developers can use .Net Framework to develop applications, install and run the application on Windows operating systems.
+
+Image 10:
+What is Common Language Runtime (CLR) ?
+
+Common Language Runtime or CLR is the run-time execution environment of .Net Framework. Converting MS-IL into platform or OS specific code is done by the CLR.
+
+Image 11:
+What is Common Type System (CTS) ?
+
+.Net uses Common Type System (CTS) for Language Interoperability. CTS defines the predefined data types that are available in IL, so that all languages that target the .NET framework will produce the compiled code that is ultimately based on these types. CTS ensures that a data type defined in a VB.net will be understood by C#. For example, VB.Net uses "Integer" to define the data type Integer. C# uses "int" to define the data type Integer. When VB.Net code is compiled, it will convert the Integer to Int32. Since C# refers Int to Int32, VB.Net code will be understood by C#.
+
+Image 12:
+What is Garbage Collector ?
+
+Garbage Collector is used in dot net Framework for memory management. While running an application, applications make a request for memory for its internal use. Framework allocates memory from the heap. Once the process is completed, allocated memory needs to be reclaimed for future use. The process of reclaiming unused memory is taken care by the Garbage Collector.
+
+Image 13:
+What's the use of Response.Output.Write()?
+
+We can write formatted output using Response.Output.Write().
+
+Image 14:
+In which event of page cycle is the ViewState available?
+
+After the Init() and before the Page_Load().
+
+Image 15:
+What is the difference between Server.Transfer and Response.Redirect?
+
+In Server.Transfer page processing transfers from one page to the other page without making a round-trip back to the client's browser. This provides a faster response with a little less overhead on the server. The clients url history list current url Server does not update in case of Server.Transfer.
+Response.Redirect is used to redirect the user's browser to another page or site. It performs trip back to the client where the client's browser is redirected to the new page. The user's browser history is updated to reflect the new address.
+
+Image 16:
+which base class all Web Forms are inherited?
+
+Page class.
+
+Image 17:
+Explain ADO.NET?
+
+ADO.net Stands for Microsoft ActiveX Data Object. Ado.net is a database technology which we can think like a set of classes that can be used to interact with the data sources like databases and XML files.
+Asp.net application, windows application, console application are the few types of .net applications that use ADO.NET to connect with the databases to execute commands and retrieve data vice-versa.
+
+Image 18:
+What are the key features of ADO.NET?
+
+Disconnected Data Architecture.
+Data cached in DataSet.
+Scalability
+Data transfer in XML Format.
+Strongly typed language.
+
+Image 19:
+Why it is important to Connection close an ADO.NET in application?
+
+Connections need to be closed properly because it affects the scalability and reliability of the applications.
+For open connections it is always vulnerable to attack, so to be short, 'Open connections as late as possible and close it as early as possible'. We can 'Close' the connections by 'final' block or 'using' the USING statement.
+
+Image 20:
+What are the different validators in ASP.NET?
+
+Required field Validator
+Range Validator
+Custom Validator
+Compare Validator
+Regular expression Validator
+Summary Validator
 ***
 ## Understanding IKM Assessments
 

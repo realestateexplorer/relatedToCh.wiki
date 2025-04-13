@@ -5,6 +5,127 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, let's break down the difference between fields and properties in C#. While they might seem similar at first glance because they both hold data for an object, they serve different purposes and have different characteristics, especially concerning encapsulation and control.
+
+**Fields**
+
+1.  **Definition:** A field is a variable declared directly inside a class or struct. It's a direct representation of a piece of data associated with an object (instance field) or the type itself (static field).
+2.  **Purpose:** To store the internal state or data of an object.
+3.  **Access:** Accessed directly using the member access operator (`.`).
+4.  **Encapsulation:** By convention and best practice, fields are usually declared `private` or `protected` to encapsulate the internal state of the class. Making fields `public` is generally discouraged because it breaks encapsulation, allowing external code to directly modify the object's internal state without any validation or control.
+5.  **Logic:** Fields themselves don't contain logic. Reading or writing to a field is a direct memory access operation.
+6.  **Syntax:**
+    ```csharp
+    public class Example
+    {
+        // This is a private field (recommended)
+        private int _myField;
+
+        // This is a public field (generally discouraged)
+        public string AnotherField;
+
+        // Constructor to initialize the field
+        public Example(int initialValue)
+        {
+            _myField = initialValue;
+            AnotherField = "Initialized";
+        }
+
+        // Method using the private field
+        public int GetFieldValue()
+        {
+             return _myField;
+        }
+    }
+    ```
+
+**Properties**
+
+1.  **Definition:** A property is a member that provides controlled access to an object's state. It *looks* like a field from the outside (accessed with `.`), but it's actually implemented using special methods called **accessors** (`get` and `set`).
+2.  **Purpose:** To expose data publicly or protectedly while maintaining encapsulation and control over how the data is read or modified.
+3.  **Access:** Accessed using the member access operator (`.`), just like fields, but this access actually invokes the `get` or `set` accessor methods behind the scenes.
+4.  **Encapsulation:** Properties are the *preferred* way to expose data because they encapsulate the underlying storage mechanism (often a private field, known as a "backing field") and allow you to add logic.
+5.  **Logic:** Properties can contain logic within their `get` and `set` accessors.
+    *   `get` accessor: Executed when the property's value is read. Can be used for calculation, lazy loading, or simply returning a backing field.
+    *   `set` accessor: Executed when a value is assigned to the property. The assigned value is available via the implicit `value` keyword. Can be used for validation, raising events (like `PropertyChanged` for data binding), or updating related state.
+6.  **Syntax:**
+
+    *   **Full Property (with explicit backing field):**
+        ```csharp
+        public class Example
+        {
+            private int _myNumber; // Private backing field
+
+            public int MyNumber // Public property
+            {
+                get
+                {
+                    // Logic on read (e.g., logging, calculation)
+                    Console.WriteLine("Getting MyNumber");
+                    return _myNumber;
+                }
+                set
+                {
+                    // Logic on write (e.g., validation)
+                    if (value >= 0)
+                    {
+                         Console.WriteLine($"Setting MyNumber to {value}");
+                        _myNumber = value;
+                        // Could raise an event here
+                    }
+                    else
+                    {
+                        Console.WriteLine("Invalid value rejected.");
+                        // Optionally throw an exception
+                        // throw new ArgumentOutOfRangeException(nameof(value), "MyNumber cannot be negative.");
+                    }
+                }
+            }
+             public Example(int initialValue)
+             {
+                 // Usually initialize via the property to enforce validation logic
+                 MyNumber = initialValue;
+             }
+        }
+        ```
+    *   **Auto-Implemented Property (compiler generates hidden backing field):** Used when no extra logic is needed in the accessors (yet). It's concise and allows you to easily add logic later without changing the public interface.
+        ```csharp
+        public class SimpleExample
+        {
+            // Compiler creates a private anonymous backing field for this property
+            public string Name { get; set; }
+            public int Age { get; private set; } // Read-publicly, set-privately
+
+            public SimpleExample(string name, int age)
+            {
+                Name = name;
+                Age = age; // Can set Age only from within this class
+            }
+        }
+        ```
+
+**Key Differences Summarized**
+
+| Feature         | Field                                     | Property                                          |
+| :-------------- | :---------------------------------------- | :------------------------------------------------ |
+| **Nature**      | Direct variable/memory location           | Member providing controlled access (via methods)  |
+| **Purpose**     | Internal state storage                    | Encapsulated access to state                      |
+| **Encapsulation**| Usually `private` to achieve it         | **Is** the mechanism for encapsulation            |
+| **Logic**       | No logic on access                        | Can execute logic in `get`/`set` accessors        |
+| **Access**      | Direct                                    | Indirect (invokes `get`/`set` methods)            |
+| **Syntax**      | `type name;`                              | `type Name { get; set; }` (or with logic blocks) |
+| **Use Case**    | Internal implementation detail            | Public/protected interface of a class             |
+| **Data Binding**| Generally not supported (for public ones) | Widely supported by UI frameworks                 |
+| **Interfaces**  | Cannot be defined in interfaces           | Can be defined in interfaces                      |
+
+**When to Use Which**
+
+*   **Use private fields:** To store the internal data of your class that should not be directly accessed from outside.
+*   **Use public/protected properties:** To expose data to the outside world. Start with auto-implemented properties if no logic is needed initially. This provides flexibility to add validation, calculation, or notification logic later without breaking code that uses your class.
+*   **Avoid public fields:** They violate the principle of encapsulation.
+
+In short: **Fields are for implementation, properties are for the public interface.** Use properties whenever you need to expose data from a class, even if it's just simple getting and setting for now.
+***
 ### I. .NET / C# Questions
 
 #### A. Multiple Choice Questions (MCQs)

@@ -5,6 +5,47 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+680. Valid Palindrome II
+Given a string s, return true if the s can be palindrome after deleting at most one character from it.
+
+Example 1:
+
+Input: s = "aba"
+Output: true
+Example 2:
+
+Input: s = "abca"
+Output: true
+Explanation: You could delete the character 'c'.
+Example 3:
+
+Input: s = "abc"
+Output: false
+***
+    public class Solution {
+        public bool ValidPalindrome(string s) {
+            var newStr = new string(s.Reverse().ToArray());
+            var res = newStr == s;
+            if (res) {
+                return  res;
+            }
+            else {
+                foreach (char c in s)
+                {
+                    var updStr = s.Replace(c, '');
+                    newStr = new string(updStr.Reverse().ToArray());
+                    var res = newStr == updStr;
+                    if (res == true) {
+                        return  true;
+                    }
+                }
+                    }
+                }
+                return false;
+            }
+        }
+    }
+***
 Okay, let's break down the difference between fields and properties in C#. While they might seem similar at first glance because they both hold data for an object, they serve different purposes and have different characteristics, especially concerning encapsulation and control.
 
 **Fields**

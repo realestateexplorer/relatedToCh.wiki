@@ -5,6 +5,152 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, here are some interview questions and answers covering multithreading concepts in C#, focusing on traditional threading primitives and concepts often contrasted with newer async/await patterns.
+
+**I. Fundamentals & Core Concepts**
+
+1.  **Q: What is multithreading, and why would you use it in a C# application?**
+    *   **A:** Multithreading is the ability of a CPU (or a single core within a CPU) to execute multiple threads concurrently, allowing a program to perform multiple tasks seemingly simultaneously. You use it to:
+        *   **Improve Responsiveness:** Keep UI threads free by performing long-running tasks (I/O, complex calculations) on background threads.
+        *   **Increase Performance:** Utilize multiple CPU cores for parallel, CPU-bound computations to complete work faster.
+        *   **Efficient Resource Utilization:** Allow threads waiting for I/O operations to yield the CPU so other threads can execute.
+
+2.  **Q: What's the difference between a Process and a Thread in .NET?**
+    *   **A:**
+        *   **Process:** An instance of a running program. Each process has its own isolated memory space, handles, and resources. Communication between processes (Inter-Process Communication - IPC) is complex (e.g., using pipes, sockets, memory-mapped files).
+        *   **Thread:** The basic unit of execution within a process. A process can have multiple threads. All threads within the same process share the same memory space (heap, static fields), making data sharing easier but also introducing the need for synchronization to prevent conflicts. Each thread has its own stack for local variables and method calls.
+
+3.  **Q: What is the .NET Thread Pool? What are its advantages and disadvantages compared to creating `Thread` objects directly?**
+    *   **A:** The .NET Thread Pool is a managed collection of background worker threads maintained by the CLR.
+    *   **Advantages:**
+        *   **Efficiency:** Reduces the overhead of creating and destroying threads frequently, as threads are reused.
+        *   **Resource Management:** Limits the total number of active threads, preventing resource exhaustion if too many threads were created manually.
+        *   **Optimized Scheduling:** The pool manages thread scheduling and injection/retirement based on workload.
+    *   **Disadvantages:**
+        *   **Less Control:** You have less direct control over thread priority, state (e.g., cannot easily Abort), or naming compared to a dedicated `Thread`.
+        *   **Potential Starvation:** If all pool threads are busy with long-running tasks, short, quick tasks might be delayed. Not ideal for tasks that need dedicated, immediate execution or specific priorities.
+        *   **Background Threads:** Threads from the pool are background threads by default (they don't keep the application alive if all foreground threads finish).
+    *   **When to Use:** Generally preferred for short-lived or intermittent background tasks. Use dedicated `Thread` objects for long-running tasks, tasks requiring specific priorities, or tasks needing foreground thread behavior. `Task.Run` typically uses the Thread Pool.
+
+**II. Synchronization Primitives**
+
+4.  **Q: What is synchronization in the context of multithreading? Why is it necessary?**
+    *   **A:** Synchronization refers to mechanisms used to control access to shared resources by multiple threads. It's necessary to prevent **race conditions**, where the outcome of computations depends unpredictably on the timing or interleaving of thread execution when accessing shared data. Synchronization ensures data integrity, consistency, and predictable program behavior in concurrent environments.
+
+5.  **Q: Explain the `lock` keyword (or `Monitor` class) in C#. How does it work?**
+    *   **A:** The `lock` keyword provides a simple mechanism for ensuring **mutual exclusion** – only one thread can enter a specific block of code (the critical section) at a time.
+        *   It's syntactic sugar for using the `System.Threading.Monitor` class (`Monitor.Enter` in a try block and `Monitor.Exit` in a finally block).
+        *   It requires a reference type object instance to act as the synchronization "key" or "token". Threads wanting to enter the `lock` block attempt to acquire an exclusive lock on this object.
+        *   If the lock is already held by another thread, the requesting thread blocks (waits) until the lock is released.
+        *   **Best Practice:** Lock on a dedicated, private (often `readonly`) `object` instance, not `this`, `typeof(MyClass)`, or public objects, to avoid accidental deadlocks or external interference.
+
+6.  **Q: What is a `Mutex`? How does it differ from `lock`/`Monitor`?**
+    *   **A:** A `Mutex` (Mutual Exclusion) is another synchronization primitive that grants exclusive access to a shared resource.
+    *   **Differences from `lock`/`Monitor`:**
+        *   **System-Wide:** `Mutex` can be *named* and used for synchronization *across different processes* on the same machine, not just threads within the same process. `lock`/`Monitor` is process-local.
+        *   **Overhead:** `Mutex` is a heavier OS kernel object, involving significantly more overhead than the typically lighter-weight `lock`/`Monitor`.
+        *   **Ownership:** A thread must release a `Mutex` it acquired. `lock` handles this implicitly with its block structure.
+    *   **Use When:** Primarily for cross-process synchronization or when you need its specific features like `WaitOne` with timeouts. For intra-process locking, `lock`/`Monitor` is generally preferred due to better performance.
+
+7.  **Q: Explain `Semaphore` and `SemaphoreSlim`. When would you use them?**
+    *   **A:** A Semaphore limits the number of threads that can access a specific resource or pool of resources concurrently. It maintains a count.
+        *   `WaitOne()` (or `Wait()`) decrements the count. If the count is zero, the thread blocks.
+        *   `Release()` increments the count, potentially unblocking a waiting thread.
+    *   **`SemaphoreSlim`:** A lighter-weight, faster version intended for intra-process synchronization only. Offers async waiting (`WaitAsync`). Generally preferred over `Semaphore` unless cross-process synchronization is needed.
+    *   **Use When:** Controlling access to a limited pool of resources (e.g., database connections, limited API slots), throttling concurrent operations.
+
+8.  **Q: Explain `AutoResetEvent` and `ManualResetEvent` (or `ManualResetEventSlim`). What's the key difference?**
+    *   **A:** These are event wait handles used for signaling between threads. One thread waits (`WaitOne()`) until another thread signals (`Set()`).
+        *   **`AutoResetEvent`:** Automatically resets to a non-signaled state immediately after releasing *a single* waiting thread. If multiple threads are waiting, only one is released per `Set()`. Think of it like a turnstile.
+        *   **`ManualResetEvent`:** Stays in the signaled state after `Set()` is called until `Reset()` is explicitly called. It can release *any number* of waiting threads while it remains signaled. Think of it like a gate that stays open until manually closed.
+    *   **`ManualResetEventSlim`:** A lighter-weight, faster version of `ManualResetEvent` for intra-process use, offering spinning and `WaitAsync`.
+    *   **Use When:** Coordinating activities between threads, where one thread needs to notify one (`Auto`) or potentially many (`Manual`) other threads that an event has occurred or a condition is met.
+
+9.  **Q: What is `ReaderWriterLockSlim`? When is it more beneficial than a simple `lock`?**
+    *   **A:** `ReaderWriterLockSlim` is designed for scenarios where a shared resource is read frequently but written to infrequently. It allows multiple concurrent readers *or* a single exclusive writer.
+    *   **Benefit over `lock`:** Improves concurrency and performance in read-heavy scenarios. A simple `lock` blocks all other threads (readers or writers) whenever any thread (reader or writer) holds the lock. `ReaderWriterLockSlim` allows multiple readers simultaneously, only blocking readers when a writer needs access, and blocking everyone when a writer holds the lock.
+    *   **Use When:** Optimizing access to data structures (like caches) that are read much more often than they are modified.
+
+**III. Common Problems & Thread Safety**
+
+10. **Q: What is a race condition? Give a simple C# example.**
+    *   **A:** A race condition occurs when multiple threads access shared data concurrently, and the final result depends on the unpredictable timing of their execution. At least one thread is modifying the data.
+    *   **Example:**
+        ```csharp
+        private int _counter = 0;
+
+        public void IncrementCounterMultipleTimes() {
+            // Imagine multiple threads calling this method concurrently
+            for (int i = 0; i < 100000; i++) {
+                _counter++; // Race condition: Read, increment, write is not atomic!
+            }
+        }
+        // Without locking, the final _counter value will likely be less than expected
+        // because threads might read the same value, increment it, and overwrite
+        // each other's results.
+        // Fix: lock(_lockObject) { _counter++; } or use Interlocked.Increment(ref _counter);
+        ```
+
+11. **Q: What is a deadlock? How can it occur?**
+    *   **A:** A deadlock is a situation where two or more threads are blocked indefinitely, each waiting for a resource held by another thread in the cycle.
+    *   **How it Occurs:** Typically involves multiple locks. Thread A locks Resource 1 and tries to lock Resource 2. Thread B locks Resource 2 and tries to lock Resource 1. Neither can proceed.
+    *   **Example:**
+        ```csharp
+        object lockA = new object();
+        object lockB = new object();
+
+        Thread t1 = new Thread(() => {
+            lock (lockA) {
+                Console.WriteLine("T1 acquired lockA");
+                Thread.Sleep(100); // Simulate work
+                lock (lockB) { // Tries to acquire lockB
+                    Console.WriteLine("T1 acquired lockB");
+                }
+            }
+        });
+
+        Thread t2 = new Thread(() => {
+            lock (lockB) { // <-- Different lock order
+                Console.WriteLine("T2 acquired lockB");
+                Thread.Sleep(100); // Simulate work
+                lock (lockA) { // Tries to acquire lockA
+                    Console.WriteLine("T2 acquired lockA");
+                }
+            }
+        });
+        // If T1 gets lockA and T2 gets lockB around the same time, they deadlock.
+        ```
+    *   **Prevention:** Ensure locks are always acquired in the same consistent order across all threads, use timeouts when acquiring locks (`Monitor.TryEnter`), or use higher-level constructs that manage locking implicitly.
+
+12. **Q: What does it mean for code to be "thread-safe"? How do you achieve thread safety?**
+    *   **A:** Thread-safe code functions correctly even when accessed by multiple threads concurrently, without causing race conditions, deadlocks, or data corruption.
+    *   **Achieving Thread Safety:**
+        *   **Immutability:** Design objects whose state cannot be changed after creation. Immutable objects are inherently thread-safe.
+        *   **Synchronization:** Use locking mechanisms (`lock`, `Mutex`, `Semaphore`, etc.) to protect access to mutable shared state.
+        *   **Statelessness:** Write methods or classes that don't rely on shared mutable state.
+        *   **Atomic Operations:** Use classes like `System.Threading.Interlocked` for simple atomic operations (increment, compare-and-swap) on primitive types.
+        *   **Concurrent Collections:** Use collections from `System.Collections.Concurrent` (e.g., `ConcurrentDictionary`, `ConcurrentQueue`) which are designed for safe concurrent access.
+        *   **Thread-Local Storage:** Use mechanisms like `ThreadLocal<T>` if each thread needs its own independent copy of some data.
+
+**IV. Advanced & Related Concepts**
+
+13. **Q: What is the `volatile` keyword used for in C#? Is it sufficient for thread safety?**
+     *  **A:** `volatile` tells the compiler and CPU that the value of a variable might be modified by another thread unexpectedly. It ensures that every read/write to that variable comes directly from/goes directly to main memory, bypassing certain CPU cache optimizations and preventing instruction reordering related *to that specific variable*.
+     *  **Is it sufficient?** No, rarely. `volatile` only guarantees read/write freshness (visibility). It does *not* guarantee atomicity for compound operations like incrementing (`++`). Using `volatile` alone is usually incorrect for ensuring thread safety beyond simple read/write visibility scenarios. Locks or `Interlocked` operations are typically needed for compound operations or coordinating multiple variables.
+
+14. **Q: What is the `System.Threading.Interlocked` class? When is it useful?**
+     *  **A:** The `Interlocked` class provides static methods for performing simple operations (like increment, decrement, add, exchange, compare-and-swap) on primitive types as a single, **atomic** operation.
+     *  **Use When:** You need to perform these specific simple operations on shared integer or object variables without the overhead of a full lock. It's much more efficient than `lock` for these specific cases (e.g., incrementing a shared counter). `Interlocked.Increment(ref _counter);` is the thread-safe way to do `_counter++`.
+
+15. **Q: Briefly, how does the Task Parallel Library (TPL) relate to multithreading?**
+     *  **A:** TPL (`System.Threading.Tasks`) is a higher-level abstraction over threads and the thread pool. It simplifies parallel programming and asynchronous operations.
+        *   `Task` and `Task<TResult>` represent units of work that may run asynchronously, often utilizing the thread pool.
+        *   Classes like `Parallel` (`Parallel.For`, `Parallel.ForEach`) provide easy ways to parallelize CPU-bound loop operations across multiple cores.
+        *   PLINQ (Parallel LINQ) allows parallelizing LINQ queries.
+     *   TPL often manages thread creation, pooling, and scheduling implicitly, making concurrent programming easier and less error-prone than direct `Thread` manipulation.
+
+These questions cover a good range of C# multithreading topics. An interviewer might also ask you to write simple code demonstrating these concepts or to debug a problematic multithreaded snippet.
+***
 Okay, here are some common interview questions and answers focusing on `async`/`await` in C#, ranging from fundamental concepts to more nuanced details and best practices.
 
 **I. Fundamentals**

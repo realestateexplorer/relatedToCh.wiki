@@ -5,6 +5,107 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, here are some common interview questions and answers focusing on `async`/`await` in C#, ranging from fundamental concepts to more nuanced details and best practices.
+
+**I. Fundamentals**
+
+1.  **Q: What is the primary purpose of using `async` and `await` in C#? What problems do they solve?**
+    *   **A:** The primary purpose is to enable **asynchronous programming** easily, solving two main problems:
+        *   **UI Responsiveness:** In client applications (WPF, WinForms, MAUI, Xamarin, etc.), long-running operations (like network requests or disk I/O) can freeze the UI thread, making the application unresponsive. `async`/`await` allows these operations to run without blocking the UI thread, keeping the application responsive.
+        *   **Server Scalability:** In server applications (ASP.NET Core), threads are a limited resource. When a thread handling a request blocks on I/O (waiting for a database query or an external API call), it cannot handle other requests. `async`/`await` allows the thread to be released back to the thread pool while waiting for the I/O operation to complete. This allows the server to handle significantly more concurrent requests with fewer threads, improving scalability and throughput.
+
+2.  **Q: Explain what the `async` keyword does to a method signature.**
+    *   **A:** The `async` keyword enables the use of the `await` keyword *within* that method. It modifies how the compiler treats the method:
+        *   It allows the method to return `Task`, `Task<TResult>`, `ValueTask`, `ValueTask<TResult>`, or `void` (though `async void` should generally be avoided).
+        *   It signals to the compiler to transform the method into a **state machine**. This state machine manages the suspension and resumption of the method's execution around `await` points.
+        *   **Crucially, `async` itself does *not* run the method on a background thread.** It merely enables the `await` mechanism.
+
+3.  **Q: Explain what the `await` keyword does.**
+    *   **A:** The `await` keyword is used to asynchronously wait for an "awaitable" operation (typically a `Task` or `Task<TResult>`) to complete.
+        *   When execution reaches `await task;`, it first checks if `task` has already completed.
+        *   If the task is *not* complete, `await` typically **suspends the execution of the current `async` method** and **returns control to the caller** of the `async` method. The thread that was executing the method is often released (especially important in server scenarios).
+        *   It registers a continuation (the code after the `await`) to be executed when the awaited task completes.
+        *   When the task completes, the continuation is scheduled to run (often back on the original context, unless `ConfigureAwait(false)` is used).
+        *   If the awaited task was a `Task<TResult>`, `await` unwraps the result (e.g., `int result = await GetNumberAsync();`).
+        *   If the awaited task faulted (threw an exception), `await` re-throws that exception in the context of the `async` method.
+
+4.  **Q: What are `Task` and `Task<TResult>`? What do they represent?**
+    *   **A:** `Task` and `Task<TResult>` (found in `System.Threading.Tasks`) represent the **promise of a future result** from an asynchronous operation.
+        *   `Task`: Represents an asynchronous operation that does *not* return a value.
+        *   `Task<TResult>`: Represents an asynchronous operation that *will* return a value of type `TResult` upon completion.
+        *   They provide properties to check if the operation is completed (`IsCompleted`), if it faulted (`IsFaulted`), if it was cancelled (`IsCanceled`), and to access the result (`Result` property for `Task<T>`, though usually accessed via `await`) or any exceptions (`Exception` property). You typically interact with them using `await`.
+
+**II. Context and Threading**
+
+5.  **Q: Does `async` create a new thread? Does `await` switch threads?**
+    *   **A:**
+        *   `async` itself **does not** create a new thread. It's a compiler transformation marker.
+        *   `await` **does not necessarily** switch threads, but it *can*. When an `async` method resumes after an `await`, the runtime tries to resume on the original "context" (like the UI thread's `SynchronizationContext` or an ASP.NET Core request context).
+        *   If the original context is available, it might resume on the *same* thread (e.g., UI thread).
+        *   If there's no specific context or if `ConfigureAwait(false)` was used, it may resume on *any available thread pool thread*.
+        *   The key is that `await` yields control, potentially freeing up the current thread.
+
+6.  **Q: What is `SynchronizationContext` and how does `await` interact with it by default?**
+    *   **A:** `SynchronizationContext` represents a way to queue work onto a specific logical thread or context.
+        *   UI frameworks (WPF, WinForms, MAUI, etc.) have a `SynchronizationContext` tied to the main UI thread. ASP.NET Core (prior to some optimizations in later versions) also had a context associated with the request. Console apps typically have no default `SynchronizationContext` (uses the thread pool context).
+        *   By default, when an `async` method resumes after `await`ing a task that wasn't already complete, it **captures the current `SynchronizationContext`** (if one exists). When the awaited task finishes, the continuation (the rest of the method) is posted *back* to that captured context.
+        *   This is crucial for UI apps, as it ensures UI updates happen safely on the UI thread. However, it can cause deadlocks in certain library code scenarios and adds overhead.
+
+7.  **Q: What does `ConfigureAwait(false)` do, and when/why should you use it?**
+    *   **A:** `ConfigureAwait(false)` tells the `await` operation **not** to attempt to capture and resume on the original `SynchronizationContext` or `TaskScheduler`. Instead, it allows the continuation to run on any available thread pool thread.
+    *   **When/Why to use it:**
+        *   **Primarily in library code (non-UI specific):** If your code doesn't need to interact with the UI or a specific request context (like ASP.NET Core's `HttpContext`), using `ConfigureAwait(false)` improves performance slightly by avoiding the context switch overhead.
+        *   **Preventing Deadlocks:** It helps prevent potential deadlocks in libraries when blocking code (e.g., `.Result`, `.Wait()`) is incorrectly used higher up the call stack on the captured context (especially the UI thread).
+    *   **When NOT to use it:**
+        *   In UI event handlers or code that directly updates UI controls.
+        *   In ASP.NET Core action methods or code that directly accesses `HttpContext` *after* an `await` (though accessing `HttpContext` after `await` is often discouraged anyway).
+
+**III. Pitfalls and Best Practices**
+
+8.  **Q: Why should you generally avoid `async void`? When is it acceptable?**
+    *   **A:** `async void` methods have different error-handling and composition behavior compared to `async Task`/`async Task<T>`:
+        *   **Error Handling:** Exceptions thrown directly out of an `async void` method cannot be caught with a standard `try...catch` around the call site. They typically crash the process (or are posted to the `SynchronizationContext` if one exists, potentially leading to unhandled exceptions).
+        *   **Composition/Testing:** You cannot `await` an `async void` method, making it difficult to know when it has completed or to coordinate it with other async operations. This also makes unit testing harder.
+    *   **Acceptable Use Cases (limited):**
+        *   **Top-level event handlers:** UI event handlers (like button clicks) are often the *only* acceptable place, as the framework is designed to handle their lifecycle and potential exceptions thrown on the `SynchronizationContext`.
+        *   (Rarely) Fire-and-forget work where completion/failure notification isn't required, *and* you implement robust exception handling *inside* the `async void` method itself.
+
+9.  **Q: What is the "async all the way" principle?**
+    *   **A:** It means that if you call an `async` method, you should generally `await` it, and the calling method should also be `async` and return a `Task` or `Task<TResult>`. This pattern should continue up the call stack.
+    *   **Why?** Mixing blocking calls (like `.Result` or `.Wait()`) on Tasks with `async` code is a common source of **deadlocks**, especially when a `SynchronizationContext` is involved (like UI threads or older ASP.NET). It also negates the scalability benefits of async on servers. Following "async all the way" ensures non-blocking execution flow.
+
+10. **Q: What's a common cause of deadlocks involving `async`/`await`, especially in UI or older ASP.NET applications? How can `ConfigureAwait(false)` help?**
+    *   **A:** A common deadlock occurs when:
+        1.  Code running on a context thread (like the UI thread) calls an `async` method.
+        2.  Inside the `async` method, `await` is used without `ConfigureAwait(false)`. It captures the context.
+        3.  The `async` method starts waiting for an operation. The context thread is now free *but is still needed later*.
+        4.  The *original calling code* (still on the context thread) synchronously blocks waiting for the `async` method to complete (e.g., using `myAsyncTask.Result` or `myAsyncTask.Wait()`).
+        5.  The awaited operation inside the `async` method completes. It now needs to re-enter the captured context (the UI thread) to finish executing the rest of the `async` method.
+        6.  **DEADLOCK:** The context thread is blocked waiting for the task to complete (step 4), but the task cannot complete because it's waiting for the context thread to become available (step 5).
+    *   **How `ConfigureAwait(false)` helps:** If the `await` inside the library/`async` method used `ConfigureAwait(false)`, it wouldn't need to resume on the original context thread (step 5). It could resume on any thread pool thread, complete its work, finish the Task, and allow the blocking call (step 4) to eventually return, thus avoiding the deadlock. (The *real* fix is usually to avoid the blocking call in step 4 and use `await` instead - "async all the way").
+
+11. **Q: How should you handle cancellation in `async` methods?**
+     *  **A:** Use the `CancellationToken` pattern:
+        1.  Accept a `CancellationToken` as a parameter in your `async` method.
+        2.  Pass the `CancellationToken` down to any other cancellable `async` methods you call (many BCL methods like `HttpClient.GetAsync`, `Stream.ReadAsync` accept one).
+        3.  Periodically check `cancellationToken.IsCancellationRequested` in long-running compute-bound loops within your `async` method and throw an `OperationCanceledException` if cancellation is requested (`cancellationToken.ThrowIfCancellationRequested()` is a handy shortcut).
+        4.  The caller creates a `CancellationTokenSource`, passes its `Token` to the `async` method, and calls `Cancel()` on the source when cancellation is needed.
+
+**IV. Advanced/Related**
+
+12. **Q: What is `ValueTask`/`ValueTask<TResult>` and when might you use it instead of `Task`/`Task<TResult>`?**
+     *  **A:** `ValueTask<TResult>` (and `ValueTask`) are struct-based alternatives to the class-based `Task<TResult>` (and `Task`).
+     *   **Benefit:** They can help reduce memory allocations in scenarios where an asynchronous method is likely to complete *synchronously* very often (e.g., returning cached data). If the result is available immediately, a `ValueTask<T>` can wrap the result directly without allocating a `Task` object on the heap. If it does need to run asynchronously, it typically wraps an underlying `Task`.
+     *   **Use When:** In performance-critical, low-level code or libraries where you profile and determine that `Task` allocations are a bottleneck due to frequent synchronous completions.
+     *   **Caveats:** `ValueTask` has usage limitations – primarily, you should only `await` it *once*. You shouldn't block on it (`.Result`/`.Wait()`) or access it multiple times unless you know it has completed. `Task` is generally easier and safer to work with unless you have a specific performance need for `ValueTask`.
+
+13. **Q: When would you use `Task.Run` in conjunction with `async`/`await`?**
+     *  **A:** `Task.Run` explicitly queues work to run on a background thread pool thread. You use it when you have **CPU-bound work** (intensive calculations, complex data manipulation) that you need to offload from a specific thread (like the UI thread) to prevent blocking it.
+     *   You typically `await Task.Run(() => { /* CPU-bound code here */ });`.
+     *   You should **not** use `Task.Run` to wrap naturally asynchronous I/O operations (like `HttpClient.GetStringAsync` or `Stream.ReadAsync`). Those operations are already designed to be non-blocking; wrapping them in `Task.Run` just adds unnecessary thread pool overhead. Use `await` directly on the I/O methods.
+
+These questions cover the core aspects an interviewer would likely probe regarding `async`/`await` proficiency in C#. Remember that understanding the "why" behind the patterns is just as important as knowing the syntax.
+***
 Okay, here are some potential interview questions and answers specifically for Azure Functions in .NET, ranging from fundamental to more advanced topics.
 
 **I. Fundamentals & Core Concepts**

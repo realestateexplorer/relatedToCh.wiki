@@ -5,6 +5,27 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+**Common Categories (Based on the "Gang of Four" book, the foundational text on design patterns):**
+
+1.  **Creational Patterns:** Deal with object creation mechanisms, trying to create objects in a manner suitable to the situation.
+    *   *Examples:* Singleton (ensures a class has only one instance), Factory Method (defines an interface for creating an object, but lets subclasses decide which class to instantiate), Abstract Factory (creates families of related objects).
+
+2.  **Structural Patterns:** Deal with the composition of classes and objects. How are classes and objects organized and combined to form larger structures?
+    *   *Examples:* Adapter (allows objects with incompatible interfaces to collaborate), Decorator (attaches additional responsibilities to an object dynamically), Facade (provides a simplified interface to a complex subsystem).
+
+3.  **Behavioral Patterns:** Deal with algorithms and the assignment of responsibilities between objects. How do objects communicate and interact?
+    *   *Examples:* Observer (defines a one-to-many dependency between objects so that when one object changes state, all its dependents are notified automatically), Strategy (defines a family of algorithms, encapsulates each one, and makes them interchangeable), Iterator (provides a way to access the elements of an aggregate object sequentially without exposing its underlying representation).
+
+**Potential Drawbacks:**
+
+*   **Overhead:** Applying a pattern where one isn't needed can sometimes make the code more complex than a simpler solution.
+*   **Learning Curve:** Understanding and correctly applying patterns requires study and experience.
+*   **Not a Silver Bullet:** Patterns are not a substitute for good fundamental design principles and understanding the specific problem you're solving.
+
+**In Summary:**
+
+Design patterns are valuable tools for software developers. They represent distilled wisdom from experienced practitioners on how to tackle common design challenges in a flexible, maintainable, and robust way. Learning and recognizing them helps you write better code, communicate more effectively with other developers, and build more resilient software systems.
+***
 680. Valid Palindrome II
 Given a string s, return true if the s can be palindrome after deleting at most one character from it.
 

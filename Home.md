@@ -625,7 +625,274 @@ public class StrategyDemo
 
 ---
 
-These examples should give you a good starting point for understanding how common design patterns are implemented in C#. Remember that the key is understanding the *problem* the pattern solves and the *structure* of the solution, not just memorizing the code.
+Okay, let's look at how to implement `HttpClient` usage correctly in modern C# using `IHttpClientFactory`. This is the recommended approach in .NET Core and later versions, as it handles the lifetime management of `HttpMessageHandler` instances efficiently, preventing socket exhaustion and respecting DNS changes.
+
+`IHttpClientFactory` is typically used with Dependency Injection (DI).
+
+**Scenario:**
+
+We'll set up a simple Console Application using the Generic Host to demonstrate DI. We'll configure:
+
+1.  A **Default Client**: Obtained directly from the factory.
+2.  A **Named Client** ("GitHubClient"): Pre-configured to interact with the GitHub API (setting BaseAddress and User-Agent).
+3.  A **Typed Client** (`JsonPlaceholderService`): A service class that gets an `HttpClient` injected, pre-configured for the JSONPlaceholder API, potentially with added policies like retries (using Polly).
+
+**Prerequisites:**
+
+*   .NET SDK (6.0 or later recommended)
+*   Create a new Console App: `dotnet new console -n HttpClientFactoryDemo`
+*   Navigate to the project directory: `cd HttpClientFactoryDemo`
+*   Add necessary NuGet packages:
+    ```bash
+    dotnet add package Microsoft.Extensions.Hosting
+    dotnet add package Microsoft.Extensions.Http
+    dotnet add package Microsoft.Extensions.Http.Polly // Optional, for resilience policies
+    ```
+
+**1. Set up Dependency Injection and Configure Clients (`Program.cs`)**
+
+```csharp
+using System;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Http; // For Polly integration if used
+using Polly;
+using Polly.Extensions.Http; // For Http Polly extensions
+
+public class Program
+{
+    public static async Task Main(string[] args)
+    {
+        // Set up the Generic Host for Dependency Injection
+        var host = Host.CreateDefaultBuilder(args)
+            .ConfigureServices((context, services) =>
+            {
+                // --- Register IHttpClientFactory (implicitly done by AddHttpClient) ---
+
+                // --- Configure Named Clients ---
+                services.AddHttpClient("GitHubClient", client =>
+                {
+                    client.BaseAddress = new Uri("https://api.github.com/");
+                    // Add standard headers like User-Agent (GitHub requires it)
+                    client.DefaultRequestHeaders.UserAgent.Add(
+                        new ProductInfoHeaderValue("MyHttpClientFactoryDemoApp", "1.0"));
+                    client.DefaultRequestHeaders.Accept.Add(
+                         new MediaTypeWithQualityHeaderValue("application/vnd.github.v3+json"));
+                     Console.WriteLine("Configuring GitHubClient HttpClient instance.");
+                });
+
+                // --- Configure Typed Clients ---
+                // Register the service that will use the typed client
+                services.AddHttpClient<JsonPlaceholderService>(client =>
+                {
+                    client.BaseAddress = new Uri("https://jsonplaceholder.typicode.com/");
+                    client.DefaultRequestHeaders.Accept.Add(
+                        new MediaTypeWithQualityHeaderValue("application/json"));
+                    Console.WriteLine("Configuring HttpClient for JsonPlaceholderService.");
+                })
+                // Optional: Add resilience policies using Polly
+                .AddPolicyHandler(GetRetryPolicy()); // Example retry policy
+
+                // --- Register our service that consumes the factory/clients ---
+                services.AddTransient<ApiClientRunner>();
+
+            })
+            .Build();
+
+        Console.WriteLine("Host built. Running the API Client Runner...");
+        Console.WriteLine("-------------------------------------------\n");
+
+        // Get the service that will run the demos
+        var runner = host.Services.GetRequiredService<ApiClientRunner>();
+        await runner.RunDemosAsync();
+
+        Console.WriteLine("\n-------------------------------------------");
+        Console.WriteLine("Demos finished. Press Enter to exit.");
+        Console.ReadLine();
+    }
+
+    // --- Optional: Polly Retry Policy Definition ---
+    static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy()
+    {
+        // Retry 3 times with an exponential backoff (2, 4, 8 seconds)
+        // Only retry on transient HTTP errors (5xx, 408)
+        return HttpPolicyExtensions
+            .HandleTransientHttpError()
+            .OrResult(msg => msg.StatusCode == System.Net.HttpStatusCode.NotFound) // Also retry on 404 Not Found in this case
+            .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)),
+                onRetry: (outcome, timespan, retryAttempt, context) =>
+                {
+                    Console.WriteLine($"---> [Polly] Retrying request. Attempt {retryAttempt}. Delaying for {timespan.TotalSeconds}sec. Reason: {outcome.Exception?.Message ?? outcome.Result?.StatusCode.ToString()}");
+                });
+    }
+}
+```
+
+**2. Create the Typed Client Service (`JsonPlaceholderService.cs`)**
+
+This class gets an `HttpClient` injected, configured specifically for it.
+
+```csharp
+using System;
+using System.Net.Http;
+using System.Threading.Tasks;
+
+public class JsonPlaceholderService
+{
+    private readonly HttpClient _httpClient;
+
+    // HttpClient is injected by the factory, pre-configured
+    public JsonPlaceholderService(HttpClient httpClient)
+    {
+        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        // BaseAddress and default headers are already set via DI configuration
+        Console.WriteLine($"JsonPlaceholderService created with HttpClient. BaseAddress: {_httpClient.BaseAddress}");
+    }
+
+    public async Task<string> GetTodoItemAsync(int id)
+    {
+        try
+        {
+            Console.WriteLine($"JsonPlaceholderService: Getting todo item {id}...");
+            // Relative URL is used, BaseAddress is automatically prepended
+            HttpResponseMessage response = await _httpClient.GetAsync($"todos/{id}");
+
+            response.EnsureSuccessStatusCode(); // Throws if HTTP response status code is error
+
+            string content = await response.Content.ReadAsStringAsync();
+            Console.WriteLine($"JsonPlaceholderService: Received response for todo {id}.");
+            return content;
+        }
+        catch (HttpRequestException ex)
+        {
+            Console.WriteLine($"JsonPlaceholderService: Request failed - {ex.Message}");
+            return null; // Or re-throw, or handle more gracefully
+        }
+    }
+}
+```
+
+**3. Create a Service to Consume the Clients (`ApiClientRunner.cs`)**
+
+This class demonstrates how to get and use the different client types.
+
+```csharp
+using System;
+using System.Net.Http;
+using System.Threading.Tasks;
+
+public class ApiClientRunner
+{
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly JsonPlaceholderService _jsonPlaceholderService; // Inject the Typed Client Service
+
+    public ApiClientRunner(IHttpClientFactory httpClientFactory, JsonPlaceholderService jsonPlaceholderService)
+    {
+        _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
+        _jsonPlaceholderService = jsonPlaceholderService ?? throw new ArgumentNullException(nameof(jsonPlaceholderService));
+    }
+
+    public async Task RunDemosAsync()
+    {
+        // --- Demo 1: Basic Usage (Default Client) ---
+        Console.WriteLine("--- Demo: Basic Client ---");
+        try
+        {
+            // Create a default client instance
+            var defaultClient = _httpClientFactory.CreateClient();
+            Console.WriteLine("Requesting google.com using default client...");
+            var response = await defaultClient.GetAsync("https://www.google.com");
+            response.EnsureSuccessStatusCode();
+            Console.WriteLine("Google.com request successful (default client).");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Default client request failed: {ex.Message}");
+        }
+        Console.WriteLine();
+
+
+        // --- Demo 2: Named Client Usage ---
+        Console.WriteLine("--- Demo: Named Client (GitHubClient) ---");
+        try
+        {
+            // Create an instance of the named client "GitHubClient"
+            var githubClient = _httpClientFactory.CreateClient("GitHubClient");
+            Console.WriteLine($"Requesting GitHub user 'octocat' using named client (Base: {githubClient.BaseAddress})...");
+            // Relative path is used
+            var response = await githubClient.GetAsync("users/octocat");
+            response.EnsureSuccessStatusCode();
+            var content = await response.Content.ReadAsStringAsync();
+            Console.WriteLine("GitHub request successful (named client).");
+            // Console.WriteLine($"Response: {content.Substring(0, Math.Min(content.Length, 200))}..."); // Optionally print response
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"GitHub client request failed: {ex.Message}");
+        }
+        Console.WriteLine();
+
+
+        // --- Demo 3: Typed Client Usage ---
+        Console.WriteLine("--- Demo: Typed Client (JsonPlaceholderService) ---");
+        try
+        {
+            // Use the injected service which internally uses its pre-configured HttpClient
+            var todoItem = await _jsonPlaceholderService.GetTodoItemAsync(1);
+            if (todoItem != null)
+            {
+                Console.WriteLine($"Successfully retrieved Todo Item 1: {todoItem}");
+            }
+            else
+            {
+                Console.WriteLine("Failed to retrieve Todo Item 1.");
+            }
+
+            // Example of triggering retry policy (requesting non-existent item)
+             Console.WriteLine("\nRequesting non-existent Todo Item 999 (expecting Polly retries)...");
+             await _jsonPlaceholderService.GetTodoItemAsync(999);
+
+        }
+        catch (Exception ex)
+        {
+             // Catch exceptions potentially thrown by the service itself
+            Console.WriteLine($"JsonPlaceholderService demo failed: {ex.Message}");
+        }
+    }
+}
+```
+
+**Explanation:**
+
+1.  **`Program.cs`:**
+    *   Sets up the Generic Host (`Host.CreateDefaultBuilder`) which provides DI.
+    *   `ConfigureServices` is where we register our services and configure `HttpClientFactory`.
+    *   `services.AddHttpClient("ClientName", ...)` registers a **named client**. The lambda configures the `HttpClient` instance when the factory creates one for this name.
+    *   `services.AddHttpClient<MyServiceType>(...)` registers a **typed client**. It associates the configured `HttpClient` specifically with `MyServiceType`. The service (`JsonPlaceholderService` here) can then inject `HttpClient` directly. This is often the preferred approach as it encapsulates API logic.
+    *   Optionally, `.AddPolicyHandler()` (from `Microsoft.Extensions.Http.Polly`) chains Polly resilience policies (like retry, circuit breaker) to the client's request pipeline.
+    *   We register `ApiClientRunner` so DI can create it and inject `IHttpClientFactory` and `JsonPlaceholderService`.
+
+2.  **`JsonPlaceholderService.cs`:**
+    *   This is a **Typed Client** service. It takes `HttpClient` in its constructor. DI provides the correct, pre-configured instance based on the registration in `Program.cs`.
+    *   It encapsulates the logic for interacting with the JSONPlaceholder API.
+
+3.  **`ApiClientRunner.cs`:**
+    *   Injects `IHttpClientFactory` to get default or named clients.
+    *   Injects `JsonPlaceholderService` to use the typed client.
+    *   `_httpClientFactory.CreateClient()` gets a default `HttpClient` instance.
+    *   `_httpClientFactory.CreateClient("GitHubClient")` gets the specifically configured named client.
+    *   Calling methods on `_jsonPlaceholderService` uses the typed client implicitly.
+
+**Benefits of `IHttpClientFactory`:**
+
+*   **Reuses `HttpMessageHandler` instances:** Prevents socket exhaustion under high load.
+*   **Manages handler lifetimes:** Handlers are rotated periodically to respect DNS changes.
+*   **Centralized Configuration:** Define base addresses, default headers, and policies in one place (DI setup).
+*   **Integration with Polly:** Easily add resilience patterns like retries and circuit breakers.
+*   **Testability:** Typed clients make mocking `HttpClient` interactions easier in unit tests (by mocking the service interface/class).
 
 ***
 680. Valid Palindrome II

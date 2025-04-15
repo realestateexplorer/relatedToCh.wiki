@@ -22,6 +22,611 @@
 *   **Learning Curve:** Understanding and correctly applying patterns requires study and experience.
 *   **Not a Silver Bullet:** Patterns are not a substitute for good fundamental design principles and understanding the specific problem you're solving.
 
+Okay, let's look at some common design patterns implemented in C#. We'll cover examples from the main GoF categories: Creational, Structural, and Behavioral.
+
+These examples are simplified to focus on the pattern's structure. Real-world implementations might be more complex.
+
+---
+
+**1. Singleton Pattern (Creational)**
+
+*   **Intent:** Ensure a class only has one instance and provide a global point of access to it.
+*   **Use Case:** Logging classes, configuration managers, hardware interface accessors where only one instance should exist.
+*   **C# Implementation (Thread-Safe using `Lazy<T>`):**
+
+```csharp
+using System;
+using System.Threading;
+
+public sealed class Singleton
+{
+    // Private static instance initialized lazily and thread-safely.
+    // Lazy<T> makes lazy initialization simple and handles thread safety.
+    private static readonly Lazy<Singleton> lazyInstance =
+        new Lazy<Singleton>(() => new Singleton());
+
+    // Public static property to get the instance.
+    public static Singleton Instance => lazyInstance.Value;
+
+    // Private constructor prevents instantiation from outside.
+    private Singleton()
+    {
+        // Initialization code, e.g., loading configuration
+        Console.WriteLine("Singleton instance created.");
+    }
+
+    // Example method of the singleton
+    public void LogMessage(string message)
+    {
+        Console.WriteLine($"Logging (Singleton Instance {this.GetHashCode()}): {message}");
+    }
+}
+
+// --- Usage Example ---
+public class SingletonDemo
+{
+    public static void Main_Singleton(string[] args)
+    {
+        Console.WriteLine("Trying to get Singleton instance 1...");
+        Singleton instance1 = Singleton.Instance;
+        instance1.LogMessage("First message.");
+
+        Console.WriteLine("\nTrying to get Singleton instance 2...");
+        Singleton instance2 = Singleton.Instance;
+        instance2.LogMessage("Second message.");
+
+        // Verify they are the same instance
+        Console.WriteLine($"\nAre instances the same? {object.ReferenceEquals(instance1, instance2)}");
+
+        // Keep console open
+        // Console.ReadKey(); // Uncomment if running directly
+    }
+}
+```
+
+---
+
+**2. Factory Method Pattern (Creational)**
+
+*   **Intent:** Define an interface for creating an object, but let subclasses decide which class to instantiate. Lets a class defer instantiation to subclasses.
+*   **Use Case:** When a class can't anticipate the class of objects it must create, or when a class wants its subclasses to specify the objects it creates.
+*   **C# Implementation:**
+
+```csharp
+using System;
+
+// --- Product Interface ---
+public interface IProduct
+{
+    string Operation();
+}
+
+// --- Concrete Products ---
+public class ConcreteProductA : IProduct
+{
+    public string Operation() => "Result of ConcreteProductA";
+}
+
+public class ConcreteProductB : IProduct
+{
+    public string Operation() => "Result of ConcreteProductB";
+}
+
+// --- Creator Abstract Class ---
+public abstract class Creator
+{
+    // The Factory Method - abstract, subclasses must implement
+    public abstract IProduct FactoryMethod();
+
+    // Core logic that uses the product.
+    // The creator doesn't know which concrete product it will get.
+    public string SomeOperation()
+    {
+        // Call the factory method to create a Product object.
+        var product = FactoryMethod();
+        // Now, use the product.
+        var result = "Creator: The same creator's code has just worked with "
+            + product.Operation();
+        return result;
+    }
+}
+
+// --- Concrete Creators ---
+public class ConcreteCreatorA : Creator
+{
+    // Override the factory method to return a specific product
+    public override IProduct FactoryMethod()
+    {
+        return new ConcreteProductA();
+    }
+}
+
+public class ConcreteCreatorB : Creator
+{
+    // Override the factory method to return a different product
+    public override IProduct FactoryMethod()
+    {
+        return new ConcreteProductB();
+    }
+}
+
+// --- Usage Example ---
+public class FactoryMethodDemo
+{
+    public static void Main_FactoryMethod(string[] args)
+    {
+        Console.WriteLine("App: Launched with the ConcreteCreatorA.");
+        ClientCode(new ConcreteCreatorA());
+
+        Console.WriteLine("");
+
+        Console.WriteLine("App: Launched with the ConcreteCreatorB.");
+        ClientCode(new ConcreteCreatorB());
+
+        // Keep console open
+        // Console.ReadKey(); // Uncomment if running directly
+    }
+
+    // The client code works with an instance of a concrete creator,
+    // albeit through its base abstract class.
+    public static void ClientCode(Creator creator)
+    {
+        Console.WriteLine("Client: I'm not aware of the creator's class, but it still works.\n"
+            + creator.SomeOperation());
+    }
+}
+```
+
+---
+
+**3. Adapter Pattern (Structural)**
+
+*   **Intent:** Convert the interface of a class into another interface clients expect. Adapter lets classes work together that couldn't otherwise because of incompatible interfaces.
+*   **Use Case:** Integrating existing classes (Adaptee) with new systems expecting a different interface (Target).
+*   **C# Implementation:**
+
+```csharp
+using System;
+
+// --- The Target Interface (what the client expects) ---
+public interface ITarget
+{
+    string GetRequest();
+}
+
+// --- The Adaptee Class (the existing class with an incompatible interface) ---
+public class Adaptee
+{
+    public string GetSpecificRequest()
+    {
+        return "Specific request.";
+    }
+}
+
+// --- The Adapter Class ---
+// Implements the Target interface and wraps the Adaptee
+public class Adapter : ITarget
+{
+    private readonly Adaptee _adaptee;
+
+    public Adapter(Adaptee adaptee)
+    {
+        _adaptee = adaptee;
+    }
+
+    // Translate the ITarget call to an Adaptee call
+    public string GetRequest()
+    {
+        return $"Adapter: Translating Adaptee's specific request -> '{_adaptee.GetSpecificRequest()}'";
+    }
+}
+
+// --- Usage Example ---
+public class AdapterDemo
+{
+    public static void Main_Adapter(string[] args)
+    {
+        Adaptee adaptee = new Adaptee();
+        ITarget target = new Adapter(adaptee); // Wrap the adaptee with the adapter
+
+        Console.WriteLine("Adaptee interface is incompatible with the client.");
+        Console.WriteLine("But with adapter client can call it:");
+
+        // Client interacts with the system using the ITarget interface
+        Console.WriteLine(target.GetRequest());
+
+        // Keep console open
+        // Console.ReadKey(); // Uncomment if running directly
+    }
+}
+```
+
+---
+
+**4. Decorator Pattern (Structural)**
+
+*   **Intent:** Attach additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality.
+*   **Use Case:** Adding features like logging, caching, or validation to an object without modifying its original class.
+*   **C# Implementation:**
+
+```csharp
+using System;
+
+// --- Component Interface ---
+public interface IComponent
+{
+    string Operation();
+}
+
+// --- Concrete Component ---
+public class ConcreteComponent : IComponent
+{
+    public string Operation()
+    {
+        return "ConcreteComponent";
+    }
+}
+
+// --- Abstract Decorator Class ---
+// Implements the component interface and holds a reference to a component object
+public abstract class Decorator : IComponent
+{
+    protected IComponent _component;
+
+    public Decorator(IComponent component)
+    {
+        _component = component;
+    }
+
+    // Decorator delegates work to the wrapped component
+    public virtual string Operation()
+    {
+        if (_component != null)
+        {
+            return _component.Operation();
+        }
+        else
+        {
+            return string.Empty;
+        }
+    }
+}
+
+// --- Concrete Decorators ---
+// Add specific responsibilities
+public class ConcreteDecoratorA : Decorator
+{
+    public ConcreteDecoratorA(IComponent comp) : base(comp) { }
+
+    public override string Operation()
+    {
+        // Call wrapped component's operation first, then add own behavior
+        return $"ConcreteDecoratorA({base.Operation()})";
+    }
+}
+
+public class ConcreteDecoratorB : Decorator
+{
+    public ConcreteDecoratorB(IComponent comp) : base(comp) { }
+
+    public override string Operation()
+    {
+        // Add own behavior first, then call wrapped component's operation
+        return $"ConcreteDecoratorB({base.Operation()})";
+    }
+}
+
+// --- Usage Example ---
+public class DecoratorDemo
+{
+    public static void Main_Decorator(string[] args)
+    {
+        // Start with a simple component
+        ConcreteComponent simple = new ConcreteComponent();
+        Console.WriteLine("Client: I get a simple component:");
+        ClientCode(simple);
+        Console.WriteLine();
+
+        // Wrap it with Decorator A
+        ConcreteDecoratorA decoratorA = new ConcreteDecoratorA(simple);
+        Console.WriteLine("Client: Now I've got a decorated component with DecoratorA:");
+        ClientCode(decoratorA);
+        Console.WriteLine();
+
+        // Wrap it with Decorator B as well
+        ConcreteDecoratorB decoratorB = new ConcreteDecoratorB(decoratorA);
+        // Or: var decoratorB = new ConcreteDecoratorB(new ConcreteDecoratorA(simple));
+        Console.WriteLine("Client: Now I've got a component decorated with A and B:");
+        ClientCode(decoratorB);
+
+        // Keep console open
+        // Console.ReadKey(); // Uncomment if running directly
+    }
+
+    public static void ClientCode(IComponent component)
+    {
+        Console.WriteLine($"RESULT: {component.Operation()}");
+    }
+}
+```
+
+---
+
+**5. Observer Pattern (Behavioral)**
+
+*   **Intent:** Define a one-to-many dependency between objects so that when one object (the subject) changes state, all its dependents (observers) are notified and updated automatically.
+*   **Use Case:** Event handling systems (like UI events), implementing distributed event-handling systems.
+*   **C# Implementation (Classic GoF Style):**
+    *   *Note:* C# has built-in language features (`event` and `delegate`) that are often preferred for implementing the Observer pattern more concisely. This example shows the conceptual structure.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading;
+
+// --- Subject Interface ---
+public interface ISubject
+{
+    void Attach(IObserver observer);
+    void Detach(IObserver observer);
+    void Notify();
+}
+
+// --- Observer Interface ---
+public interface IObserver
+{
+    void Update(ISubject subject);
+}
+
+// --- Concrete Subject ---
+public class ConcreteSubject : ISubject
+{
+    // Subject's state, important to observers
+    public int State { get; set; } = -0;
+
+    private List<IObserver> _observers = new List<IObserver>();
+
+    public void Attach(IObserver observer)
+    {
+        Console.WriteLine("Subject: Attached an observer.");
+        _observers.Add(observer);
+    }
+
+    public void Detach(IObserver observer)
+    {
+        _observers.Remove(observer);
+        Console.WriteLine("Subject: Detached an observer.");
+    }
+
+    // Trigger an update in each subscriber.
+    public void Notify()
+    {
+        Console.WriteLine("Subject: Notifying observers...");
+        foreach (var observer in _observers)
+        {
+            observer.Update(this);
+        }
+    }
+
+    // Business logic that might change state and notify observers
+    public void SomeBusinessLogic()
+    {
+        Console.WriteLine("\nSubject: I'm doing something important.");
+        this.State = new Random().Next(0, 10);
+
+        Thread.Sleep(15); // Simulate work
+
+        Console.WriteLine($"Subject: My state has just changed to: {this.State}");
+        this.Notify();
+    }
+}
+
+// --- Concrete Observers ---
+public class ConcreteObserverA : IObserver
+{
+    public void Update(ISubject subject)
+    {
+        if ((subject as ConcreteSubject).State < 3)
+        {
+            Console.WriteLine("ConcreteObserverA: Reacted to the event.");
+        }
+    }
+}
+
+public class ConcreteObserverB : IObserver
+{
+    public void Update(ISubject subject)
+    {
+        if ((subject as ConcreteSubject).State == 0 || (subject as ConcreteSubject).State >= 2)
+        {
+            Console.WriteLine("ConcreteObserverB: Reacted to the event.");
+        }
+    }
+}
+
+// --- Usage Example ---
+public class ObserverDemo
+{
+    public static void Main_Observer(string[] args)
+    {
+        var subject = new ConcreteSubject();
+        var observerA = new ConcreteObserverA();
+        subject.Attach(observerA);
+
+        var observerB = new ConcreteObserverB();
+        subject.Attach(observerB);
+
+        subject.SomeBusinessLogic();
+        subject.SomeBusinessLogic();
+
+        subject.Detach(observerB);
+
+        subject.SomeBusinessLogic();
+
+        // Keep console open
+        // Console.ReadKey(); // Uncomment if running directly
+    }
+}
+```
+
+**Using C# Events (More Idiomatic):**
+
+```csharp
+public class SubjectWithEvents
+{
+    // Define an event using a delegate (Action<int> takes an int argument)
+    public event Action<int> StateChanged;
+
+    private int _state;
+    public int State
+    {
+        get => _state;
+        set
+        {
+            if (_state != value)
+            {
+                _state = value;
+                // Raise the event if there are subscribers
+                OnStateChanged(_state);
+            }
+        }
+    }
+
+    protected virtual void OnStateChanged(int newState)
+    {
+        StateChanged?.Invoke(newState); // Safely invoke the event
+    }
+
+    public void DoWork() {
+        Console.WriteLine("Subject doing work...");
+        this.State = new Random().Next(0, 10);
+        Console.WriteLine($"Subject state changed to: {this.State}");
+    }
+}
+
+public class ObserverUsingEvents
+{
+    public string Name { get; }
+    public ObserverUsingEvents(string name) { Name = name; }
+
+    // Method to handle the event
+    public void HandleStateChange(int newState)
+    {
+        Console.WriteLine($"{Name}: Subject state changed to {newState}. Reacting!");
+    }
+}
+
+// Usage:
+// var subject = new SubjectWithEvents();
+// var obs1 = new ObserverUsingEvents("Observer 1");
+// var obs2 = new ObserverUsingEvents("Observer 2");
+// subject.StateChanged += obs1.HandleStateChange; // Subscribe
+// subject.StateChanged += obs2.HandleStateChange; // Subscribe
+// subject.DoWork();
+// subject.StateChanged -= obs1.HandleStateChange; // Unsubscribe
+// subject.DoWork();
+```
+
+---
+
+**6. Strategy Pattern (Behavioral)**
+
+*   **Intent:** Define a family of algorithms, encapsulate each one, and make them interchangeable. Strategy lets the algorithm vary independently from clients that use it.
+*   **Use Case:** When you have multiple ways to perform a task (e.g., different sorting algorithms, different validation rules) and want to switch between them easily at runtime.
+*   **C# Implementation:**
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+// --- Strategy Interface ---
+public interface IStrategy
+{
+    object DoAlgorithm(object data);
+}
+
+// --- Concrete Strategies ---
+public class ConcreteStrategyA : IStrategy
+{
+    public object DoAlgorithm(object data)
+    {
+        var list = data as List<string>;
+        list.Sort(); // Default sort
+        return list;
+    }
+}
+
+public class ConcreteStrategyB : IStrategy
+{
+    public object DoAlgorithm(object data)
+    {
+        var list = data as List<string>;
+        list.Sort();
+        list.Reverse(); // Reverse sort
+        return list;
+    }
+}
+
+// --- Context Class ---
+// Uses a strategy object
+public class Context
+{
+    private IStrategy _strategy;
+
+    public Context() { }
+
+    // Constructor to inject strategy (optional)
+    public Context(IStrategy strategy)
+    {
+        _strategy = strategy;
+    }
+
+    // Method to set the strategy at runtime
+    public void SetStrategy(IStrategy strategy)
+    {
+        _strategy = strategy;
+    }
+
+    // Context delegates some work to the Strategy object
+    public void DoSomeBusinessLogic()
+    {
+        Console.WriteLine("Context: Sorting data using the strategy (not sure how it'll do it)");
+        var dataToSort = new List<string> { "a", "e", "c", "b", "d" };
+        var result = _strategy.DoAlgorithm(dataToSort);
+
+        string resultStr = string.Join(",", result as List<string>);
+        Console.WriteLine(resultStr);
+    }
+}
+
+// --- Usage Example ---
+public class StrategyDemo
+{
+    public static void Main_Strategy(string[] args)
+    {
+        // The client code picks a concrete strategy and passes it to the context.
+        var context = new Context();
+
+        Console.WriteLine("Client: Strategy is set to normal sorting.");
+        context.SetStrategy(new ConcreteStrategyA());
+        context.DoSomeBusinessLogic();
+
+        Console.WriteLine();
+
+        Console.WriteLine("Client: Strategy is set to reverse sorting.");
+        context.SetStrategy(new ConcreteStrategyB());
+        context.DoSomeBusinessLogic();
+
+        // Keep console open
+        // Console.ReadKey(); // Uncomment if running directly
+    }
+}
+```
+
+---
+
+These examples should give you a good starting point for understanding how common design patterns are implemented in C#. Remember that the key is understanding the *problem* the pattern solves and the *structure* of the solution, not just memorizing the code.
+
 ***
 680. Valid Palindrome II
 Given a string s, return true if the s can be palindrome after deleting at most one character from it.

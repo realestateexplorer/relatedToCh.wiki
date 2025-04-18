@@ -5,6 +5,45 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, let's break down the purpose of `React.memo`.
+
+In simple terms, **`React.memo` is a Higher-Order Component (HOC) used for performance optimization in React functional components.**
+
+Here's the core problem it solves and how it works:
+
+1.  **The Problem: Unnecessary Re-renders**
+    *   In React, when a parent component re-renders (due to its own state or prop changes), all its child components re-render by default.
+    *   This happens *even if the props passed down to a specific child component haven't actually changed*.
+    *   Re-rendering components that don't need to update can be inefficient, especially if those components are complex or perform expensive calculations during render. This can lead to performance bottlenecks in your application.
+
+2.  **The Solution: `React.memo`**
+    *   You wrap your functional component with `React.memo`.
+    *   When the parent component tries to re-render the memoized child component, `React.memo` steps in.
+    *   It performs a **shallow comparison** of the component's *previous props* and its *next props*.
+    *   **Decision:**
+        *   **If the props are the same (shallowly equal):** React will *skip* the re-render of this component and reuse the last rendered result. This saves computation time.
+        *   **If the props are different:** The component will re-render as usual.
+
+**How it Works (Analogy):**
+
+Imagine a painter (`React.memo`) who is asked to repaint a sign (your component). Before starting, the painter checks if the instructions (props) have changed since the last time they painted it.
+*   If the instructions are identical, the painter says, "No need, it already looks like that," and does nothing (skips re-render).
+*   If the instructions are different (e.g., change the color, change the text), the painter repaints the sign according to the new instructions (re-renders).
+
+**Key Points:**
+
+*   **Functional Components Only:** `React.memo` is specifically for optimizing functional components. Class components use `React.PureComponent` or implement the `shouldComponentUpdate` lifecycle method for similar optimization.
+*   **Shallow Comparison:** By default, `memo` only compares props shallowly. This means it checks if `prevProps.someProp === nextProps.someProp`. For primitive values (strings, numbers, booleans), this works as expected. However, for objects, arrays, or functions, it only checks if the *reference* is the same, not the contents. If you pass a new object/array/function created during the parent's render (even if it has the same content), `memo` will see it as different and re-render.
+*   **Custom Comparison:** You can provide an optional second argument to `React.memo` – a custom comparison function `(prevProps, nextProps) => boolean`. This function should return `true` if the props are equal (meaning *skip* the re-render) and `false` if they are different (meaning *re-render*). This gives you fine-grained control over the comparison logic, useful for deep comparisons or comparing specific props.
+*   **Performance Trade-off:** While `memo` can improve performance by skipping renders, the prop comparison itself has a small cost. Don't wrap *every* component in `memo`. Use it strategically on components that:
+    *   Render often.
+    *   Receive the same props frequently.
+    *   Are relatively expensive to render.
+
+**In Summary:**
+
+The purpose of `React.memo` is to **prevent unnecessary re-renders of functional components when their props haven't changed**, thereby optimizing application performance. It achieves this by memoizing the component and comparing its props before deciding whether to re-render.
+***
 Okay, when people talk about the "throttle option" for Cosmos DB, they are generally referring to **Rate Limiting** or **Request Throttling**.
 
 Cosmos DB doesn't have a simple on/off "throttle option" you configure like a checkbox. Instead, throttling is an inherent behavior of the service based on the **provisioned throughput** (measured in Request Units per second - RU/s) you allocate to your databases or containers.

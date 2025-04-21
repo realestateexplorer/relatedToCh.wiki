@@ -5,6 +5,240 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, here are interview questions and answers designed to assess a candidate's experience across the topics you listed. These range from conceptual understanding to practical application.
+
+**Interview Structure Suggestion:**
+
+1.  **Introduction:** Briefly introduce yourself, the team, and the role. Outline the interview structure.
+2.  **Behavioral/Experience Questions:** Start with broader questions about their background.
+3.  **Technical Deep Dive:** Cover the specific areas below.
+4.  **Methodology/Tools:** Discuss Agile/Kanban and Atlassian suite usage.
+5.  **Candidate Questions:** Allow time for the candidate to ask questions.
+6.  **Wrap-up:** Explain next steps.
+
+---
+
+**I. Experience with C#, .NET, MVC, Entity Framework**
+
+**Q1: Can you describe a recent C#/.NET project you worked on, focusing on your role and the technologies used, particularly MVC and Entity Framework?**
+
+*   **Purpose:** Assesses overall experience, ability to communicate technical details, and actual usage of the core technologies.
+*   **Ideal Answer:**
+    *   Clearly describes the project's purpose and domain.
+    *   Specifies the .NET version (.NET Core 6/7/8, .NET Framework 4.x).
+    *   Details their specific responsibilities (e.g., developing specific features, API design, database modeling, bug fixing).
+    *   Explains *how* MVC was used (e.g., building REST APIs, traditional web application with Views, use of controllers, actions, filters, model binding).
+    *   Explains *how* Entity Framework (Core or EF6) was used (e.g., code-first, database-first, LINQ queries, handling migrations, performance tuning).
+    *   Mentions challenges faced and how they were overcome.
+    *   *Bonus:* Mentions architectural patterns used (e.g., Repository, Unit of Work, CQRS).
+*   **Interviewer Notes:** Listen for clarity, specific examples, and genuine understanding, not just buzzwords. Ask follow-ups like "What was the most challenging part of using EF in that project?" or "How did you structure your MVC controllers?".
+
+**Q2: Explain the request lifecycle in an ASP.NET Core MVC application.**
+
+*   **Purpose:** Tests understanding of the framework's fundamentals.
+*   **Ideal Answer:**
+    *   Mentions the request arriving at the server (Kestrel).
+    *   Describes the middleware pipeline processing the request (handling HTTPS redirection, static files, authentication, routing, etc.).
+    *   Explains how routing matches the URL to a specific controller action.
+    *   Details model binding (populating action parameters from the request).
+    *   Describes action execution, including interaction with services or data layers.
+    *   Explains how action filters can intercept the pipeline before/after action execution.
+    *   Describes action result execution (e.g., returning a View, JSON data, status code).
+    *   Mentions the middleware pipeline processing the response on its way out.
+*   **Interviewer Notes:** Look for understanding of middleware, routing, model binding, and action execution as key stages.
+
+**Q3: What is Dependency Injection (DI) and why is it important in .NET Core applications? How do you typically register and consume services?**
+
+*   **Purpose:** Assesses knowledge of a core .NET Core design principle.
+*   **Ideal Answer:**
+    *   Defines DI as a design pattern where dependencies (objects a class needs) are "injected" from an external source rather than created internally.
+    *   Explains the benefits: promotes loose coupling, improves testability (can inject mocks), enhances maintainability and flexibility.
+    *   Describes registering services in `Program.cs` (or `Startup.cs`) using `builder.Services.AddScoped`, `AddTransient`, `AddSingleton`.
+    *   Explains the difference between these lifetimes (Scoped: per request, Transient: new instance each time requested, Singleton: one instance for the application lifetime).
+    *   Explains consuming services via constructor injection.
+*   **Interviewer Notes:** Check understanding of the "why" (benefits) and the "how" (registration lifetimes, consumption). Ask about choosing the right lifetime for a specific scenario (e.g., DbContext, repository, utility service).
+
+**Q4: Describe the difference between Eager Loading, Lazy Loading, and Explicit Loading in Entity Framework. When would you use each?**
+
+*   **Purpose:** Tests understanding of EF data loading strategies and performance implications.
+*   **Ideal Answer:**
+    *   **Eager Loading:** Loads related data along with the main entity in a single query using `Include()`. Use when you know you'll *always* need the related data to avoid multiple database round trips (N+1 problem). Good for predictable data access patterns.
+    *   **Lazy Loading:** Related data is loaded automatically the *first time* the navigation property is accessed. Requires virtual navigation properties and often the `Microsoft.EntityFrameworkCore.Proxies` package. Convenient but can lead to unexpected database queries (N+1 problem) if not used carefully. Use cautiously, often disabled in APIs.
+    *   **Explicit Loading:** Manually load related data for an already loaded entity using `context.Entry(entity).Collection()` or `.Reference().Load()`. Use when you need related data conditionally or after the initial entity fetch, providing more control than lazy loading.
+*   **Interviewer Notes:** Look for understanding of the performance trade-offs and the N+1 problem. Ask how they've diagnosed or prevented N+1 issues.
+
+**II. Unit Testing and Integration Tests**
+
+**Q5: What is the difference between a unit test and an integration test in the context of a .NET application?**
+
+*   **Purpose:** Assesses fundamental testing concepts.
+*   **Ideal Answer:**
+    *   **Unit Test:** Tests a small, isolated piece of code (a "unit," typically a method or class) *in isolation* from its dependencies. Dependencies (like database access, external services, file system) are replaced with test doubles (mocks, stubs, fakes). Focuses on logic correctness within the unit. Fast execution.
+    *   **Integration Test:** Tests the interaction *between* multiple components or layers of the application, or between the application and external systems (database, external APIs, file system). Verifies that components work together as expected. Slower execution, more complex setup.
+    *   Provides examples: Unit test for a service method's calculation logic (mocking the repository). Integration test for an API endpoint that calls a service, which in turn interacts with a real (or test) database.
+*   **Interviewer Notes:** Ensure they clearly distinguish based on scope and handling of dependencies.
+
+**Q6: What mocking frameworks have you used for unit testing in C# (e.g., Moq, NSubstitute)? Can you walk me through how you would mock a dependency for a simple service class?**
+
+*   **Purpose:** Checks practical experience with unit testing tools.
+*   **Ideal Answer:**
+    *   Names specific frameworks used (Moq is very common).
+    *   Describes the scenario: A service class (e.g., `ProductService`) depends on an interface (e.g., `IProductRepository`).
+    *   Explains creating a mock object: `var mockRepository = new Mock<IProductRepository>();`
+    *   Explains setting up expected behavior: `mockRepository.Setup(repo => repo.GetProductById(It.IsAny<int>())).Returns(new Product { Id = 1, Name = "Test" });` (using Moq syntax as an example).
+    *   Explains injecting the mock into the service instance being tested: `var service = new ProductService(mockRepository.Object);`
+    *   Describes calling the service method and asserting the result.
+    *   *Bonus:* Mentions verifying calls on the mock: `mockRepository.Verify(repo => repo.SaveChanges(), Times.Once());`
+*   **Interviewer Notes:** Assess their comfort level with mocking syntax and concepts (setup, verification).
+
+**Q7: How do you approach writing integration tests for an ASP.NET Core API endpoint that interacts with a database via Entity Framework?**
+
+*   **Purpose:** Assesses practical experience with integration testing, including database handling.
+*   **Ideal Answer:**
+    *   Mentions using `Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory` to bootstrap the application in memory for testing.
+    *   Describes strategies for handling the database:
+        *   **In-Memory Database (e.g., EF Core In-Memory Provider, SQLite In-Memory):** Fast setup/teardown, but may not perfectly replicate real database behavior (e.g., constraints, raw SQL). Good for simpler scenarios.
+        *   **Test Database Container (e.g., using Testcontainers):** Spins up a real database (SQL Server, Postgres) in a Docker container per test run/suite. More realistic but slower setup.
+        *   **Dedicated Test Database Instance:** Using a separate, real database instance exclusively for tests. Requires careful cleanup strategies.
+    *   Explains how to configure the `WebApplicationFactory` to override the production database connection with the test database connection (e.g., using `ConfigureWebHost`).
+    *   Describes using an `HttpClient` provided by the factory to send requests to the in-memory server.
+    *   Explains asserting the `HttpResponseMessage` (status code) and potentially deserializing and asserting the response body.
+    *   Mentions seeding necessary test data and cleaning up afterwards.
+*   **Interviewer Notes:** Look for awareness of different database strategies for integration tests and their trade-offs. `WebApplicationFactory` is key for ASP.NET Core integration tests.
+
+**III. Automation and Use of Software Frameworks**
+
+**Q8: Beyond unit and integration testing, what other types of automation have you implemented or used in your development workflow?**
+
+*   **Purpose:** Explores broader understanding of automation in SDLC.
+*   **Ideal Answer:**
+    *   **Build Automation:** Using tools like Azure Pipelines, Jenkins, GitHub Actions to automatically compile code, run tests, and package artifacts upon code check-in.
+    *   **Deployment Automation (CI/CD):** Automating the deployment process to different environments (Dev, QA, Staging, Production).
+    *   **Infrastructure as Code (IaC):** Using frameworks like ARM templates, Bicep, Terraform, or Pulumi to automate infrastructure provisioning.
+    *   **Static Code Analysis:** Integrating tools like SonarQube, Roslyn Analyzers into the build process to automatically check code quality and potential bugs.
+    *   **End-to-End (E2E) Testing:** Using frameworks like Playwright, Cypress, or Selenium to automate browser interactions simulating user scenarios.
+    *   **Database Migration Automation:** Using EF Migrations or tools like Flyway/Liquibase within CI/CD pipelines.
+*   **Interviewer Notes:** Gauge the breadth of their automation experience. Ask for specific tools or examples for any area they mention.
+
+**Q9: When choosing a software framework (whether for testing, ORM, web development, etc.), what factors do you consider?**
+
+*   **Purpose:** Assesses critical thinking regarding technology choices.
+*   **Ideal Answer:**
+    *   **Project Requirements:** Does it meet the specific functional and non-functional needs?
+    *   **Community & Support:** Is there an active community, good documentation, and long-term support?
+    *   **Team Familiarity:** How steep is the learning curve? Does the team already have relevant skills?
+    *   **Performance:** Does it meet performance requirements? Are there known bottlenecks?
+    *   **Maturity & Stability:** Is the framework well-established or bleeding edge?
+    *   **Licensing:** Are there any licensing costs or restrictions?
+    *   **Extensibility & Integration:** How well does it integrate with other tools and frameworks we use? Can it be customized if needed?
+    *   **Maintainability:** Does the framework promote good practices and lead to maintainable code?
+*   **Interviewer Notes:** Look for a balanced perspective considering technical and non-technical factors.
+
+**IV. Kanban Development, Agile, or other Programming Methodologies**
+
+**Q10: Describe your experience working within an Agile or Kanban methodology. What specific practices or ceremonies were involved?**
+
+*   **Purpose:** Assesses familiarity and practical experience with development methodologies.
+*   **Ideal Answer:**
+    *   Identifies the specific methodology used (e.g., Scrum, Kanban, Scrumban).
+    *   **If Scrum:** Mentions roles (Scrum Master, Product Owner, Dev Team), ceremonies (Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective), and artifacts (Product Backlog, Sprint Backlog, Increment).
+    *   **If Kanban:** Mentions visualizing workflow (Kanban board), limiting Work In Progress (WIP limits), managing flow, making policies explicit, and implementing feedback loops (e.g., regular stand-ups, retrospectives, operations reviews).
+    *   Describes their specific role and contributions within that framework (e.g., participating in planning, estimating work, updating the board, attending stand-ups/retros).
+    *   Reflects on the benefits or challenges they experienced.
+*   **Interviewer Notes:** Check for understanding of the core principles and practical application, not just definitions. Ask how they handled common situations like changing priorities or blockers.
+
+**Q11: What are WIP (Work In Progress) limits in Kanban, and why are they important?**
+
+*   **Purpose:** Tests understanding of a key Kanban principle.
+*   **Ideal Answer:**
+    *   Defines WIP limits as explicit constraints on the number of work items allowed in a particular stage (column) of the Kanban board at any given time.
+    *   Explains the importance:
+        *   **Prevents Overburdening:** Stops individuals or stages from becoming bottlenecks.
+        *   **Improves Flow:** Encourages finishing work before starting new work ("Stop starting, start finishing").
+        *   **Exposes Bottlenecks:** When a column hits its WIP limit and work downstream isn't being pulled, it clearly highlights a bottleneck.
+        *   **Reduces Lead Time:** Faster delivery by focusing on completing items.
+        *   **Improves Quality:** Less context switching allows for more focus.
+*   **Interviewer Notes:** Look for understanding of the benefits related to flow and surfacing problems.
+
+**V. Relational Database Technology (SQL Server)**
+
+**Q12: What are database indexes, and why are they crucial for performance in SQL Server? Can you describe the difference between a clustered and a non-clustered index?**
+
+*   **Purpose:** Assesses fundamental SQL Server performance concepts.
+*   **Ideal Answer:**
+    *   Defines indexes as special lookup tables/structures used by the database engine to speed up data retrieval operations on a table (analogous to an index in a book).
+    *   Explains they are crucial because they allow the engine to find specific rows quickly without scanning the entire table (Table Scan).
+    *   **Clustered Index:** Sorts and stores the actual data rows in the table based on the index key. A table can only have *one* clustered index. It defines the physical order of the data. Often created on the primary key.
+    *   **Non-Clustered Index:** Contains the index key values and a pointer (row locator) back to the actual data row in the clustered index or heap. The data rows are stored separately. A table can have multiple non-clustered indexes.
+*   **Interviewer Notes:** Ensure they understand the physical storage aspect of clustered indexes and the pointer concept for non-clustered ones. Ask follow-up: "When might you add a non-clustered index?".
+
+**Q13: How would you go about troubleshooting a slow-running query in SQL Server?**
+
+*   **Purpose:** Tests practical problem-solving skills related to database performance.
+*   **Ideal Answer:**
+    *   **Execution Plan Analysis:** Generate and examine the actual execution plan (using SQL Server Management Studio - SSMS) to identify expensive operators (e.g., Table Scans, Key Lookups, expensive Joins, Sorts).
+    *   **Check Indexes:** Ensure appropriate indexes exist for `WHERE` clauses, `JOIN` conditions, and `ORDER BY` clauses. Identify missing indexes suggested by the execution plan. Check for index fragmentation.
+    *   **Statistics:** Ensure statistics are up-to-date (`UPDATE STATISTICS`) so the query optimizer has accurate information.
+    *   **Query Rewriting:** Analyze the query logic. Can it be simplified? Are there inefficient constructs (e.g., functions in `WHERE` clauses preventing index usage)? Can joins be optimized?
+    *   **Parameter Sniffing:** Investigate if parameter sniffing is causing issues (where a plan optimized for one parameter value performs poorly for others). Consider using `OPTION (RECOMPILE)` or local variables.
+    *   **Server Resources:** Check for broader server issues like CPU, memory, or I/O contention (less common for a single query issue but possible).
+    *   **Use Tools:** Mention using tools like SQL Profiler (cautiously), Extended Events, or Database Engine Tuning Advisor.
+*   **Interviewer Notes:** Look for a systematic approach starting with the execution plan and considering indexes, statistics, and query structure.
+
+**Q14: When using Entity Framework, how do you balance its convenience with the need for optimized database performance? Have you ever needed to drop down to raw SQL or stored procedures?**
+
+*   **Purpose:** Assesses understanding of ORM limitations and performance considerations.
+*   **Ideal Answer:**
+    *   Acknowledges the trade-off: EF provides developer productivity but can sometimes generate suboptimal SQL.
+    *   Mentions strategies for optimization within EF:
+        *   Using specific LINQ methods that translate well to SQL.
+        *   Selecting only necessary columns (`Select()`).
+        *   Using `AsNoTracking()` for read-only queries.
+        *   Careful use of loading strategies (Eager vs. Explicit).
+        *   Analyzing generated SQL (e.g., using logging or SQL Profiler).
+    *   Confirms they understand that sometimes EF might not be the best tool for highly complex or performance-critical queries.
+    *   Provides examples of when they might use raw SQL (`FromSqlRaw`, `ExecuteSqlRaw`) or stored procedures via EF:
+        *   Bulk update/delete operations (can be inefficient row-by-row in EF).
+        *   Complex reporting queries involving multiple joins, aggregations, or window functions.
+        *   Leveraging database-specific features not easily accessible via LINQ.
+        *   When performance is absolutely critical and hand-tuned SQL is required.
+*   **Interviewer Notes:** Look for pragmatism – understanding that ORMs are great but not always the perfect solution, and knowing when/how to use alternatives.
+
+**VI. Atlassian Tool Suite (Jira and Confluence)**
+
+**Q15: How have you used Jira in your previous roles? Describe a typical workflow for a task or bug you worked on.**
+
+*   **Purpose:** Assesses practical experience with Jira for task management.
+*   **Ideal Answer:**
+    *   Describes creating or being assigned issues (Tasks, Bugs, Stories).
+    *   Explains moving the issue across the board states (e.g., To Do -> In Progress -> Code Review -> QA -> Done).
+    *   Mentions adding comments, logging work (if applicable), linking related issues, attaching files or screenshots.
+    *   Describes using fields like Assignee, Reporter, Priority, Fix Version, Components.
+    *   *Bonus:* Mentions using JQL for searching/filtering, creating dashboards, or participating in sprint planning/backlog grooming within Jira.
+*   **Interviewer Notes:** Look for familiarity with core Jira actions and workflow concepts.
+
+**Q16: What is the role of Confluence in a development team, and how have you used it or contributed to it?**
+
+*   **Purpose:** Assesses understanding and use of Confluence for documentation.
+*   **Ideal Answer:**
+    *   Describes Confluence as a team collaboration and knowledge-sharing tool/wiki.
+    *   Explains its role:
+        *   Documenting requirements, technical designs, architecture decisions.
+        *   Creating meeting notes, project plans, retrospectives.
+        *   Building a knowledge base (how-to guides, troubleshooting steps, onboarding information).
+        *   Documenting APIs or system processes.
+    *   Provides specific examples of their usage:
+        *   Writing technical design documents for features they developed.
+        *   Contributing to API documentation.
+        *   Documenting setup procedures or troubleshooting steps.
+        *   Reading existing documentation to understand systems or processes.
+        *   *Bonus:* Mentions linking Confluence pages to Jira issues.
+*   **Interviewer Notes:** Look for an understanding of Confluence's purpose beyond just "documentation" – focusing on knowledge sharing and collaboration. Ask how they ensure documentation stays relevant.
+
+---
+
+Remember to tailor the depth and follow-up questions based on the specific requirements of the role and the candidate's responses. Good luck!
+***
 Okay, let's break down the purpose of `React.memo`.
 
 In simple terms, **`React.memo` is a Higher-Order Component (HOC) used for performance optimization in React functional components.**

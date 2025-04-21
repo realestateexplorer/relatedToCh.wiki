@@ -5,6 +5,171 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, here are some interview questions and answers for various levels (ranging from fundamental to more advanced) regarding ASP.NET MVC, primarily focusing on modern .NET (Core/5/6/7/8) but also touching on relevant concepts from .NET Framework MVC where applicable.
+
+**I. Fundamentals & Core Concepts**
+
+**1. Q: What is MVC? Explain the roles of Model, View, and Controller.**
+   **A:**
+   *   **MVC (Model-View-Controller)** is an architectural pattern that separates an application into three interconnected components, promoting separation of concerns, testability, and maintainability.
+   *   **Model:** Represents the application's data and business logic. It's responsible for retrieving, storing, and manipulating data. It knows nothing about the UI (View) or the request handling (Controller). In .NET MVC, this often involves POCOs (Plain Old CLR Objects), Entity Framework DbContext/Entities, or specific ViewModel classes.
+   *   **View:** Represents the user interface (UI). It's responsible for displaying the data provided by the Controller (often from the Model). In ASP.NET MVC, Views are typically Razor (`.cshtml`) files. They should contain minimal logic, primarily focused on presentation.
+   *   **Controller:** Acts as the intermediary between the Model and the View. It handles incoming user requests, interacts with the Model to fetch or modify data, selects an appropriate View, and passes the necessary data (often via a ViewModel) to the View for rendering.
+
+**2. Q: What are the main benefits of using the MVC pattern?**
+   **A:**
+   *   **Separation of Concerns (SoC):** Clearly divides responsibilities, making the codebase easier to understand, manage, and modify.
+   *   **Testability:** Components (especially Controllers and Models) can be unit tested independently of the UI.
+   *   **Maintainability:** Changes in one layer (e.g., UI design) have minimal impact on other layers (e.g., business logic).
+   *   **Reusability:** Models and sometimes Controllers can be reused across different Views or even applications.
+   *   **Parallel Development:** Different developers can work on the Model, View, and Controller components simultaneously.
+   *   **Control over HTML/JS/CSS:** Provides finer control over the rendered markup compared to patterns like Web Forms.
+
+**3. Q: Explain the request lifecycle in ASP.NET MVC.**
+   **A:** (Simplified)
+   1.  **Routing:** The incoming request URL is matched against route definitions (either convention-based or attribute-based) by the routing middleware. This determines the target Controller and Action method.
+   2.  **Controller Instantiation:** The MVC framework instantiates the appropriate Controller (often using Dependency Injection).
+   3.  **Model Binding:** The framework extracts data from the HTTP request (query string, form data, route data, request body) and populates the parameters of the Action method. It also performs validation if attributes are present.
+   4.  **Action Filters:** Filters (like Authorization, Resource, Action, Result, Exception) execute at specific points in the pipeline, allowing cross-cutting concerns (logging, auth, error handling) to be applied.
+   5.  **Action Execution:** The target Action method on the Controller is executed. This typically involves interacting with the Model (services, repositories) to perform business logic and retrieve/update data.
+   6.  **Action Result Execution:** The Action method returns an `IActionResult` (e.g., `ViewResult`, `JsonResult`, `RedirectResult`). The framework executes this result.
+   7.  **View Rendering (if ViewResult):** If a `ViewResult` is returned, the View Engine (usually Razor) finds and renders the specified View (`.cshtml`), passing the Model data to it. The View generates the HTML response.
+   8.  **Response:** The generated response (HTML, JSON, redirect headers, etc.) is sent back to the client.
+
+**II. Views & View-Related Concepts**
+
+**4. Q: What is Razor?**
+   **A:** Razor is a markup syntax for embedding server-side C# (or VB.NET) code into web pages (`.cshtml` files). It provides a fluid and concise way to write Views in ASP.NET MVC and Razor Pages. Key features include the `@` symbol to transition from HTML to C#, code blocks `@{ ... }`, explicit expressions `@(...)`, and various directives (`@model`, `@using`, `@inject`, etc.).
+
+**5. Q: What's the difference between `ViewBag`, `ViewData`, and `TempData`? When would you use each?**
+   **A:** All are mechanisms to pass data from the Controller to the View, but differ in type safety and lifespan:
+   *   **`ViewData`:** A `ViewDataDictionary` (dictionary-like object) using string keys. Requires casting in the View and can lead to runtime errors if keys are misspelled or data types mismatch. Data lasts only for the current request.
+   *   **`ViewBag`:** A dynamic wrapper around `ViewData`. Allows accessing data using dynamic properties (e.g., `ViewBag.Title`). Offers slightly cleaner syntax but lacks compile-time type checking and shares the same potential runtime errors as `ViewData`. Data lasts only for the current request.
+   *   **`TempData`:** A `TempDataDictionary`. Stores data typically using Session state or cookies (depending on configuration). Crucially, data persists for the *next* request after being set, and is then removed *after it's read*. Useful for scenarios like displaying success/error messages after a redirect (Post-Redirect-Get pattern). Requires casting (unless using extensions like `Peek` or `Keep`).
+
+   **When to use:**
+   *   Prefer strongly-typed ViewModels for passing primary data to the View.
+   *   Use `ViewBag`/`ViewData` sparingly for small, peripheral pieces of data (like page titles) where a full ViewModel might be overkill. `ViewBag` is often preferred for its slightly terser syntax.
+   *   Use `TempData` specifically for passing short-lived messages or state between two consecutive requests, typically involving a redirect.
+
+**6. Q: What are Partial Views? When are they useful?**
+   **A:** A Partial View (`.cshtml` file, often starting with `_`) is a reusable chunk of Razor markup that renders a portion of a View, but not an entire page response.
+   *   **Use Cases:**
+        *   Breaking down large, complex Views into smaller, manageable pieces.
+        *   Reusing common UI elements across multiple Views (e.g., a product card, an address form).
+        *   Rendering content dynamically via AJAX requests (returning `PartialView()` from a Controller action).
+   *   They can be rendered using `@Html.Partial()` or `@Html.RenderPartial()` (or the Tag Helper equivalent `<partial name="..." />`).
+
+**7. Q: What are Layout Views?**
+   **A:** A Layout View (`_Layout.cshtml` by convention) defines a common template for multiple Views in an application. It typically includes the `<html>`, `<head>`, and `<body>` structure, common headers, footers, navigation menus, and script/stylesheet references. Individual Views specify which Layout they use (often via `_ViewStart.cshtml`) and render their specific content within the Layout using `@RenderBody()`. Sections can be defined in the Layout (`@RenderSection("Scripts", required: false)`) and populated by content Views (`@section Scripts { ... }`).
+
+**8. Q: What are HTML Helpers and Tag Helpers? What are the differences?**
+   **A:** Both help generate HTML markup in Razor Views.
+   *   **HTML Helpers:** Methods (usually extension methods on `HtmlHelper`) called using `@Html.` syntax (e.g., `@Html.ActionLink(...)`, `@Html.TextBoxFor(...)`). They use C# method syntax. Introduced in earlier MVC versions.
+   *   **Tag Helpers:** Server-side code that participates in rendering HTML elements by targeting elements based on tag name or attributes (e.g., `<a asp-action="Index">`, `<input asp-for="Name">`). They look much more like standard HTML, making the markup cleaner and more readable for front-end developers. Introduced in ASP.NET Core and generally preferred now.
+
+   **Differences:**
+   *   **Syntax:** HTML Helpers use C# method calls; Tag Helpers use HTML-like attributes.
+   *   **Readability:** Tag Helpers often result in more natural and readable HTML/Razor markup.
+   *   **IntelliSense:** Tag Helpers often provide better IntelliSense support within the HTML structure in IDEs.
+   *   **Availability:** HTML Helpers exist in both .NET Framework and .NET Core MVC. Tag Helpers are primarily a feature of .NET Core.
+
+**III. Controllers & Actions**
+
+**9. Q: What is an `ActionResult` (or `IActionResult`)? Give some examples.**
+   **A:** An `ActionResult` (in .NET Framework MVC) or `IActionResult` (the interface used in .NET Core MVC) represents the *result* of executing a Controller Action method. It instructs the MVC framework on what to do next to generate the response.
+   *   **Examples:**
+        *   `ViewResult`: Renders a specified View. (`return View();`, `return View(model);`)
+        *   `PartialViewResult`: Renders a Partial View. (`return PartialView();`)
+        *   `JsonResult`: Serializes an object into JSON format. (`return Json(data);`)
+        *   `RedirectResult`: Performs a temporary (302) redirect to a URL. (`return Redirect("url");`)
+        *   `RedirectToActionResult`: Redirects to another Controller Action. (`return RedirectToAction("Index", "Home");`)
+        *   `ContentResult`: Returns a custom content type (e.g., plain text, XML). (`return Content("text");`)
+        *   `FileResult`: Returns a file to the client. (`return File(bytes, "type");`)
+        *   `NotFoundResult`: Returns a 404 Not Found status code. (`return NotFound();`)
+        *   `OkResult`: Returns a 200 OK status code. (`return Ok();`)
+        *   `BadRequestResult`: Returns a 400 Bad Request status code. (`return BadRequest();`)
+
+**10. Q: What are Action Filters? Name different types and their execution order.**
+    **A:** Action Filters are attributes that can be applied to Controller classes or Action methods to implement cross-cutting concerns (logic applied before or after action execution).
+    *   **Types (in .NET Core execution order):**
+        1.  **Authorization Filters:** (`IAuthorizationFilter`, `IAsyncAuthorizationFilter`) - Run first. Used to determine if the user is authorized for the request. Can short-circuit the request.
+        2.  **Resource Filters:** (`IResourceFilter`, `IAsyncResourceFilter`) - Run after authorization. Can run code right after authorization and just before/after the rest of the pipeline (useful for caching or performance). Can short-circuit.
+        3.  **Action Filters:** (`IActionFilter`, `IAsyncActionFilter`) - Run immediately before and after Action method execution. Can inspect/manipulate action arguments and the result. Cannot short-circuit *before* model binding.
+        4.  **Exception Filters:** (`IExceptionFilter`, `IAsyncExceptionFilter`) - Run only if an unhandled exception occurs in Controller creation, model binding, action filters, or action execution. Used for global error handling.
+        5.  **Result Filters:** (`IResultFilter`, `IAsyncResultFilter`) - Run immediately before and after the execution of an Action Result. Can modify the result or the response. Run only if the action method executed successfully.
+    *   Filters can be applied globally, per-controller, or per-action. Order within the same type can be controlled using the `Order` property.
+
+**11. Q: What is Model Binding?**
+    **A:** Model Binding is the process by which the MVC framework automatically maps data from incoming HTTP requests (like form values, route data, query string parameters, request body) to the parameters of Controller Action methods or properties of a ViewModel/Model class. It simplifies accessing request data, converting types, and performing validation. For example, if an action takes a `Product product` parameter, model binding will try to find values like `product.Name`, `product.Price` in the request and populate a `Product` object.
+
+**12. Q: How does Validation work in ASP.NET MVC?**
+    **A:** Validation ensures that the data submitted by the user meets certain criteria before being processed.
+    *   **Data Annotations:** The most common way is using validation attributes (from `System.ComponentModel.DataAnnotations`) directly on Model or ViewModel properties (e.g., `[Required]`, `[StringLength(100)]`, `[Range(1, 10)]`, `[EmailAddress]`).
+    *   **`ModelState`:** The Controller checks `ModelState.IsValid` after model binding. This property is true if no validation errors occurred. If false, the Controller typically re-displays the View, passing the invalid model back so that validation error messages can be shown to the user (often using Tag Helpers like `asp-validation-for` or HTML Helpers like `@Html.ValidationMessageFor`).
+    *   **Custom Validation:** You can create custom validation attributes by inheriting from `ValidationAttribute` or implement `IValidatableObject` on your model.
+    *   **FluentValidation:** A popular third-party library providing a more expressive, fluent way to define validation rules separately from the model classes.
+
+**IV. Routing**
+
+**13. Q: Explain Routing in ASP.NET MVC. What's the difference between Convention-based and Attribute-based routing?**
+    **A:** Routing is the mechanism that maps incoming request URLs to specific Controller Action methods.
+    *   **Convention-based Routing:** Defined centrally (typically in `Program.cs` in .NET Core or `RouteConfig.cs` in .NET Framework). It uses URL patterns with placeholders (e.g., `{controller=Home}/{action=Index}/{id?}`). The framework matches the URL segments to these placeholders to find the controller and action. Good for standard CRUD applications where URLs follow a consistent pattern.
+    *   **Attribute-based Routing:** Routes are defined directly on Controllers and Action methods using attributes like `[Route(...)]`, `[HttpGet(...)]`, `[HttpPost(...)]`, etc. Provides more control and makes the route definition closer to the code it maps to. Often preferred for APIs or when URLs don't follow a simple convention.
+    *   **Combination:** Both types can be used together in the same application. Attribute routing generally takes precedence for controllers/actions where it's defined.
+
+**V. Architecture & Advanced Concepts**
+
+**14. Q: What is a ViewModel? Why is it important?**
+    **A:** A ViewModel is a class specifically designed to hold the data required by a particular View. It's distinct from the domain/data model (like an Entity Framework entity).
+    *   **Importance/Benefits:**
+        *   **View Specificity:** Tailored precisely to what the View needs, preventing over-posting or under-posting of data.
+        *   **Data Shaping:** Can combine data from multiple domain models or sources.
+        *   **Validation:** Can carry validation attributes specific to the View's requirements.
+        *   **Separation:** Keeps presentation concerns out of the domain model and vice-versa. Avoids polluting domain models with UI-specific attributes.
+        *   **Security:** Helps prevent mass assignment vulnerabilities by only including properties intended for binding.
+
+**15. Q: What is Dependency Injection (DI) and how is it used in ASP.NET Core MVC?**
+    **A:** Dependency Injection is a design pattern where an object's dependencies (other objects it needs to function) are "injected" into it (typically via constructor, property, or method) rather than the object creating them itself. This promotes loose coupling and testability.
+    *   **Usage in ASP.NET Core MVC:** .NET Core has built-in support for DI.
+        *   **Registration:** Services (like repositories, business logic services, DbContext) are registered with the DI container in `Program.cs` (using `builder.Services.AddScoped<IMyService, MyService>()`, `AddTransient`, `AddSingleton`).
+        *   **Injection:** The framework automatically injects registered services into constructors of Controllers, Filters, Tag Helpers, View Components, etc. For example, a Controller can request an `IMyService` in its constructor, and the DI container will provide an instance.
+        *   **Benefits:** Makes controllers easier to unit test (by injecting mock dependencies), promotes modularity, and simplifies managing object lifetimes.
+
+**16. Q: Explain the concept of `async` and `await` in Controller Actions. Why is it beneficial?**
+    **A:** `async` and `await` keywords enable asynchronous programming in C#. In MVC Controller Actions:
+    *   Using `async Task<IActionResult>` as the action signature allows you to `await` potentially long-running, I/O-bound operations (like database queries, external API calls).
+    *   **Benefit:** While awaiting an I/O operation, the request thread is released back to the thread pool. This allows the server to use that thread to handle other incoming requests, improving scalability and responsiveness, especially under load. It prevents threads from being blocked unnecessarily waiting for I/O.
+
+**17. Q: How can you prevent Cross-Site Request Forgery (CSRF) attacks in ASP.NET MVC?**
+    **A:** CSRF attacks trick a logged-in user's browser into sending a malicious request to your site using their credentials.
+    *   **Mechanism:** ASP.NET MVC provides built-in anti-forgery token support.
+        1.  **Generate Token:** Use the `@Html.AntiForgeryToken()` helper or the `asp-antiforgery="true"` attribute on a `<form>` Tag Helper in your View. This renders a hidden input field with a unique, encrypted token. A corresponding cookie is also set.
+        2.  **Validate Token:** Apply the `[ValidateAntiForgeryToken]` attribute to the Controller Action method that handles the POST request.
+    *   **How it works:** On form submission, both the hidden field token and the cookie token are sent. The framework validates that both tokens are present and match. An attacker cannot easily forge the hidden field token associated with the user's session cookie, thus preventing the attack.
+
+**18. Q: What are Tag Helpers vs View Components?**
+    **A:**
+    *   **Tag Helpers:** As discussed before, focus on transforming existing HTML elements or adding new ones in Razor Views to generate HTML (e.g., `<input asp-for="Name">`). They primarily deal with rendering markup based on model data or configuration.
+    *   **View Components:** Similar to Partial Views but more powerful. They are self-contained units that include both rendering logic (in a Razor view) and backend logic (in a C# class inheriting from `ViewComponent`). They are good for reusable UI elements that require their own backend logic to fetch data, independent of the main Controller action (e.g., a shopping cart summary, a login panel, a tag cloud). They are invoked in a View using `@await Component.InvokeAsync("ComponentName", parameters)` or the `<vc:component-name parameters... />` tag helper syntax. They don't participate directly in model binding or filters like controllers do.
+
+**19. Q: Briefly, what are Razor Pages and how do they compare to MVC?**
+    **A:** Razor Pages is an alternative, page-focused development model built on ASP.NET Core MVC.
+    *   **Structure:** Each "page" consists of a `.cshtml` file (the View) and an optional `.cshtml.cs` file (the PageModel, acting like a combined Controller and ViewModel). Code and markup are more tightly coupled for a specific page.
+    *   **Routing:** Convention-based routing based on the file's location in the `Pages` folder.
+    *   **Use Case:** Often simpler for page-centric applications (CRUD forms, simple sites). Can be less boilerplate than MVC for simple scenarios.
+    *   **Comparison:** MVC provides a stricter separation between Controller logic and the View, which can be better for complex applications with intricate logic or multiple representations of the same data. Razor Pages streamlines development for scenarios where the UI is closely tied to a specific page model. Both use Razor, model binding, filters, DI, etc.
+
+**Interview Tips for Candidates:**
+
+*   **Understand the "Why":** Don't just define concepts; explain *why* they are used and what problems they solve.
+*   **Provide Examples:** Concrete examples make your explanations clearer.
+*   **Be Honest:** If you don't know an answer, admit it, but perhaps explain how you would find out or relate it to something you *do* know.
+*   **Think about Trade-offs:** Many technical choices involve trade-offs (e.g., ViewBag vs. ViewModel). Acknowledge these.
+*   **Relate to .NET Core:** Unless the role specifically targets legacy .NET Framework, emphasize your knowledge of modern .NET Core practices (DI, Tag Helpers, `IActionResult`, Middleware, `async`/`await`).
+
+Good luck!
+***
 Okay, here are interview questions and answers designed to assess a candidate's experience across the topics you listed. These range from conceptual understanding to practical application.
 
 **Interview Structure Suggestion:**

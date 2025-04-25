@@ -1,6 +1,6 @@
 ### copilot
 
-[https://mictests.com/](https://mictests.com/)
+[Mic Test](https://mictests.com/)
 
 [github.com/copilot](https://github.com/copilot)
 

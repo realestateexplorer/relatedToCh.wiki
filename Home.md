@@ -8,6 +8,267 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, here are some .NET Core interview questions and answers geared towards **experienced developers**. These questions focus on architecture, performance, internals, best practices, and newer features, moving beyond basic syntax.
+
+**I. Core Concepts & Internals**
+
+1.  **Q: Explain the key differences between .NET Framework and .NET Core (.NET 5+). Why would you choose .NET Core for a new project?**
+    *   **A:**
+        *   **Cross-Platform:** .NET Core is designed from the ground up to be cross-platform (Windows, macOS, Linux). .NET Framework is primarily Windows-focused.
+        *   **Performance:** .NET Core generally offers significant performance improvements due to architectural changes, optimizations (like `Span<T>`), and a rewritten BCL (Base Class Library).
+        *   **Modularity & Side-by-Side Installation:** .NET Core is more modular (using NuGet packages) and supports side-by-side installation of different versions without conflicts. .NET Framework often relies on machine-wide installations.
+        *   **Open Source:** .NET Core is fully open-source and developed with community involvement on GitHub.
+        *   **Unified Platform (.NET 5+):** Starting with .NET 5, the goal was to unify the .NET ecosystem, effectively making ".NET Core" the foundation for the future of .NET.
+        *   **Built-in DI & Configuration:** .NET Core has built-in dependency injection and a flexible configuration system, which were less integrated in .NET Framework.
+        *   **Lighter Footprint:** Generally has a smaller deployment size.
+        *   **Modern Workloads:** Better suited for microservices, containers (Docker), cloud-native applications, and high-performance scenarios.
+    *   **Why Choose .NET Core:** For new projects, .NET Core (or simply ".NET 6/7/8+") is almost always the preferred choice due to its cross-platform nature, superior performance, active development, modern architecture, container support, and alignment with future .NET advancements.
+
+2.  **Q: Describe the .NET Core Garbage Collector (GC) process. How does it differ (if at all) from the .NET Framework GC? What are Generations?**
+    *   **A:**
+        *   **Process:** The .NET GC is an automatic memory manager that allocates objects on the managed heap and reclaims memory for objects no longer in use. It's a tracing, mark-and-sweep generational collector.
+            *   **Mark Phase:** Identifies all reachable objects starting from roots (static fields, local variables on thread stacks, CPU registers, GC handles).
+            *   **Sweep Phase:** Reclaims memory occupied by unreachable objects.
+            *   **Compact Phase (Optional):** Moves reachable objects together to reduce fragmentation (usually happens during full collections).
+        *   **Generations:** The GC uses generations to optimize collections. Objects are allocated in Generation 0 (Gen 0).
+            *   **Gen 0:** Contains short-lived objects. Collections here are frequent and fast.
+            *   **Gen 1:** Contains objects that survived a Gen 0 collection. Serves as a buffer between short-lived and long-lived objects. Collections are less frequent.
+            *   **Gen 2:** Contains long-lived objects that survived Gen 0 and Gen 1 collections. Collections are least frequent but most expensive (often involving a full mark-and-sweep).
+            *   **Large Object Heap (LOH):** Objects larger than a certain threshold (currently ~85KB) are allocated directly on the LOH, which is collected less frequently (typically during Gen 2 collections) and is not compacted by default (to avoid the cost of moving large objects).
+        *   **Differences (.NET Core vs. Framework):** While the fundamental principles (generational, mark-and-sweep) are the same, the .NET Core GC has received numerous performance enhancements, tuning improvements (especially for containerized environments), better diagnostics, and configuration options compared to the older .NET Framework GC versions. The core algorithms have evolved.
+
+3.  **Q: What is `Span<T>` and `Memory<T>`? Why were they introduced and what performance benefits do they offer?**
+    *   **A:**
+        *   **What:** `Span<T>` and `Memory<T>` are types introduced to represent contiguous regions of memory in a type-safe and allocation-free way.
+            *   `Span<T>`: A `ref struct` that can point to managed memory (arrays, strings), stack-allocated memory (`stackalloc`), or native memory. Being a `ref struct`, it has limitations (cannot be boxed, used as a field in a regular class, used in async methods across `await`).
+            *   `Memory<T>`: A regular struct that wraps memory sources similar to `Span<T>`, but *can* live on the heap and be used in async methods. It provides a `.Span` property to get a `Span<T>` view of the memory when needed for processing.
+        *   **Why Introduced / Benefits:**
+            *   **Reduced Allocations:** They allow working with slices or portions of existing memory (like arrays or strings) *without* allocating new strings or arrays. This significantly reduces pressure on the Garbage Collector, improving performance, especially in high-throughput scenarios (parsing, network I/O, data manipulation).
+            *   **Unified API:** Provide a common way to work with different kinds of memory (managed, native, stack).
+            *   **Type Safety:** Offer type safety compared to working directly with pointers.
+        *   **Use Case Example:** Parsing a substring from a large string without allocating a new string object for the substring.
+
+**II. ASP.NET Core**
+
+4.  **Q: Explain the ASP.NET Core middleware pipeline. How is request processing ordered, and how can you short-circuit the pipeline?**
+    *   **A:**
+        *   **Pipeline:** ASP.NET Core processes HTTP requests using a pipeline composed of middleware components. Each middleware component can:
+            *   Perform operations before or after the next component in the pipeline is invoked.
+            *   Decide whether to pass the request to the next component.
+            *   Modify the `HttpContext`.
+        *   **Ordering:** Middleware components are added to the pipeline in the `Program.cs` (or `Startup.cs`'s `Configure` method in older templates) typically using `app.Use...()` extension methods. The order is critical. Requests flow through the middleware in the order they are added. Responses flow back through the pipeline in the reverse order.
+            *   Example: Authentication middleware should run before Authorization middleware. Exception handling middleware should usually run very early to catch exceptions from later components. Static file middleware often runs early to serve files quickly without further processing.
+        *   **Short-Circuiting:** A middleware component can decide *not* to call the `next(context)` delegate. This effectively stops the request from proceeding further down the pipeline, and the current middleware is responsible for generating the response. This is common for:
+            *   Authentication middleware failing a request.
+            *   Static file middleware finding and serving a requested file.
+            *   Routing middleware finding a matching endpoint and handing off to its handler.
+            *   Health check endpoints returning a status directly.
+
+5.  **Q: Describe the different Dependency Injection (DI) lifetimes in ASP.NET Core (`Singleton`, `Scoped`, `Transient`). When would you use each?**
+    *   **A:** DI lifetimes control how long an instance of a registered service lives:
+        *   **`Singleton`:** A single instance of the service is created for the entire application lifetime. The same instance is provided every time it's requested, regardless of the scope (e.g., across different HTTP requests).
+            *   **Use Case:** Configuration services (`IConfiguration`), logging services (`ILogger`), application-wide caches, services managing shared, thread-safe state. Be cautious with stateful singletons in web apps due to potential concurrency issues.
+        *   **`Scoped`:** One instance of the service is created per client request (or scope). Within the same HTTP request, the same instance is provided every time it's requested. A new instance is created for each new request.
+            *   **Use Case:** The most common lifetime for web applications. Ideal for services that need to maintain state *within* a single request, like Entity Framework's `DbContext`, unit-of-work patterns, user-specific data caching for the duration of a request.
+        *   **`Transient`:** A new instance of the service is created *every time* it is requested, even within the same scope (e.g., multiple requests for the same service within a single HTTP request will yield different instances).
+            *   **Use Case:** Lightweight, stateless services where no shared state is needed between different consumers, even within the same request. Useful when a service has its own specific, non-shared dependencies or state.
+
+6.  **Q: Compare ASP.NET Core MVC Controllers with Minimal APIs. What are the pros and cons of each approach?**
+    *   **A:**
+        *   **MVC Controllers:**
+            *   **Structure:** Class-based, typically inheriting from `ControllerBase` or `Controller`. Actions are methods within the class. Uses attributes extensively for routing, filters, model binding, etc.
+            *   **Features:** Rich feature set out-of-the-box: View support (Razor Pages/Views), built-in model binding & validation conventions, filter pipeline (Authorization, Action, Result, Exception), Tag Helpers, complex routing capabilities.
+            *   **Pros:** Mature, feature-rich, well-structured for larger applications with UI components, good separation of concerns encouraged by the pattern, extensive ecosystem and documentation.
+            *   **Cons:** Can involve more boilerplate code (classes, methods, attributes), potentially slightly higher overhead compared to Minimal APIs for simple endpoints.
+        *   **Minimal APIs:**
+            *   **Structure:** Code-based routing and handling defined directly in `Program.cs` (or separate files) using lambda expressions or local functions mapped to HTTP verbs and routes (`app.MapGet`, `app.MapPost`, etc.).
+            *   **Features:** Streamlined syntax for defining HTTP APIs. Still supports DI, configuration, routing, model binding, authentication/authorization, but often requires more explicit configuration compared to MVC conventions. Can integrate with OpenAPI/Swagger.
+            *   **Pros:** Less boilerplate, concise syntax for simple APIs, potentially better performance for very simple endpoints due to less overhead, easier to get started for basic HTTP services.
+            *   **Cons:** Can become cluttered in `Program.cs` for many endpoints (need good organization), less built-in convention compared to MVC (might need more manual setup for things like complex model binding or filters), might be less intuitive for very large, complex APIs compared to the structure MVC provides.
+    *   **Choice:** Minimal APIs are great for microservices, simple HTTP APIs, or specific endpoints within a larger application. MVC remains a strong choice for larger web applications, especially those involving complex UI logic, server-side rendering, and where the structured approach of controllers/actions/filters is beneficial. They can coexist within the same application.
+
+7.  **Q: Explain Authentication vs. Authorization in the context of ASP.NET Core security.** How are they typically implemented?
+    *   **A:**
+        *   **Authentication (AuthN - "Who are you?"):** The process of verifying the identity of a user or service trying to access your application. It confirms that they are who they claim to be.
+            *   **Implementation:** Typically involves:
+                *   **Authentication Schemes:** Defining how users are identified (e.g., Cookies, JWT Bearer Tokens, OpenID Connect, Windows Authentication). Configured using `builder.Services.AddAuthentication(...).AddCookie(...)` or `.AddJwtBearer(...)` etc.
+                *   **Authentication Middleware:** `app.UseAuthentication()` reads credentials (like a cookie or bearer token) from the incoming request and attempts to validate them using the configured schemes, potentially creating a `ClaimsPrincipal` representing the authenticated user and attaching it to `HttpContext.User`.
+                *   **Challenge/Sign-in/Sign-out:** Mechanisms to redirect unauthenticated users to login pages (Challenge), issue identity credentials upon successful login (Sign-in), and clear credentials (Sign-out).
+        *   **Authorization (AuthZ - "What can you do?"):** The process of determining whether an *authenticated* user has permission to perform a specific action or access a particular resource. It happens *after* successful authentication.
+            *   **Implementation:** Typically involves:
+                *   **Authorization Middleware:** `app.UseAuthorization()` examines the authenticated user's identity (`HttpContext.User`) and checks if they meet the required permissions for the requested endpoint/resource.
+                *   **Policies & Requirements:** Defining rules for access. This can be:
+                    *   **Simple:** Using `[Authorize]` attribute (requires any authenticated user).
+                    *   **Role-Based:** `[Authorize(Roles = "Admin,Manager")]` (user must belong to specified roles).
+                    *   **Policy-Based:** Defining named policies in configuration (`builder.Services.AddAuthorization(options => { options.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Admin")); })`) and using `[Authorize(Policy = "RequireAdminRole")]`. Policies can encapsulate complex requirements (checking claims, custom logic via `IAuthorizationRequirement` and `AuthorizationHandler`).
+                *   **Imperative Authorization:** Using `IAuthorizationService` directly within code to perform checks.
+
+**III. Data Access (Entity Framework Core)**
+
+8.  **Q: Describe how Entity Framework Core's Change Tracking works. What are the different entity states?**
+    *   **A:**
+        *   **Change Tracking:** EF Core automatically tracks changes made to entities that are attached to its `DbContext`. When you query entities, EF Core creates snapshots of their original values. When `SaveChanges()` or `SaveChangesAsync()` is called, EF Core compares the current property values of tracked entities against their snapshots.
+        *   **Mechanism:** It detects changes by:
+            *   Comparing current property values to original values stored in the snapshot.
+            *   Tracking the entity's state.
+        *   **Entity States (`EntityState` enum):**
+            *   **`Detached`:** The entity is not being tracked by the `DbContext`.
+            *   **`Unchanged`:** The entity is being tracked, and no changes have been detected since it was queried or attached.
+            *   **`Added`:** The entity has been added to the `DbContext` using `Add()` or `AddRange()` and does not yet exist in the database. EF Core will issue an `INSERT` statement upon `SaveChanges`.
+            *   **`Deleted`:** The entity has been marked for deletion using `Remove()` or `RemoveRange()`. EF Core will issue a `DELETE` statement upon `SaveChanges`.
+            *   **`Modified`:** One or more property values of the tracked entity have been changed. EF Core will issue an `UPDATE` statement upon `SaveChanges`.
+
+9.  **Q: Explain Eager Loading, Explicit Loading, and Lazy Loading in EF Core. What are the trade-offs?**
+    *   **A:** These are strategies for loading related data (navigation properties):
+        *   **Eager Loading:** Related data is loaded from the database as part of the initial query using the `Include()` or `ThenInclude()` methods.
+            *   **Pros:** Loads all required data in a single database round trip, preventing multiple queries (N+1 problem). Data is available immediately.
+            *   **Cons:** Can result in complex queries and potentially large amounts of data being loaded, even if some related data isn't immediately needed.
+            *   **Example:** `context.Blogs.Include(b => b.Posts).ToList();`
+        *   **Explicit Loading:** Related data is explicitly loaded from the database at a later time after the initial entity has been loaded. Uses `context.Entry(entity).Reference(prop => prop.RelatedEntity).Load()` for single navigation properties or `context.Entry(entity).Collection(prop => prop.RelatedCollection).Load()` for collections. You can also query related data using `context.Entry(...).Collection(...).Query().Where(...).Load()`.
+            *   **Pros:** Gives fine-grained control over *when* related data is loaded. Avoids loading unnecessary data initially.
+            *   **Cons:** Requires additional database round trips. More code is needed to trigger the loading.
+        *   **Lazy Loading:** Related data is automatically loaded from the database the first time a navigation property is accessed. Requires navigation properties to be `virtual` and the `Microsoft.EntityFrameworkCore.Proxies` package to be installed and configured (`UseLazyLoadingProxies()`).
+            *   **Pros:** Simplifies code as loading happens transparently on access. Can be convenient during development.
+            *   **Cons:** Can lead to the N+1 query problem if not used carefully (accessing navigation properties inside a loop triggers many separate queries). Can hide performance issues. Less explicit control over data loading. Often discouraged in performance-sensitive applications.
+    *   **Trade-offs:** Eager loading is often preferred for predictable performance when you know you'll need the related data. Explicit loading offers control when data needs are conditional. Lazy loading offers convenience but carries significant performance risks if not managed carefully.
+
+10. **Q: What is the N+1 problem in the context of ORMs like EF Core, and how can you prevent it?**
+    *   **A:**
+        *   **Problem:** The N+1 problem occurs when you query for a list of parent entities (1 query) and then, while iterating through those parent entities, you access a navigation property that triggers a separate database query for *each* parent entity (N queries). This results in N+1 total database queries, which is inefficient and performs poorly, especially with large datasets.
+        *   **Prevention:**
+            *   **Eager Loading (`Include`/`ThenInclude`):** The most common solution. Load the required related data in the initial query so it's already available when iterating.
+            *   **Explicit Loading:** Load related data explicitly *before* iterating or conditionally within the loop if appropriate (though less common for solving the N+1 issue directly during iteration).
+            *   **Projections (`Select`):** Query only the specific data you need using LINQ's `Select` method, projecting into a DTO (Data Transfer Object) or anonymous type. This avoids loading entire entities and their related data unnecessarily. Example: `context.Blogs.Select(b => new { b.Name, PostCount = b.Posts.Count() }).ToList();`
+
+**IV. Asynchronous Programming**
+
+11. **Q: Explain common pitfalls when using `async`/`await` in .NET Core. How can they be avoided?**
+    *   **A:** Common pitfalls include:
+        *   **`async void`:** Avoid `async void` methods except for event handlers. They make error handling difficult (uncaught exceptions can crash the process), are hard to test, and make it impossible for the caller to know when the operation completes. Use `async Task` or `async Task<T>` instead.
+        *   **Deadlocks (Classic ASP.NET/UI Context):** Mixing blocking calls (`.Result`, `.Wait()`) on async methods with contexts that have a SynchronizationContext (like older ASP.NET or UI frameworks) can lead to deadlocks. The async method tries to resume on the captured context, but the calling thread is blocked waiting for it.
+            *   **Avoidance:** Use `await` consistently ("async all the way down"). Use `ConfigureAwait(false)` judiciously in library code or where context capture is unnecessary (less critical in ASP.NET Core which doesn't have the same restrictive SynchronizationContext by default, but still good practice in libraries). Don't block on async code (`.Result`/`.Wait()`).
+        *   **Forgetting `await`:** Calling an `async` method without `await`ing it starts the operation but doesn't wait for its completion. The code continues executing, which might be intended (fire-and-forget, though risky) but often leads to race conditions or unexpected behavior if the result or completion is needed later.
+        *   **Excessive Async Overhead:** Making very short, synchronous operations `async` can add unnecessary state machine overhead. Profile to determine if `async` is beneficial.
+        *   **Resource Management:** Ensure `IDisposable` resources created within an `async` method are properly disposed, often using `await using` (for `IAsyncDisposable`) or a `try/finally` block.
+
+12. **Q: When and why should you use `ConfigureAwait(false)`? Is it still as important in ASP.NET Core?**
+    *   **A:**
+        *   **What it does:** `ConfigureAwait(false)` tells the `await` operation *not* to attempt to marshal the continuation (the code after `await`) back onto the original synchronization context or task scheduler. It allows the continuation to run on any available thread pool thread.
+        *   **Why (Historically):** In environments with a SynchronizationContext (like UI frameworks or classic ASP.NET), capturing the context was the default. If library code awaited an operation *without* `ConfigureAwait(false)` and the calling code later blocked synchronously (e.g., `.Result`), it could cause deadlocks. Using `ConfigureAwait(false)` in library code helps prevent this by avoiding the need to resume on a specific, potentially blocked, context.
+        *   **ASP.NET Core Context:** ASP.NET Core does *not* have a SynchronizationContext like classic ASP.NET. Therefore, the risk of deadlocks caused specifically by context capture is significantly reduced.
+        *   **Is it Still Important?**
+            *   **Library Code:** It's still generally considered **good practice** to use `ConfigureAwait(false)` in general-purpose library code that isn't specific to a particular UI or application model. This makes the library safer to use in various environments, including those that *might* have a SynchronizationContext.
+            *   **Application Code (ASP.NET Core):** Within ASP.NET Core application-level code (controllers, middleware, services specific to the web app), the necessity is much lower. Since there's no SynchronizationContext, the primary benefit (avoiding deadlocks) is less relevant. Accessing `HttpContext` after an `await` generally works fine even without it. Some teams choose to omit it in application code for brevity, while others maintain the habit for consistency or theoretical safety. There can still be minor performance benefits by avoiding unnecessary context checks, but often negligible.
+        *   **Conclusion:** Crucial in library code. Less critical but potentially still good practice (or omitted for brevity) in ASP.NET Core application code.
+
+**V. Performance & Optimization**
+
+13. **Q: Describe strategies and tools you would use to diagnose and improve the performance of a .NET Core application.**
+    *   **A:**
+        *   **Profiling Tools:**
+            *   **Visual Studio Diagnostic Tools:** Built-in CPU Usage, Memory Usage, Performance Profiler (Instrumentation, .NET Object Allocation Tracking, .NET Async Tool).
+            *   **dotnet-trace:** Cross-platform CLI tool for collecting traces.
+            *   **dotnet-counters:** Cross-platform CLI tool for monitoring real-time performance counters (`System.Runtime`, `Microsoft.AspNetCore.Hosting`, etc.).
+            *   **dotnet-dump:** Cross-platform CLI tool for collecting and analyzing memory dumps.
+            *   **PerfView:** Powerful Windows-based tool for deep performance analysis (CPU, memory, GC, JIT, events).
+            *   **Third-Party APM Tools:** Datadog, Dynatrace, New Relic, Application Insights Profiler – provide production monitoring and profiling.
+        *   **Strategies:**
+            *   **Benchmarking:** Use `BenchmarkDotNet` library to measure the performance of specific code paths accurately.
+            *   **Caching:** Implement caching at various levels (in-memory `IMemoryCache`, distributed `IDistributedCache` like Redis/Memcached, response caching, client-side caching).
+            *   **Database Optimization:** Analyze slow queries (using database profiling tools, EF Core logging), add appropriate indexes, optimize LINQ queries (avoid N+1, use projections), consider raw SQL for critical paths.
+            *   **Asynchronous Operations:** Use `async`/`await` appropriately for I/O-bound operations to free up threads.
+            *   **Reduce Allocations:** Use `Span<T>`, `Memory<T>`, `ArrayPool<T>`, reuse objects where possible to minimize GC pressure. Analyze allocations using memory profilers.
+            *   **Optimize Middleware:** Ensure middleware is efficient; remove or optimize slow components.
+            *   **HTTP/2 and HTTP/3:** Enable if supported by client/server for better network performance.
+            *   **Response Compression:** Use middleware to compress responses (Gzip/Brotli).
+            *   **Code Optimization:** Review algorithms, data structures, and critical code paths.
+            *   **Background Processing:** Offload long-running, non-critical tasks to background job frameworks (like Hangfire, Quartz.NET).
+
+14. **Q: How can you implement caching effectively in an ASP.NET Core application? Discuss different caching types.**
+    *   **A:** Caching stores frequently accessed data temporarily to reduce the need to fetch or compute it repeatedly.
+        *   **In-Memory Caching (`IMemoryCache`):**
+            *   Stores data directly in the web server's memory.
+            *   **Pros:** Very fast access. Simple to implement (`services.AddMemoryCache()`).
+            *   **Cons:** Cache is local to each server instance (not shared in multi-server deployments). Cache is lost on application restart. Can consume significant server memory. Not suitable for distributed environments without sticky sessions (which are often discouraged).
+            *   **Use Case:** Caching frequently accessed, relatively small, non-critical data on a single server or when sticky sessions are acceptable.
+        *   **Distributed Caching (`IDistributedCache`):**
+            *   Stores data in an external shared cache accessible by multiple server instances. Common implementations include Redis, SQL Server, NCache.
+            *   **Pros:** Cache is shared across all application instances. Survives application restarts. Scales better for large applications.
+            *   **Cons:** Slower than in-memory caching due to network latency and serialization/deserialization overhead. Requires setup and maintenance of the external cache store.
+            *   **Use Case:** Essential for multi-server deployments, caching user sessions, sharing frequently accessed data across instances. `services.AddStackExchangeRedisCache(...)`, `services.AddDistributedSqlServerCache(...)`.
+        *   **Response Caching (Middleware):**
+            *   Caches entire HTTP responses based on request headers (URL, query string, specific headers like `Authorization`, `Accept-Language`). Configured via attributes (`[ResponseCache]`) or middleware (`app.UseResponseCaching()`). Caching can occur on the server, proxy, or client browser based on cache headers (`Cache-Control`, `Vary`).
+            *   **Pros:** Can significantly reduce server load for identical requests. Leverages standard HTTP caching mechanisms.
+            *   **Cons:** Only suitable for GET/HEAD requests. Careful configuration of `Vary` header is needed to avoid serving incorrect cached responses. Not suitable for highly dynamic or user-specific content unless varied appropriately.
+        *   **Cache Tag Helper (`<cache>`):**
+            *   Caches portions of a Razor Page or View. Allows fine-grained control over caching parts of the UI.
+            *   **Pros:** Caches rendered HTML fragments, reducing rendering overhead for complex components. Flexible expiration criteria.
+            *   **Cons:** Primarily for server-side rendered UI scenarios. Can increase memory usage if caching large fragments.
+
+**VI. Architecture & Design**
+
+15. **Q: Describe the SOLID principles. How do they apply when designing .NET Core applications?**
+    *   **A:** SOLID is an acronym for five design principles intended to make software designs more understandable, flexible, and maintainable.
+        *   **S - Single Responsibility Principle (SRP):** A class should have only one reason to change, meaning it should have only one job or responsibility.
+            *   *Application:* Separate concerns into different classes (e.g., data access logic in repositories, business logic in services, request handling in controllers/minimal API handlers, configuration in dedicated options classes). Avoid large classes doing too many unrelated things.
+        *   **O - Open/Closed Principle (OCP):** Software entities (classes, modules, functions) should be open for extension but closed for modification.
+            *   *Application:* Use abstraction (interfaces, abstract classes) and dependency injection. Instead of modifying existing code to add new behavior, create new classes that implement existing interfaces or inherit from base classes. Middleware pipeline and filter attributes in ASP.NET Core are examples of applying OCP.
+        *   **L - Liskov Substitution Principle (LSP):** Subtypes must be substitutable for their base types without altering the correctness of the program. If `S` is a subtype of `T`, then objects of type `T` may be replaced with objects of type `S` without breaking the application.
+            *   *Application:* Ensure derived classes correctly implement the contract of their base classes/interfaces. Avoid throwing `NotImplementedException` or changing pre/post-conditions in overrides. Consumers should be able to work with base types without knowing the specific derived type.
+        *   **I - Interface Segregation Principle (ISP):** Clients should not be forced to depend on interfaces they do not use. Create smaller, specific interfaces rather than large, monolithic ones.
+            *   *Application:* Define focused interfaces. For example, instead of one large `IRepository` interface with dozens of methods, create smaller interfaces like `IReadableRepository<T>`, `IWritableRepository<T>`, or interfaces specific to certain operations.
+        *   **D - Dependency Inversion Principle (DIP):** High-level modules should not depend on low-level modules. Both should depend on abstractions (e.g., interfaces). Abstractions should not depend on details. Details (concrete implementations) should depend on abstractions.
+            *   *Application:* This is heavily facilitated by .NET Core's built-in Dependency Injection container. Define interfaces for services/repositories and inject these interfaces into higher-level components (like controllers or other services) rather than concrete implementations. This decouples components and improves testability.
+
+16. **Q: When would you consider using a microservices architecture for a .NET Core application? What are the potential benefits and challenges?**
+    *   **A:** Microservices architecture structures an application as a collection of small, independent, and loosely coupled services.
+        *   **When to Consider:**
+            *   Large, complex applications requiring high scalability and maintainability.
+            *   Applications where different components have vastly different scaling needs or technology requirements.
+            *   Teams need to develop, deploy, and scale different parts of the application independently.
+            *   Desire for technology diversity (different services using different optimal databases or even languages, though often C#/.NET is used across services).
+            *   Need for high resilience (failure in one service shouldn't bring down the entire system).
+        *   **Benefits:**
+            *   **Independent Deployment:** Services can be updated and deployed independently without affecting others. Faster release cycles.
+            *   **Technology Diversity:** Teams can choose the best technology stack for their specific service.
+            *   **Scalability:** Individual services can be scaled independently based on their specific load.
+            *   **Resilience:** Failure in one service is less likely to impact others (if designed correctly with patterns like Circuit Breaker).
+            *   **Team Autonomy:** Smaller, focused teams can own individual services.
+            *   **Improved Maintainability (for individual services):** Smaller codebases are easier to understand and manage.
+        *   **Challenges:**
+            *   **Distributed System Complexity:** Managing inter-service communication, eventual consistency, distributed transactions, service discovery, and deployment orchestration is significantly more complex than a monolith.
+            *   **Operational Overhead:** Requires robust infrastructure automation, monitoring, logging, and deployment pipelines.
+            *   **Network Latency & Reliability:** Inter-service communication happens over the network, introducing latency and potential failures.
+            *   **Testing Complexity:** End-to-end testing becomes more challenging, requiring integration testing across multiple services.
+            *   **Data Consistency:** Maintaining data consistency across multiple services often requires patterns like Sagas or eventual consistency, which adds complexity.
+            *   **Debugging:** Tracing requests and debugging issues across multiple services can be difficult without proper distributed tracing tools.
+
+**VII. Testing**
+
+17. **Q: How do you approach unit testing and integration testing in ASP.NET Core applications? What tools/frameworks do you use?**
+    *   **A:**
+        *   **Unit Testing:**
+            *   **Focus:** Testing individual components (classes, methods) in isolation from their dependencies.
+            *   **Approach:** Mock or stub dependencies (services, repositories, external APIs) so you only test the logic within the unit itself. Use DI to inject mocks. Test business logic, helper methods, controllers (without full pipeline), etc.
+            *   **Tools/Frameworks:**
+                *   **Test Runners:** Visual Studio Test Explorer, `dotnet test` CLI.
+                *   **Testing Frameworks:** xUnit.net (popular), NUnit, MSTest.
+                *   **Mocking Frameworks:** Moq (very common), NSubstitute, FakeItEasy.
+                *   **Assertion Libraries:** FluentAssertions (provides readable assertions), Shouldly.
+        *   **Integration Testing:**
+            *   **Focus:** Testing the interaction between multiple components, including the ASP.NET Core pipeline, database access, configuration, DI, etc., but typically without external dependencies like third-party APIs (those might be mocked).
+            *   **Approach:** Use `Microsoft.AspNetCore.Mvc.Testing` package, specifically the `WebApplicationFactory<TEntryPoint>` class. This boots up your application in memory, allowing you to:
+                *   Send HTTP requests to your application using an `HttpClient` provided by the factory.
+                *   Override or replace DI registrations within the test environment (e.g., replace real database context with an in-memory database or a test database, mock external API clients).
+                *   Assert on the HTTP response (status code, headers, body).
+                *   Verify interactions with mocked services or check the state of a test database.
+            *   **Tools/Frameworks:**
+                *   Same test runners/frameworks/assertion libraries as unit tests.
+                *   `Microsoft.AspNetCore.Mvc.Testing` package (`WebApplicationFactory`).
+                *   In-Memory Database providers (EF Core In-Memory, SQLite In-Memory) or Testcontainers for running real databases/dependencies in Docker.
+
+**Bonus Tip for Interviewers:** Ask follow-up questions based on the answers. "Can you give me an example of when you used `ConfigureAwait(false)`?", "Describe a situation where you debugged a performance issue.", "How did you handle data consistency in that microservices project?". This probes practical experience and deeper understanding.
+***
 Okay, here are some Angular interview questions and answers geared towards **experienced developers**. These questions go beyond basic syntax and focus on deeper understanding, architectural choices, performance, testing, and best practices.
 
 **I. Core Concepts & Architecture**
@@ -8407,1124 +8668,4 @@ public class Solution {
     }
 
     public int[] ZFunction(string s) {
-        int[] z = new int[s.Length];
-        int l = 0, r = 0, n = s.Length;
-        for (int i = 1; i < n; i++) {
-            if (i <= r) {
-                z[i] = Math.Min(r - i + 1, z[i - l]);
-            }
-            while (i + z[i] < n && s[z[i]] == s[i + z[i]]) {
-                z[i]++;
-            }
-            if (i + z[i] - 1 > r) {
-                l = i;
-                r = i + z[i] - 1;
-            }
-        }
-        return z;
-    }
-
-    public bool IsSubtree(TreeNode root, TreeNode subRoot) {
-        string serialized_root = Serialize(root);
-        string serialized_subRoot = Serialize(subRoot);
-        string combined = serialized_subRoot + "|" + serialized_root;
-        
-        int[] z_values = ZFunction(combined);
-        int sub_len = serialized_subRoot.Length;
-        
-        for (int i = sub_len + 1; i < combined.Length; i++) {
-            if (z_values[i] == sub_len) {
-                return true;
-            }
-        }
-        return false;
-    }
-}
-### Lowest Common Ancestor of a Binary Search Tree | Medium |  
-### Binary Tree Level Order Traversal | Medium |  
-### Binary Tree Right Side View | Medium |  
-### Count Good Nodes In Binary Tree | Medium |  
-### Validate Binary Search Tree | Medium |  
-### Kth Smallest Element In a Bst | Medium |  
-### Construct Binary Tree From Preorder And Inorder Traversal | Medium |  
-### Binary Tree Maximum Path Sum | Hard |  
-### Serialize And Deserialize Binary Tree | Hard |  
-### Kth Largest Element In a Stream | Easy |
-Design a class to find the kth largest integer in a stream of values, including duplicates. E.g. the 2nd largest from [1, 2, 3, 3] is 3. The stream is not necessarily sorted.
-
-Implement the following methods:
-
-constructor(int k, int[] nums) Initializes the object given an integer k and the stream of integers nums.
-int add(int val) Adds the integer val to the stream and returns the kth largest integer in the stream.
-Example 1:
-
-Input:
-["KthLargest", [3, [1, 2, 3, 3]], "add", [3], "add", [5], "add", [6], "add", [7], "add", [8]]
-
-Output:
-[null, 3, 3, 3, 5, 6]
-
-Explanation:
-KthLargest kthLargest = new KthLargest(3, [1, 2, 3, 3]);
-kthLargest.add(3);   // return 3
-kthLargest.add(5);   // return 3
-kthLargest.add(6);   // return 3
-kthLargest.add(7);   // return 5
-kthLargest.add(8);   // return 6
-Constraints:
-
-1 <= k <= 1000
-0 <= nums.length <= 1000
--1000 <= nums[i] <= 1000
--1000 <= val <= 1000
-There will always be at least k integers in the stream when you search for the kth integer.
-1. Sorting
-public class KthLargest {
-    private List<int> arr;
-    private int K;
-
-    public KthLargest(int k, int[] nums) {
-        arr = new List<int>(nums);
-        K = k;
-    }
-
-    public int Add(int val) {
-        arr.Add(val);
-        arr.Sort();
-        return arr[arr.Count - K];
-    }
-}
-2. Min-Heap
-public class KthLargest {
-    
-    private PriorityQueue<int, int> minHeap;
-    private int k;
-
-    public KthLargest(int k, int[] nums) {
-        this.k = k;
-        this.minHeap = new PriorityQueue<int, int>();
-        foreach (int num in nums) {
-            minHeap.Enqueue(num, num);
-            if (minHeap.Count > k) {
-                minHeap.Dequeue();
-            }
-        }
-    }
-
-    public int Add(int val) {
-        minHeap.Enqueue(val, val);
-        if (minHeap.Count > k) {
-            minHeap.Dequeue();
-        }
-        return minHeap.Peek();
-    }
-}
-### Last Stone Weight | Easy |
-You are given an array of integers stones where stones[i] represents the weight of the ith stone.
-
-We want to run a simulation on the stones as follows:
-
-At each step we choose the two heaviest stones, with weight x and y and smash them togethers
-If x == y, both stones are destroyed
-If x < y, the stone of weight x is destroyed, and the stone of weight y has new weight y - x.
-Continue the simulation until there is no more than one stone remaining.
-
-Return the weight of the last remaining stone or return 0 if none remain.
-
-Example 1:
-
-Input: stones = [2,3,6,2,4]
-
-Output: 1
-Explanation:
-We smash 6 and 4 and are left with a 2, so the array becomes [2,3,2,2].
-We smash 3 and 2 and are left with a 1, so the array becomes [1,2,2].
-We smash 2 and 2, so the array becomes [1].
-
-Example 2:
-
-Input: stones = [1,2]
-
-Output: 1
-Constraints:
-
-1 <= stones.length <= 20
-1 <= stones[i] <= 100
-1. Sorting
-public class Solution {
-    public int LastStoneWeight(int[] stones) {
-        List<int> stoneList = new List<int>(stones);
-        while (stoneList.Count > 1) {
-            stoneList.Sort();
-            int cur = stoneList[stoneList.Count - 1] - stoneList[stoneList.Count - 2];
-            stoneList.RemoveAt(stoneList.Count - 1); 
-            stoneList.RemoveAt(stoneList.Count - 1); 
-            if (cur != 0) {
-                stoneList.Add(cur); 
-            }
-        }
-
-        return stoneList.Count == 0 ? 0 : stoneList[0];
-    }
-}
-2. Binary Search
-public class Solution {
-    public int LastStoneWeight(int[] stones) {
-        Array.Sort(stones);
-        int n = stones.Length;
-
-        while (n > 1) {
-            int cur = stones[n - 1] - stones[n - 2];
-            n -= 2;
-            if (cur > 0) {
-                int l = 0, r = n;
-                while (l < r) {
-                    int mid = (l + r) / 2;
-                    if (stones[mid] < cur) {
-                        l = mid + 1;
-                    } else {
-                        r = mid;
-                    }
-                }
-                int pos = l;
-                Array.Resize(ref stones, n + 1);
-                for (int i = n; i > pos; i--) {
-                    stones[i] = stones[i - 1];
-                }
-                stones[pos] = cur;
-                n++;
-            }
-        }
-        return n > 0 ? stones[0] : 0;
-    }
-}
-3. Heap
-public class Solution {
-    public int LastStoneWeight(int[] stones) {
-        PriorityQueue<int, int> minHeap = new PriorityQueue<int, int>();
-        foreach (int s in stones) {
-            minHeap.Enqueue(-s, -s);
-        }
-
-        while (minHeap.Count > 1) {
-            int first = minHeap.Dequeue();
-            int second = minHeap.Dequeue();
-            if (second > first) {
-                minHeap.Enqueue(first - second, first - second);
-            }
-        }
-
-        minHeap.Enqueue(0, 0);
-        return Math.Abs(minHeap.Peek());
-    }
-}
-4. Bucket Sort
-public class Solution {
-    public int LastStoneWeight(int[] stones) {
-        int maxStone = 0;
-        foreach (int stone in stones) {
-            maxStone = Math.Max(maxStone, stone);
-        }
-
-        int[] bucket = new int[maxStone + 1];
-        foreach (int stone in stones) {
-            bucket[stone]++;
-        }
-
-        int first = maxStone, second = maxStone;
-        while (first > 0) {
-            if (bucket[first] % 2 == 0) {
-                first--;
-                continue;
-            }
-
-            int j = Math.Min(first - 1, second);
-            while (j > 0 && bucket[j] == 0) {
-                j--;
-            }
-
-            if (j == 0) {
-                return first;
-            }
-
-            second = j;
-            bucket[first]--;
-            bucket[second]--;
-            bucket[first - second]++;
-            first = Math.Max(first - second, second);
-        }
-
-        return first;
-    }
-}
-### K Closest Points to Origin | Medium |  
-### Kth Largest Element In An Array | Medium |  
-### Task Scheduler | Medium |  
-### Design Twitter | Medium |  
-### Find Median From Data Stream | Hard |  
-### Subsets | Medium |  
-### Combination Sum | Medium |  
-### Combination Sum II | Medium |  
-### Permutations | Medium |  
-### Subsets II | Medium |  
-### Word Search | Medium |  
-### Palindrome Partitioning | Medium |  
-### Letter Combinations of a Phone Number | Medium |  
-### N Queens | Hard |  
-### Implement Trie Prefix Tree | Medium |  
-### Design Add And Search Words Data Structure | Medium |  
-### Word Search II | Hard |  
-### Number of Islands | Medium |  
-### Max Area of Island | Medium |  
-### Clone Graph | Medium |  
-### Walls And Gates | Medium |  
-### Rotting Oranges | Medium |  
-### Pacific Atlantic Water Flow | Medium |  
-### Surrounded Regions | Medium |  
-### Course Schedule | Medium |  
-### Course Schedule II | Medium |  
-### Graph Valid Tree | Medium |  
-### Number of Connected Components In An Undirected Graph | Medium |  
-### Redundant Connection | Medium |  
-### Word Ladder | Hard |  
-### Network Delay Time | Medium |  
-### Reconstruct Itinerary | Hard |  
-### Min Cost to Connect All Points | Medium |  
-### Swim In Rising Water | Hard |  
-### Alien Dictionary | Hard |  
-### Cheapest Flights Within K Stops | Medium |  
-### Climbing Stairs | Easy |
-You are given an integer n representing the number of steps to reach the top of a staircase. You can climb with either 1 or 2 steps at a time.
-
-Return the number of distinct ways to climb to the top of the staircase.
-
-Example 1:
-
-Input: n = 2
-
-Output: 2
-Explanation:
-
-1 + 1 = 2
-2 = 2
-Example 2:
-
-Input: n = 3
-
-Output: 3
-Explanation:
-
-1 + 1 + 1 = 3
-1 + 2 = 3
-2 + 1 = 3
-Constraints:
-
-1 <= n <= 30
-1. Recursion
-public class Solution {
-    public int ClimbStairs(int n) {     
-        return Dfs(n, 0);
-    }
-
-    public int Dfs(int n, int i) {
-        if (i >= n) return i == n ? 1 : 0;
-        return Dfs(n, i + 1) + Dfs(n, i + 2);
-    }
-}
-
-2. Dynamic Programming (Top-Down)
-public class Solution {
-    int[] cache;
-    public int ClimbStairs(int n) { 
-        cache = new int[n];
-        for (int i = 0; i < n; i++) {
-            cache[i] = -1;
-        }    
-        return Dfs(n, 0);
-    }
-
-    public int Dfs(int n, int i) {
-        if (i >= n) return i == n ? 1 : 0;
-        if (cache[i] != -1) return cache[i];
-        return cache[i] = Dfs(n, i + 1) + Dfs(n, i + 2);
-    }
-}
-3. Dynamic Programming (Bottom-Up)
-public class Solution {
-    public int ClimbStairs(int n) {
-        if (n <= 2) {
-            return n;
-        }
-        int[] dp = new int[n + 1];
-        dp[1] = 1;
-        dp[2] = 2;
-        for (int i = 3; i <= n; i++) {
-            dp[i] = dp[i - 1] + dp[i - 2];
-        }
-        return dp[n];
-    }
-}
-4. Dynamic Programming (Space Optimized)
-public class Solution {
-    public int ClimbStairs(int n) {
-        int one = 1, two = 1;
-        
-        for (int i = 0; i < n - 1; i++) {
-            int temp = one;
-            one = one + two;
-            two = temp;
-        }
-        
-        return one;
-    }
-}
-5. Matrix Exponentiation
-public class Solution {
-    public int ClimbStairs(int n) {
-        if (n == 1) return 1;
-
-        int[,] M = new int[,] {{1, 1}, {1, 0}};
-        int[,] result = MatrixPow(M, n);
-
-        return result[0, 0];
-    }
-
-    private int[,] MatrixMult(int[,] A, int[,] B) {
-        return new int[,] {
-            {A[0, 0] * B[0, 0] + A[0, 1] * B[1, 0],
-             A[0, 0] * B[0, 1] + A[0, 1] * B[1, 1]},
-            {A[1, 0] * B[0, 0] + A[1, 1] * B[1, 0],
-             A[1, 0] * B[0, 1] + A[1, 1] * B[1, 1]}
-        };
-    }
-
-    private int[,] MatrixPow(int[,] M, int p) {
-        int[,] result = new int[,] {{1, 0}, {0, 1}};  
-        int[,] baseM = M;
-
-        while (p > 0) {
-            if (p % 2 == 1) {
-                result = MatrixMult(result, baseM);
-            }
-            baseM = MatrixMult(baseM, baseM);
-            p /= 2;
-        }
-
-        return result;
-    }
-}
-6. Math
-public class Solution {
-    public int ClimbStairs(int n) {     
-        double sqrt5 = Math.Sqrt(5);
-        double phi = (1 + sqrt5) / 2;
-        double psi = (1 - sqrt5) / 2;
-        n++;
-        return (int) Math.Round((Math.Pow(phi, n) -
-                     Math.Pow(psi, n)) / sqrt5);
-    }
-} 
-### Min Cost Climbing Stairs | Easy |
-You are given an array of integers cost where cost[i] is the cost of taking a step from the ith floor of a staircase. After paying the cost, you can step to either the (i + 1)th floor or the (i + 2)th floor.
-
-You may choose to start at the index 0 or the index 1 floor.
-
-Return the minimum cost to reach the top of the staircase, i.e. just past the last index in cost.
-
-Example 1:
-
-Input: cost = [1,2,3]
-
-Output: 2
-Explanation: We can start at index = 1 and pay the cost of cost[1] = 2 and take two steps to reach the top. The total cost is 2.
-
-Example 2:
-
-Input: cost = [1,2,1,2,1,1,1]
-
-Output: 4
-Explanation: Start at index = 0.
-
-Pay the cost of cost[0] = 1 and take two steps to reach index = 2.
-Pay the cost of cost[2] = 1 and take two steps to reach index = 4.
-Pay the cost of cost[4] = 1 and take two steps to reach index = 6.
-Pay the cost of cost[6] = 1 and take one step to reach the top.
-The total cost is 4.
-Constraints:
-
-2 <= cost.length <= 100
-0 <= cost[i] <= 100
-1. Recursion
-public class Solution {
-    public int MinCostClimbingStairs(int[] cost) {
-        return Math.Min(Dfs(cost, 0), Dfs(cost, 1));
-    }
-    
-    private int Dfs(int[] cost, int i) {
-        if (i >= cost.Length) {
-            return 0;
-        }
-        return cost[i] + Math.Min(Dfs(cost, i + 1),
-                                  Dfs(cost, i + 2));
-    }
-}
-2. Dynamic Programming (Top-Down)
-public class Solution {
-    int[] memo;
-    
-    public int MinCostClimbingStairs(int[] cost) {
-        memo = new int[cost.Length];
-        Array.Fill(memo, -1);
-        return Math.Min(Dfs(cost, 0), Dfs(cost, 1));
-    }
-    
-    private int Dfs(int[] cost, int i) {
-        if (i >= cost.Length) {
-            return 0;
-        }
-        if (memo[i] != -1) {
-            return memo[i];
-        }
-        memo[i] = cost[i] + Math.Min(Dfs(cost, i + 1),
-                                     Dfs(cost, i + 2));
-        return memo[i];
-    }
-}
-3. Dynamic Programming (Bottom-Up)
-public class Solution {
-    public int MinCostClimbingStairs(int[] cost) {
-        int n = cost.Length;
-        int[] dp = new int[n + 1];
-        
-        for (int i = 2; i <= n; i++) {
-            dp[i] = Math.Min(dp[i - 1] + cost[i - 1],
-                             dp[i - 2] + cost[i - 2]);
-        }
-        
-        return dp[n];
-    }
-}
-4. Dynamic Programming (Space Optimized)
-public class Solution {
-    public int MinCostClimbingStairs(int[] cost) {
-        for (int i = cost.Length - 3; i >= 0; i--) {
-            cost[i] += Math.Min(cost[i + 1], cost[i + 2]);
-        }
-        return Math.Min(cost[0], cost[1]);
-    }
-}
-### House Robber | Medium |  
-### House Robber II | Medium |  
-### Longest Palindromic Substring | Medium |  
-### Palindromic Substrings | Medium |  
-### Decode Ways | Medium |  
-### Coin Change | Medium |  
-### Maximum Product Subarray | Medium |  
-### Word Break | Medium |  
-### Longest Increasing Subsequence | Medium |  
-### Partition Equal Subset Sum | Medium |  
-### Unique Paths | Medium |  
-### Longest Common Subsequence | Medium |  
-### Best Time to Buy And Sell Stock With Cooldown | Medium |  
-### Coin Change II | Medium |  
-### Target Sum | Medium |  
-### Interleaving String | Medium |  
-### Longest Increasing Path In a Matrix | Hard |  
-### Distinct Subsequences | Hard |  
-### Edit Distance | Medium |  
-### Burst Balloons | Hard |  
-### Regular Expression Matching | Hard |  
-### Maximum Subarray | Medium |  
-### Jump Game | Medium |  
-### Jump Game II | Medium |  
-### Gas Station | Medium |  
-### Hand of Straights | Medium |  
-### Merge Triplets to Form Target Triplet | Medium |  
-### Partition Labels | Medium |  
-### Valid Parenthesis String | Medium |  
-### Insert Interval | Medium |  
-### Merge Intervals | Medium |  
-### Non Overlapping Intervals | Medium |  
-### Meeting Rooms | Easy |
-Given an array of meeting time interval objects consisting of start and end times [[start_1,end_1],[start_2,end_2],...] (start_i < end_i), determine if a person could add all meetings to their schedule without any conflicts.
-
-Example 1:
-
-Input: intervals = [(0,30),(5,10),(15,20)]
-
-Output: false
-Explanation:
-
-(0,30) and (5,10) will conflict
-(0,30) and (15,20) will conflict
-Example 2:
-
-Input: intervals = [(5,8),(9,15)]
-
-Output: true
-Note:
-
-(0,8),(8,10) is not considered a conflict at 8
-Constraints:
-
-0 <= intervals.length <= 500
-0 <= intervals[i].start < intervals[i].end <= 1,000,000
-1. Brute Force
-/**
- * Definition of Interval:
- * public class Interval {
- *     public int start, end;
- *     public Interval(int start, int end) {
- *         this.start = start;
- *         this.end = end;
- *     }
- * }
- */
-
-public class Solution {
-    public bool CanAttendMeetings(List<Interval> intervals) {
-        int n = intervals.Count;
-        for (int i = 0; i < n; i++) {
-            Interval A = intervals[i];
-            for (int j = i + 1; j < n; j++) {
-                Interval B = intervals[j];
-                if (Math.Min(A.end, B.end) > Math.Max(A.start, B.start)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-}
-2. Sorting
-/**
- * Definition of Interval:
- * public class Interval {
- *     public int start, end;
- *     public Interval(int start, int end) {
- *         this.start = start;
- *         this.end = end;
- *     }
- * }
- */
-
-public class Solution {
-    public bool CanAttendMeetings(List<Interval> intervals) {
-        intervals.Sort((i1, i2) => i1.start.CompareTo(i2.start));
-
-        for (int i = 1; i < intervals.Count; i++) {
-            Interval i1 = intervals[i - 1];
-            Interval i2 = intervals[i];
-
-            if (i1.end > i2.start) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-}
-### Meeting Rooms II | Medium |  
-### Minimum Interval to Include Each Query | Hard |  
-### Rotate Image | Medium |  
-### Spiral Matrix | Medium |  
-### Set Matrix Zeroes | Medium |  
-### Non-Cyclical Number | Easy | 
-A non-cyclical number is an integer defined by the following algorithm:
-
-Given a positive integer, replace it with the sum of the squares of its digits.
-Repeat the above step until the number equals 1, or it loops infinitely in a cycle which does not include 1.
-If it stops at 1, then the number is a non-cyclical number.
-Given a positive integer n, return true if it is a non-cyclical number, otherwise return false.
-
-Example 1:
-
-Input: n = 100
-
-Output: true
-Explanation: 1^2 + 0^2 + 0^2 = 1
-
-Example 2:
-
-Input: n = 101
-
-Output: false
-Explanation:
-1^2 + 0^2 + 1^2 = 2
-2^2 = 4
-4^2 = 16
-1^2 + 6^2 = 37
-3^2 + 7^2 = 58
-5^2 + 8^2 = 89
-8^2 + 9^2 = 145
-1^2 + 4^2 + 5^2 = 42
-4^2 + 2^2 = 20
-2^2 + 0^2 = 4 (This number has already been seen)
-
-Constraints:
-
-1 <= n <= 1000
-1. Hash Set
-public class Solution {
-    public bool IsHappy(int n) {
-        HashSet<int> visit = new HashSet<int>();
-
-        while (!visit.Contains(n)) {
-            visit.Add(n);
-            n = SumOfSquares(n);
-            if (n == 1) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private int SumOfSquares(int n) {
-        int output = 0;
-
-        while (n > 0) {
-            int digit = n % 10;
-            digit = digit * digit;
-            output += digit;
-            n /= 10;
-        }
-        return output;
-    }
-}
-2. Fast And Slow Pointers - I
-public class Solution {
-    public bool IsHappy(int n) {
-        int slow = n, fast = sumOfSquares(n);
-
-        while (slow != fast) {
-            fast = sumOfSquares(fast);
-            fast = sumOfSquares(fast);
-            slow = sumOfSquares(slow);
-        }
-
-        return fast == 1;
-    }
-
-    private int sumOfSquares(int n) {
-        int output = 0;
-        while (n != 0) {
-            output += (n % 10) * (n % 10);
-            n /= 10;
-        }
-        return output;
-    }
-}
-3. Fast And Slow Pointers - II
-public class Solution {
-    public bool IsHappy(int n) {
-        int slow = n, fast = sumOfSquares(n);
-        int power = 1, lam = 1;
-
-        while (slow != fast) {
-            if (power == lam) {
-                slow = fast;
-                power *= 2;
-                lam = 0;
-            }
-            lam++;
-            fast = sumOfSquares(fast);
-        }
-
-        return fast == 1;
-    }
-
-    private int sumOfSquares(int n) {
-        int output = 0;
-        while (n != 0) {
-            output += (n % 10) * (n % 10);
-            n /= 10;
-        }
-        return output;
-    }
-}
-### Plus One | Easy |
-You are given an integer array digits, where each digits[i] is the ith digit of a large integer. It is ordered from most significant to least significant digit, and it will not contain any leading zero.
-
-Return the digits of the given integer after incrementing it by one.
-
-Example 1:
-
-Input: digits = [1,2,3,4]
-
-Output: [1,2,3,5]
-Explanation 1234 + 1 = 1235.
-
-Example 2:
-
-Input: digits = [9,9,9]
-
-Output: [1,0,0,0]
-Constraints:
-
-1 <= digits.length <= 100
-0 <= digits[i] <= 9
-1. Recursion
-public class Solution {
-    public int[] PlusOne(int[] digits) {
-        if (digits.Length == 0)
-            return new int[] { 1 };
-
-        if (digits[digits.Length - 1] < 9) {
-            digits[digits.Length - 1] += 1;
-            return digits;
-        } else {
-            int[] newDigits = new int[digits.Length - 1];
-            Array.Copy(digits, 0, newDigits, 0, digits.Length - 1);
-            int[] result = PlusOne(newDigits);
-            Array.Resize(ref result, result.Length + 1);
-            result[result.Length - 1] = 0;
-            return result;
-        }
-    }
-}
-2. Iteration
-public class Solution {
-    public int[] PlusOne(int[] digits) {
-        int one = 1;
-        int i = 0;
-        bool carry = true;
-
-        for (int j = digits.Length - 1; j >= 0; j--) {
-            if (carry) {
-                if (digits[j] == 9) {
-                    digits[j] = 0;
-                } else {
-                    digits[j]++;
-                    carry = false;
-                }
-            }
-        }
-        if (carry) {
-            int[] result = new int[digits.Length + 1];
-            result[0] = 1;
-            for (int j = 0; j < digits.Length; j++) {
-                result[j + 1] = digits[j];
-            }
-            return result;
-        }
-        return digits;
-    }
-}
-3. Iteration (Optimal)
-public class Solution {
-    public int[] PlusOne(int[] digits) {
-        int n = digits.Length;
-        for (int i = n - 1; i >= 0; i--) {
-            if (digits[i] < 9) {
-                digits[i]++;
-                return digits;
-            }
-            digits[i] = 0;
-        }
-        int[] result = new int[n + 1];
-        result[0] = 1;
-        return result;
-    }
-}
-### Pow(x, n) | Medium |  
-### Multiply Strings | Medium |  
-### Detect Squares | Medium |  
-### Single Number | Easy |
-You are given a non-empty array of integers nums. Every integer appears twice except for one.
-
-Return the integer that appears only once.
-
-You must implement a solution with 
-O
-(
-n
-)
-O(n) runtime complexity and use only 
-O
-(
-1
-)
-O(1) extra space.
-
-Example 1:
-
-Input: nums = [3,2,3]
-
-Output: 2
-Example 2:
-
-Input: nums = [7,6,6,7,8]
-
-Output: 8
-Constraints:
-
-1 <= nums.length <= 10000
--10000 <= nums[i] <= 10000
-1. Brute Force
-public class Solution {
-    public int SingleNumber(int[] nums) {
-        for (int i = 0; i < nums.Length; i++) {
-            bool flag = true;
-            for (int j = 0; j < nums.Length; j++) {
-                if (i != j && nums[i] == nums[j]) {
-                    flag = false;
-                    break;
-                }
-            }
-            if (flag) {
-                return nums[i];
-            }
-        }
-        return -1;
-    }
-}
-2. Hash Set
-public class Solution {
-    public int SingleNumber(int[] nums) {
-        var seen = new HashSet<int>();
-        foreach (int num in nums) {
-            if (seen.Contains(num)) {
-                seen.Remove(num);
-            } else {
-                seen.Add(num);
-            }
-        }
-        foreach (int num in seen) {
-            return num; 
-        }
-        return -1; 
-    }
-}
-3. Sorting
-public class Solution {
-    public int SingleNumber(int[] nums) {
-        Array.Sort(nums);
-        int i = 0;
-        while (i < nums.Length - 1) {
-            if (nums[i] == nums[i + 1]) {
-                i += 2;
-            } else {
-                return nums[i];
-            }
-        }
-        return nums[i];
-    }
-}
-4. Bit Manipulation
-public class Solution {
-    public int SingleNumber(int[] nums) {
-        int res = 0;
-        foreach (int num in nums) {
-            res ^= num;
-        }
-        return res;
-    }
-} 
-### Number of 1 Bits | Easy |  
-### Counting Bits | Easy |
-Given an integer n, count the number of 1's in the binary representation of every number in the range [0, n].
-
-Return an array output where output[i] is the number of 1's in the binary representation of i.
-
-Example 1:
-
-Input: n = 4
-
-Output: [0,1,1,2,1]
-Explanation:
-0 --> 0
-1 --> 1
-2 --> 10
-3 --> 11
-4 --> 100
-
-Constraints:
-
-0 <= n <= 1000
-1. Bit Manipulation - I
-public class Solution {
-    public int[] CountBits(int n) {
-        int[] res = new int[n + 1];
-        for (int num = 1; num <= n; num++) {
-            for (int i = 0; i < 32; i++) {
-                if ((num & (1 << i)) != 0) {
-                    res[num]++;
-                }
-            }
-        }       
-        return res;
-    }
-}
-2. Bit Manipulation - II
-public class Solution {
-    public int[] CountBits(int n) {
-        int[] res = new int[n + 1];
-        for (int i = 1; i <= n; i++) {
-            int num = i;
-            while (num != 0) {
-                res[i]++;
-                num &= (num - 1);
-            }
-        }
-        return res;
-    }
-}
-3. In-Built Function
-public class Solution {
-    public int[] CountBits(int n) {
-        int[] res = new int[n + 1];
-        for (int i = 0; i <= n; i++) {
-            res[i] = Convert.ToString(i, 2).Count(c => c == '1');
-        }
-        return res;
-    }
-}
-4. Bit Manipulation (DP)
-public class Solution {
-    public int[] CountBits(int n) {
-        int[] dp = new int[n + 1];
-        int offset = 1;
-
-        for (int i = 1; i <= n; i++) {
-            if (offset * 2 == i) {
-                offset = i;
-            }
-            dp[i] = 1 + dp[i - offset];
-        }
-        return dp;
-    }
-}
-5. Bit Manipulation (Optimal)
-public class Solution {
-    public int[] CountBits(int n) {
-        int[] dp = new int[n + 1];
-        for (int i = 1; i <= n; i++) {
-            dp[i] = dp[i >> 1] + (i & 1);
-        }
-        return dp;
-    }
-}
-### Reverse Bits | Easy |
-Given a 32-bit unsigned integer n, reverse the bits of the binary representation of n and return the result.
-
-Example 1:
-
-Input: n = 00000000000000000000000000010101
-
-Output:    2818572288 (10101000000000000000000000000000)
-Explanation: Reversing 00000000000000000000000000010101, which represents the unsigned integer 21, gives us 10101000000000000000000000000000 which represents the unsigned integer 2818572288.
-1. Brute Force
-public class Solution {
-    public uint ReverseBits(uint n) {
-        string binary = "";
-        for (int i = 0; i < 32; i++) {
-            if ((n & (1 << i)) != 0) {
-                binary += "1";
-            } else {
-                binary += "0";
-            }
-        }
-        
-        uint res = 0;
-        for (int i = 0; i < 32; i++) {
-            if (binary[31 - i] == '1') { 
-                res |= (1u << i);
-            }
-        }
-        
-        return res;
-    }
-}
-2. Bit Manipulation
-public class Solution {
-    public uint ReverseBits(uint n) {
-        uint res = 0;
-        for (int i = 0; i < 32; i++) {
-            uint bit = (n >> i) & 1;
-            res += (bit << (31 - i));
-        }
-        return res;
-    }
-}
-3. Bit Manipulation (Optimal)
-public class Solution {
-    public uint ReverseBits(uint n) {
-        uint ret = n;
-        ret = (ret >> 16) | (ret << 16);
-        ret = ((ret & 0xff00ff00) >> 8) | ((ret & 0x00ff00ff) << 8);
-        ret = ((ret & 0xf0f0f0f0) >> 4) | ((ret & 0x0f0f0f0f) << 4);
-        ret = ((ret & 0xcccccccc) >> 2) | ((ret & 0x33333333) << 2);
-        ret = ((ret & 0xaaaaaaaa) >> 1) | ((ret & 0x55555555) << 1);
-        return ret;
-    }
-}
-### Missing Number | Easy |
-Given an array nums containing n integers in the range [0, n] without any duplicates, return the single number in the range that is missing from nums.
-
-Follow-up: Could you implement a solution using only O(1) extra space complexity and O(n) runtime complexity?
-
-Example 1:
-
-Input: nums = [1,2,3]
-
-Output: 0
-Explanation: Since there are 3 numbers, the range is [0,3]. The missing number is 0 since it does not appear in nums.
-
-Example 2:
-
-Input: nums = [0,2]
-
-Output: 1
-Constraints:
-
-1 <= nums.length <= 1000
-1. Sorting
-public class Solution {
-    public int MissingNumber(int[] nums) {
-        int n = nums.Length;
-        Array.Sort(nums);
-        for (int i = 0; i < n; i++) {
-            if (nums[i] != i) {
-                return i;
-            }
-        }
-        return n;
-    }
-}
-2. Hash Set
-public class Solution {
-    public int MissingNumber(int[] nums) {
-        HashSet<int> numSet = new HashSet<int>(nums);
-        int n = nums.Length;
-        for (int i = 0; i <= n; i++) {
-            if (!numSet.Contains(i)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-}
-3. Bitwise XOR
-public class Solution {
-    public int MissingNumber(int[] nums) {
-        int n = nums.Length;
-        int xorr = n;  
-        for (int i = 0; i < n; i++) {
-            xorr ^= i ^ nums[i];
-        }
-        return xorr;
-    }
-}
-4. Math
-public class Solution {
-    public int MissingNumber(int[] nums) {
-        int res = nums.Length;
-
-        for (int i = 0; i < nums.Length; i++) {
-            res += i - nums[i];
-        }
-        return res;
-    }
-}  
-### Sum of Two Integers | Medium |  
-### Reverse Integer | Medium |
+        int[] z = new int[s.Length]

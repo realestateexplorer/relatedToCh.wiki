@@ -8,6 +8,49 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, here's a list of common Git commands with brief explanations, covering typical workflows:
+
+**Setting Up & Getting Repositories**
+
+1.  **`git init`**: Initializes a new, empty Git repository in the current directory. Creates the `.git` subdirectory.
+2.  **`git clone [url]`**: Creates a local copy (clone) of a remote repository located at the specified URL.
+3.  **`git config`**: View or set configuration options (user name, email, aliases, etc.) for Git, either globally (`--global`) or per-project.
+
+**Basic Workflow (Making Changes)**
+
+4.  **`git status`**: Shows the status of files in the working directory and staging area (tracked, untracked, modified, staged). Essential for seeing what needs to be done.
+5.  **`git add [file/directory]`** or **`git add .`**: Adds changes in the specified file(s) or all changes (`.`) in the current directory to the staging area (index), preparing them for the next commit.
+6.  **`git commit -m "Commit message"`**: Records the changes currently in the staging area to the repository's history with a descriptive message.
+7.  **`git log`**: Displays the commit history, showing commit IDs, authors, dates, and messages.
+8.  **`git diff`**: Shows the differences between your working directory and the staging area (unstaged changes).
+    *   **`git diff --staged`** (or **`--cached`**): Shows differences between the staging area and the last commit (staged changes).
+    *   **`git diff [commit1] [commit2]`**: Shows differences between two commits.
+
+**Working with Remote Repositories**
+
+9.  **`git remote -v`**: Lists all configured remote repositories along with their URLs.
+10. **`git fetch [remote_name]`**: Downloads objects and refs (commits, branches, tags) from a remote repository (e.g., `origin`) without merging them into your local working branches. Updates your remote-tracking branches (like `origin/main`).
+11. **`git pull [remote_name] [branch_name]`**: Fetches changes from the specified remote branch *and* attempts to merge them into your current local branch. Equivalent to `git fetch` followed by `git merge`.
+12. **`git push [remote_name] [branch_name]`**: Uploads your local branch commits to the specified remote repository branch.
+
+**Branching & Merging**
+
+13. **`git branch`**: Lists all local branches. (`-a` lists local and remote-tracking branches).
+14. **`git branch [branch_name]`**: Creates a new branch based on the current commit.
+15. **`git checkout [branch_name]`**: Switches your working directory to the specified branch. *Note: `git switch [branch_name]` is a newer, often preferred command for just switching branches.*
+16. **`git checkout -b [new_branch_name]`**: Creates a new branch *and* switches to it immediately. *Note: `git switch -c [new_branch_name]` is the newer equivalent.*
+17. **`git merge [branch_name]`**: Combines the history of the specified branch into your current branch.
+18. **`git rebase [branch_name]`**: Re-applies commits from your current branch onto the tip of another branch (often used to maintain a linear history before merging). Use with care.
+
+**Undoing Changes**
+
+19. **`git checkout -- [file]`**: Discards changes in the specified file in your working directory, restoring it to the version from the last commit (or staging area if staged). *Note: `git restore [file]` is the newer, clearer command for this.*
+20. **`git reset HEAD [file]`**: Unstages a file (removes it from the staging area) but keeps the changes in your working directory. *Note: `git restore --staged [file]` is the newer equivalent.*
+21. **`git reset [commit]`**: Resets the current branch HEAD to a specified commit. Different modes (`--soft`, `--mixed` (default), `--hard`) determine what happens to the staging area and working directory. Use `--hard` with extreme caution as it discards changes.
+22. **`git revert [commit]`**: Creates a *new* commit that undoes the changes introduced by a previous specific commit. Safer than `reset` for shared history.
+
+This list covers the commands most developers use daily when working with Git.
+***
 Okay, here are interview questions and strong example answers tailored to the specific requirements you've listed for a senior Full Stack Developer role with significant Cloud Native, Microservices, FinTech, and leadership experience.
 
 **Interview Structure Suggestion:**

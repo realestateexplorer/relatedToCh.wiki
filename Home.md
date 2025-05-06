@@ -8,6 +8,92 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, here's a list of insightful questions an interviewee (you) can ask the interviewer(s) during a software engineering interview. I've also included *why* it's a good question and what a *positive answer might sound like* (though actual answers will vary).
+
+**Key Goals of Your Questions:**
+
+*   Show genuine interest in the role, team, and company.
+*   Assess if the company/role is a good fit for *you*.
+*   Demonstrate your thoughtfulness and proactiveness.
+*   Leave a strong, positive final impression.
+
+**Questions to Ask (Choose 2-4 that are most important to you):**
+
+---
+
+**About the Role & Day-to-Day Work:**
+
+1.  **Question:** "Could you describe what a typical day or week looks like for a software engineer on this team, especially regarding the balance between new development, maintenance, meetings, and collaborative work?"
+    *   **Why it's good:** Shows you're interested in the practical realities of the job and managing expectations.
+    *   **A positive answer might include:** A clear breakdown, emphasis on focused development time, efficient meetings, use of collaborative tools, and dedicated time for learning or innovation. They might mention specific agile ceremonies if applicable.
+
+2.  **Question:** "What are some of the biggest technical challenges the team is currently facing or expects to tackle in the next 6-12 months with the [specific product/area you'd work on]?"
+    *   **Why it's good:** Demonstrates you're not afraid of challenges, want to make an impact, and are thinking long-term. It also gives you insight into the interesting problems you might solve.
+    *   **A positive answer might include:** Specific technical hurdles (e.g., scaling a particular service, migrating to a new technology, improving performance in a critical area), enthusiasm for solving them, and how new team members can contribute.
+
+3.  **Question:** "How is success measured for a software engineer in this role, both in the short term (first 3-6 months) and longer term?"
+    *   **Why it's good:** Shows you're results-oriented and want to understand expectations clearly.
+    *   **A positive answer might include:** Clear metrics for onboarding, contribution to sprints/projects, code quality, collaboration, and eventually, taking ownership or leading initiatives. They might mention performance review cycles and criteria.
+
+---
+
+**About the Team & Collaboration:**
+
+4.  **Question:** "How does the team typically collaborate on projects? What does the code review process look like, and how is feedback generally given and received?"
+    *   **Why it's good:** Crucial for understanding team dynamics, learning opportunities, and code quality standards.
+    *   **A positive answer might include:** Use of tools like Git for version control, pull requests, requirements for multiple reviewers, emphasis on constructive and timely feedback, pair programming opportunities, and a culture of knowledge sharing.
+
+5.  **Question:** "Can you tell me more about the team members I'd be working most closely with? What are their areas of expertise?" (If you haven't met them all).
+    *   **Why it's good:** Shows interest in your future colleagues and the learning environment.
+    *   **A positive answer might include:** A brief overview of team members' strengths, how the team complements each other, and a welcoming attitude towards new members integrating.
+
+---
+
+**About Technology & Processes:**
+
+6.  **Question:** "What is the current process for deploying code to production? How frequently do you deploy, and what measures are in place to ensure stability?"
+    *   **Why it's good:** Gives insight into their DevOps maturity, risk management, and development velocity.
+    *   **A positive answer might include:** CI/CD pipelines, automated testing (unit, integration, E2E), staged rollouts (canary, blue/green), monitoring and alerting, and a reasonable deployment frequency that balances speed with stability.
+
+7.  **Question:** "How does the team/company stay up-to-date with new technologies and encourage innovation or experimentation?"
+    *   **Why it's good:** Shows your interest in growth and modern practices.
+    *   **A positive answer might include:** Dedicated time for R&D (e.g., "hack days," innovation sprints), support for attending conferences/workshops, internal tech talks, a culture that allows for trying new tools or approaches on non-critical projects.
+
+---
+
+**About Company Culture & Growth:**
+
+8.  **Question:** "What do *you* enjoy most about working here, and what aspects of the company culture contribute to that?" (Best asked to someone who seems genuinely happy).
+    *   **Why it's good:** A more personal question that can elicit genuine insights into the work environment.
+    *   **A positive answer might include:** Enthusiasm about the mission, the people, challenging work, work-life balance, learning opportunities, or a supportive management style.
+
+9.  **Question:** "How does the company support the professional growth and learning of its engineers? Are there opportunities for mentorship, career pathing, or taking on new responsibilities?"
+    *   **Why it's good:** Shows you're looking for a place to grow your career, not just a job.
+    *   **A positive answer might include:** Formal or informal mentorship programs, clear career ladders, budget for training/certifications, opportunities to move between teams or projects, and examples of engineers who have grown within the company.
+
+10. **Question:** (If applicable to the product/company) "How does the team gather and incorporate user feedback into the development process?"
+    *   **Why it's good:** Shows you care about the end-user and building impactful products.
+    *   **A positive answer might include:** Processes for collecting feedback (analytics, surveys, user interviews), involving engineers in understanding user needs, and iterative development based on feedback.
+
+---
+
+**About "What's Next":**
+
+11. **Question:** "What are the next steps in the interview process, and what is the anticipated timeline for making a decision?"
+    *   **Why it's good:** Practical, shows you're organized and interested in moving forward.
+    *   **A positive answer might include:** A clear outline of subsequent rounds (if any), who you'll be meeting, and an estimated timeframe for when you can expect to hear back.
+
+**Tips for Asking Your Questions:**
+
+*   **Listen carefully** to the interviewer throughout the interview; some of your questions might be answered organically.
+*   **Prioritize:** You likely won't have time for all of them. Pick the ones most critical to your decision-making.
+*   **Be genuinely curious:** Don't just ask to check a box.
+*   **Ask follow-up questions** if their answer sparks further curiosity.
+*   **Avoid asking about salary/benefits** in the very first interview unless the interviewer brings it up. Save this for later stages or when an offer is imminent.
+*   **Always thank them** for their time and for answering your questions.
+
+Good luck!
+***
 Okay, here are potential interview questions based on the information you provided, along with strong sample answers tailored to your profile. The goal is to anticipate what an interviewer might ask to validate your experience and skills.
 
 **Key Interviewing Tip:** Remember the **STAR** method (Situation, Task, Action, Result) when answering behavioral or experience-based questions. Even if not explicitly asked, framing your answers this way adds structure and impact.
@@ -6874,411 +6960,4 @@ Please implement encode and decode
              }
 
              int.TryParse(s.Substring(i, j-i), out var len);
-             j++;
-             res.Add(s.Substring(j, len));
-             i = j + len;
-          }
-
-          return res;
-       }
-    }
-
-### [Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/)
-Given an unsorted array of integers nums, return the length of the longest consecutive elements sequence.
-
-You must write an algorithm that runs in O(n) time.
-***
-    public class Solution {
-        public int LongestConsecutive(int[] nums) {
-            if (nums.Length < 2) return nums.Length;
-        
-            var set = new HashSet<int>(nums);
-            var longest = 0;
-            foreach (var n in set)
-            {
-                if (!set.Contains(n-1))
-                {
-                    var length = 0;
-                    while (set.Contains(n+length))
-                    {
-                        length++;
-                        longest = Math.Max(longest, length);
-                    }
-                }
-            }
-        
-            return longest;
-        }
-    }
-
-
-## 2. Two Pointers
-
-### [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/)
-A phrase is a palindrome if, after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters, it reads the same forward and backward. Alphanumeric characters include letters and numbers.
-
-Given a string s, return true if it is a palindrome, or false otherwise.
-
-1. Reverse String
-Time complexity: O(n)
-Space complexity: O(n)
-***
-    public class Solution {
-        public bool IsPalindrome(string s) {
-            string newStr = "";
-            foreach (char c in s) {
-                if (char.IsLetterOrDigit(c)) {
-                    newStr += char.ToLower(c);
-                }
-            }
-            return newStr == new string(newStr.Reverse().ToArray());
-        }
-    }
-
-2. Two Pointers
-***
-    public class Solution {
-        public bool IsPalindrome(string s) {
-            int l = 0, r = s.Length - 1;
-
-            while (l < r) {
-                while (l < r && !AlphaNum(s[l])) {
-                    l++;
-                }
-                while (r > l && !AlphaNum(s[r])) {
-                    r--;
-                }
-                if (char.ToLower(s[l]) != char.ToLower(s[r])) {
-                    return false;
-                }
-                l++; r--;
-            }
-            return true;
-        }
-
-        public bool AlphaNum(char c) {
-            return (c >= 'A' && c <= 'Z' || 
-                    c >= 'a' && c <= 'z' || 
-                    c >= '0' && c <= '9');
-        }
-    }
-
-### [3Sum](https://leetcode.com/problems/3sum/)
-Given an integer array nums, return all the triplets [nums[i], nums[j], nums[k]] such that i != j, i != k, and j != k, and nums[i] + nums[j] + nums[k] == 0.
-
-Notice that the solution set must not contain duplicate triplets.
-***
-    public class Solution {
-        public IList<IList<int>> ThreeSum(int[] nums) {
-            List<IList<int>> res = new List<IList<int>>();
-            int left, right;
-            Array.Sort(nums);
-        
-            for(int i = 0; i < nums.Length; i++){
-                if(i > 0 && nums[i] == nums[i-1]){
-                    continue;
-                }
-            
-                left = i+1;
-                right = nums.Length-1;
-            
-                while(left < right){
-                    if(nums[i] + nums[left] + nums[right] > 0){
-                        right--;                    
-                    }else if(nums[i] + nums[left] + nums[right] < 0){
-                        left++;
-                    }else {
-                        res.Add(new List<int> {nums[i], nums[left], nums[right]});
-                        left++;
-                        while(nums[left] == nums[left-1] && left < right){
-                            left++;
-                        }
-                    }
-                }
-            }
-            return res;
-        }
-    }
-
-### [Container With Most Water](https://leetcode.com/problems/container-with-most-water/)
-You are given an integer array height of length n. There are n vertical lines drawn such that the two endpoints of the ith line are (i, 0) and (i, height[i]).
-
-Find two lines that together with the x-axis form a container, such that the container contains the most water.
-
-Return the maximum amount of water a container can store.
-
-Notice that you may not slant the container.
-***
-    public class Solution {
-        public int MaxArea(int[] height) {
-            int res = 0, area = 0, left = 0, right = height.Length-1;
-        
-            while (left < right){
-           
-                area = (Math.Min(height[left], height[right])) * (right - left);
-                res = Math.Max(area, res);
-            
-                if(height[left] < height[right]){
-                    left++;
-                }else{
-                    right--;
-                }
-            
-            }
-            return res;
-        }
-    }
-
-
-## 3 Sliding Window
-### [Best Time to Buy And Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)
-You are given an array prices where prices[i] is the price of a given stock on the ith day.
-
-You want to maximize your profit by choosing a single day to buy one stock and choosing a different day in the future to sell that stock.
-
-Return the maximum profit you can achieve from this transaction. If you cannot achieve any profit, return 0.
-
-***
-
-    public class Solution {
-        public int MaxProfit(int[] prices) {
-            int maxProfit = 0;
-            int minPrice = prices[0];
-
-            for (int i = 1; i < prices.Length; i++) {
-                int currPrice = prices[i];
-                minPrice = Math.Min(minPrice, currPrice);
-                maxProfit = Math.Max(maxProfit, currPrice - minPrice);
-            }
-            return maxProfit;
-        }
-    }
-
-### [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)
-Longest Substring Without Repeating Characters
-https://leetcode.com/problems/longest-substring-without-repeating-characters/
-
-Given a string s, find the length of the longest substring without repeating characters.
-***
-
-    public class Solution {
-        public int LengthOfLongestSubstring(string s) {
-            int leftPointer = 0, rightPointer = 0, maxLength = 0;
-            HashSet<int> chars = new HashSet<int>();
-
-            while (rightPointer < s.Length) {
-                char currChar = s[rightPointer];
-                if (chars.Contains(currChar)) { // Move left pointer until all duplicate chars removed
-                    chars.Remove(s[leftPointer]);
-                    leftPointer++;
-                } else {
-                    chars.Add(currChar);
-                    maxLength = Math.Max(maxLength, rightPointer - leftPointer + 1);
-                    rightPointer++;
-                }
-            }
-            return maxLength;
-        }
-    }
-
-### [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/)
-You are given a string s and an integer k. You can choose any character of the string and change it to any other uppercase English character. You can perform this operation at most k times.
-
-Return the length of the longest substring containing the same letter you can get after performing the above operations.
-***
-    public class Solution {
-        public int CharacterReplacement(string s, int k) {
-            int left = 0, maxLength = 0;
-            int mostFrequentLetterCount = 0; // Count of most frequent letter in the window
-            int[] charCounts = new int[26]; // Counts per letter
-
-            for (int right = 0; right < s.Length; right++) {
-                charCounts[s[right] - 'A']++;
-                mostFrequentLetterCount = Math.Max(mostFrequentLetterCount, charCounts[s[right] - 'A']);
-
-                int lettersToChange = (right - left + 1) - mostFrequentLetterCount;
-                if (lettersToChange > k) { // Window is invalid, decrease char count and move left pointer
-                    charCounts[s[left] - 'A']--;
-                    left++;
-                }
-
-                maxLength = Math.Max(maxLength, (right - left + 1));
-            }
-            return maxLength;
-        }
-    }
-
-### [Minimum Window Substring](https://leetcode.com/problems/minimum-window-substring/)
-Given two strings s and t of lengths m and n respectively, return the minimum window substring of s such that every character in t (including duplicates) is included in the window. If there is no such substring, return the empty string "".
-
-The testcases will be generated such that the answer is unique.
-***
-    public class Solution
-    {
-
-        public string MinWindow(string s, string t)
-
-        {
-            if (string.IsNullOrEmpty(t)) return string.Empty;
-
-            var countT = new Dictionary<char, int>();
-            var window = new Dictionary<char, int>();
-
-            foreach (var c in t)
-            {
-                AddCharToDictionary(c, countT);
-            }
-
-            var have = 0;
-            var need = countT.Count;
-            var left = 0;
-            var res = new[] { -1, -1 };
-            var resultLength = int.MaxValue;
-            for (var right = 0; right < s.Length; right++)
-            {
-                var c = s[right];
-                AddCharToDictionary(c, window);
-
-                if (countT.ContainsKey(c) && window[c] == countT[c]) have++;
-
-                while (have == need)
-                {
-                    // update our result
-                    var windowSize = right - left + 1;
-                    if (windowSize < resultLength)
-                    {
-                        res = new[] { left, right };
-                        resultLength = windowSize;
-                    }
-
-                    // pop from the left of our window
-                    window[s[left]]--;
-                    if (countT.ContainsKey(s[left]) && window[s[left]] < countT[s[left]])
-                    {
-                        have--;
-                    }
-
-                    left++;
-                }
-            }
-
-            return resultLength == int.MaxValue
-               ? string.Empty
-               : s.Substring(res[0], res[1] - res[0] + 1);
-        }
-
-        private void AddCharToDictionary(char c, IDictionary<char, int> dict)
-        {
-            if (dict.ContainsKey(c)) dict[c]++;
-            else dict.Add(c, 1);
-        }
-    }
-
-## 4. Stack
-
-### [Valid Parentheses](https://leetcode.com/problems/valid-parentheses/)
-Given a string s containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.
-
-An input string is valid if:
-
-Open brackets must be closed by the same type of brackets.
-Open brackets must be closed in the correct order.
-Every close bracket has a corresponding open bracket of the same type.
-***
-    public class Solution {
-        public bool IsValid(string s) {
-            var stack = new Stack<char>();
-            var pairs = new Dictionary<char, char>() {
-                [')'] = '(',
-                [']'] = '[',
-                ['}'] = '{'
-            };
-
-            foreach (char c in s) {
-                if (!pairs.ContainsKey(c)) {
-                    stack.Push(c);
-                } else if (stack.Count == 0 || stack.Pop() != pairs[c]) {
-                    return false;
-                }
-            }
-
-            return stack.Count == 0;
-        }
-    }
-
-## 5. Binary Search
-### [Find Minimum In Rotated Sorted Array](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/)
-Suppose an array of length n sorted in ascending order is rotated between 1 and n times. For example, the array nums = [0,1,2,4,5,6,7] might become:
-
-[4,5,6,7,0,1,2] if it was rotated 4 times.
-[0,1,2,4,5,6,7] if it was rotated 7 times.
-Notice that rotating an array [a[0], a[1], a[2], ..., a[n-1]] 1 time results in the array [a[n-1], a[0], a[1], a[2], ..., a[n-2]].
-
-Given the sorted rotated array nums of unique elements, return the minimum element of this array.
-
-You must write an algorithm that runs in O(log n) time.
-***
-    public class Solution {
-        public int FindMin(int[] nums) {
-            int left = 0, right = nums.Length - 1;
-            while (left <= right) {
-                if (nums[left] <= nums[right]) {
-                    return nums[left];
-                }
-                int mid = (left + right) / 2;
-                if (nums[mid] >= nums[left]) {
-                    left = mid + 1;
-                }
-                else {
-                    right = mid;
-                }
-            }
-            return 0;
-        }
-    }
-
-### [Search In Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/)
-There is an integer array nums sorted in ascending order (with distinct values).
-
-Prior to being passed to your function, nums is possibly rotated at an unknown pivot index k (1 <= k < nums.length) such that the resulting array is [nums[k], nums[k+1], ..., nums[n-1], nums[0], nums[1], ..., nums[k-1]] (0-indexed). For example, [0,1,2,4,5,6,7] might be rotated at pivot index 3 and become [4,5,6,7,0,1,2].
-
-Given the array nums after the possible rotation and an integer target, return the index of target if it is in nums, or -1 if it is not in nums.
-
-You must write an algorithm with O(log n) runtime complexity.
-***
-    public class Solution {
-        public int Search(int[] nums, int target) {
-            int low = 0;
-            int high = nums.Length - 1;
-        
-            while(low <= high) {
-                var mid = (low + high) / 2;
-            
-                if(nums[mid] == target) {
-                    return mid;
-                } else if(nums[low] <= nums[mid]) {
-                    if(target > nums[mid] ||  target < nums[low]) 
-                        low = mid + 1;
-                    else high = mid - 1;
-                } else {
-                    if(target < nums[mid] || target > nums[high]) 
-                        high = mid - 1;
-                    else low = mid + 1;
-                }
-            }
-        
-        
-            return -1;
-        }
-    }
-
-## 6. Linked List
-### [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/)
-Given the head of a singly linked list, reverse the list, and return the reversed list.
-***
-    /**
-     * Definition for singly-linked list.
-     * public class ListNode {
-     *     public int val;
-     *     public ListNode next;
-     *     public ListNode(int val=0, Li
+  

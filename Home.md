@@ -10,6 +10,278 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, this is a great job description to work from. Here’s a set of interview questions and expected answer points tailored for a Senior .NET Developer based on your provided duties and background.
+
+**General Interview Flow:**
+
+1.  **Introduction (5 mins):** Interviewer introduces themselves, the team, and the role. Candidate gives a brief self-introduction.
+2.  **Technical Deep Dive (40-50 mins):** This is where the bulk of the questions below fit.
+3.  **Candidate Questions (5-10 mins):** Allow the candidate to ask questions.
+4.  **Wrap-up (5 mins):** Next steps.
+
+---
+
+**Interview Questions & Expected Answers**
+
+---
+
+**I. .NET / .NET Core Fundamentals & API Development**
+
+**Q1: You're tasked with designing a new set of APIs for a cloud-native application. What are your primary considerations when choosing between .NET Framework and .NET Core for this project today, and why?**
+*   **Expected Answer Focus:**
+    *   **.NET Core:** Clearly the preferred choice for new cloud-native applications.
+    *   **Reasons:** Cross-platform compatibility (Linux containers, etc.), better performance, modularity (smaller deployments), built-in dependency injection, Kestrel web server (lightweight, fast), side-by-side versioning, strong support for microservices and containerization.
+    *   **.NET Framework:** Mention legacy support, specific Windows dependencies (e.g., WCF server-side beyond CoreWCF client, Windows Workflow Foundation if absolutely required) as reasons it *might* be considered, but generally steer towards Core for new development.
+    *   **"Second Nature":** Look for confident, immediate articulation of .NET Core benefits.
+
+**Q2: Describe the middleware pipeline in ASP.NET Core. How have you used custom middleware in past projects?**
+*   **Expected Answer Focus:**
+    *   **Pipeline Concept:** Request delegates forming a chain, each can pass the request to the next or short-circuit. Order matters.
+    *   **Common Middleware:** Authentication, Authorization, Routing, Static Files, Exception Handling.
+    *   **Custom Middleware Examples:**
+        *   Custom logging (request/response details).
+        *   Tenant identification from headers/tokens for multi-tenant SaaS.
+        *   Custom exception handling/formatting.
+        *   API key validation.
+        *   Request transformation.
+    *   **Look for:** Practical examples, not just a definition.
+
+**Q3: Explain the different DI (Dependency Injection) service lifetimes in ASP.NET Core (Singleton, Scoped, Transient) and provide a scenario where each would be appropriate.**
+*   **Expected Answer Focus:**
+    *   **Singleton:** One instance for the entire application lifetime. Good for: configuration objects, logging services, caching services (if thread-safe).
+    *   **Scoped:** One instance per client request (scope). Good for: database contexts (like EF Core `DbContext`), services that need to maintain state within a single request.
+    *   **Transient:** A new instance is created every time it's requested. Good for: lightweight, stateless services.
+    *   **Considerations:** Thread safety for singletons, potential for memory leaks if disposables aren't handled correctly (especially with scoped services resolved from singletons).
+
+---
+
+**II. Architectural Choices & Patterns**
+
+**Q4: When designing an API that needs to perform a potentially long-running operation (e.g., processing a large file, calling multiple downstream services), what architectural patterns would you consider, and why? How does this relate to synchronous vs. asynchronous design?**
+*   **Expected Answer Focus:**
+    *   **Asynchronous Operations are Key:**
+        *   `async/await` within the API controller for I/O-bound tasks to free up request threads.
+        *   **Avoid synchronous blocking:** Explain why this is bad for scalability (thread pool starvation).
+    *   **Patterns for Long-Running Tasks:**
+        *   **Request-Reply (HTTP 202 Accepted):** API immediately returns 202 with a status check URL or job ID. Client polls or uses a callback mechanism.
+        *   **Background Jobs/Workers:** Offload the work to a background service (e.g., Azure Functions, Azure WebJobs, Hangfire, dedicated worker services). The API might queue a message (e.g., Azure Queue Storage, Service Bus).
+        *   **WebSockets/SignalR:** For real-time updates back to the client.
+    *   **Making Smart Choices:** Discuss trade-offs (complexity, client experience, eventual consistency).
+
+**Q5: Can you describe a situation where you chose an asynchronous pattern over a synchronous one, and what benefits it brought? Conversely, are there scenarios where a synchronous approach is still perfectly valid or even preferred in a modern .NET application?**
+*   **Expected Answer Focus:**
+    *   **Async Benefits Example:**
+        *   Improving UI responsiveness in a client application.
+        *   Increasing throughput/scalability in a web API by not blocking threads on I/O operations (database calls, external HTTP calls).
+        *   Mention `async/await` and how it simplifies asynchronous code.
+    *   **Synchronous Validity:**
+        *   CPU-bound operations where true parallelism using `Task.Run` or `Parallel.For/ForEach` might be used (though the API endpoint itself might still be async to call this).
+        *   Very simple, quick operations within a single request that don't involve external I/O.
+        *   Startup tasks or console applications where responsiveness isn't the primary concern.
+        *   **Key:** Understanding that "async all the way" is a good default for I/O, but not a silver bullet for all problems.
+
+**Q6: The job mentions "complex, enterprise-level applications, ideally within a SaaS environment." What are some common architectural challenges you've encountered in such systems, and how did you address them? (e.g., multi-tenancy, scalability, data isolation).**
+*   **Expected Answer Focus:**
+    *   **Multi-tenancy:**
+        *   Strategies: Database-per-tenant, schema-per-tenant, shared database with tenant ID column.
+        *   Implementation: How tenant context is identified and propagated.
+    *   **Scalability:**
+        *   Stateless services for horizontal scaling.
+        *   Caching strategies (distributed cache like Redis).
+        *   Database scaling (read replicas, sharding).
+        *   Asynchronous processing for decoupling.
+    *   **Data Isolation/Security:**
+        *   Ensuring one tenant cannot access another's data.
+        *   Role-based access control (RBAC).
+    *   **Maintainability/Modularity:**
+        *   Microservices, Domain-Driven Design (DDD) concepts.
+        *   Well-defined API contracts.
+    *   **Look for:** Specific examples and solutions, not just listing challenges.
+
+---
+
+**III. Code Quality, Testing, and Database**
+
+**Q7: "Write clean, high-quality code that's unit-tested..." What does "clean code" mean to you as a Senior Developer? And how do you approach unit testing in .NET?**
+*   **Expected Answer Focus:**
+    *   **Clean Code:**
+        *   Readability, maintainability, simplicity.
+        *   Meaningful names (variables, methods, classes).
+        *   Small, focused methods/classes (Single Responsibility Principle).
+        *   DRY (Don't Repeat Yourself).
+        *   Minimal complexity, comments where necessary (explaining *why*, not *what*).
+        *   Consistency in style.
+        *   SOLID principles.
+    *   **Unit Testing:**
+        *   Frameworks: xUnit, NUnit, MSTest.
+        *   Mocking/Stubbing: Moq, NSubstitute.
+        *   AAA pattern (Arrange, Act, Assert).
+        *   Testing public contracts, not private implementation details.
+        *   Focus on business logic and edge cases.
+        *   Code coverage as a metric, but not the sole goal.
+        *   Test data management.
+        *   Integration with CI/CD.
+
+**Q8: You need to design database objects. When would you opt for Entity Framework Core vs. Dapper? When might you still use Stored Procedures?**
+*   **Expected Answer Focus:**
+    *   **EF Core:**
+        *   Pros: Rapid development, LINQ, migrations, change tracking, unit of work pattern. Good for CRUD-heavy applications, complex object graphs.
+        *   Cons: Can generate inefficient SQL if not used carefully, "magic" can hide performance issues, steeper learning curve for advanced scenarios.
+    *   **Dapper:**
+        *   Pros: Performance (close to raw ADO.NET), full control over SQL, lightweight, easy to map results to objects. Good for performance-critical queries, scenarios where SQL is already written or needs fine-tuning.
+        *   Cons: More boilerplate for CRUD, no change tracking, no built-in migrations (requires separate tools).
+    *   **Stored Procedures:**
+        *   Pros: Encapsulate complex business logic in the DB, potentially better performance for very complex operations (if well-written), security (permissions can be granted on SPs).
+        *   Cons: Harder to version control and test, business logic split between app and DB, vendor lock-in, can be harder for application developers to debug.
+        *   **Use Cases:** Complex reports, batch operations, security-sensitive operations where DBAs want control.
+    *   **Look for:** Understanding of trade-offs, not just a preference for one.
+
+---
+
+**IV. RESTful & SOAP Web Services in Azure**
+
+**Q9: Describe the key principles of REST. What makes a web service truly RESTful?**
+*   **Expected Answer Focus:**
+    *   **Client-Server Architecture:** Separation of concerns.
+    *   **Statelessness:** Each request from client to server must contain all info needed to understand the request. No server-side session state dependent on previous requests.
+    *   **Cacheability:** Responses must define themselves as cacheable or not.
+    *   **Layered System:** Client cannot ordinarily tell whether it is connected directly to the end server or an intermediary.
+    *   **Uniform Interface (Crucial):**
+        *   Identification of resources (URIs).
+        *   Manipulation of resources through representations (JSON, XML).
+        *   Self-descriptive messages (Content-Type, custom headers).
+        *   HATEOAS (Hypermedia as the Engine of Application State) - often debated, but good to mention.
+    *   **Use of HTTP Verbs:** GET, POST, PUT, DELETE, PATCH appropriately.
+    *   **Status Codes:** Correct usage (200, 201, 204, 400, 401, 403, 404, 500, etc.).
+
+**Q10: You need to implement both RESTful and SOAP services in Azure. Which Azure services would you typically use for hosting each, and what are some considerations for securing them in Azure?**
+*   **Expected Answer Focus:**
+    *   **Hosting RESTful APIs:**
+        *   **Azure App Service (Web Apps / API Apps):** PaaS, good for typical web APIs, easy deployment, scaling, custom domains, SSL.
+        *   **Azure Functions:** Serverless, event-driven, good for smaller, focused APIs or backend processing. Consumption plan for cost-effectiveness, Premium for VNet integration/no cold starts.
+        *   **Azure Kubernetes Service (AKS):** For containerized microservices, offers maximum control and flexibility but more complex to manage.
+        *   **Azure API Management (APIM):** Sits in front of backend services. Provides a facade, security, policies (rate limiting, quotas, transformation), analytics, developer portal.
+    *   **Hosting SOAP Services:**
+        *   **Azure App Service:** Can host WCF services (using .NET Framework or CoreWCF for .NET Core/.NET 5+).
+        *   **Virtual Machines (IaaS):** If an older system requires full OS control.
+        *   **APIM:** Can also front SOAP services, potentially transforming them or just applying policies.
+    *   **Securing in Azure:**
+        *   **Azure AD / OAuth 2.0 / OpenID Connect:** For user authentication and delegated API authorization.
+        *   **API Keys:** Simpler, for service-to-service auth (often managed via APIM).
+        *   **Managed Identities:** For Azure resources to securely access other Azure resources without credentials in code.
+        *   **Azure Key Vault:** To store secrets, certificates, connection strings.
+        *   **Network Security:** NSGs, VNETs, Private Endpoints, App Service Environment (ASE).
+        *   **WAF (Web Application Firewall):** On Application Gateway or Azure Front Door to protect against common web exploits.
+        *   **TLS/SSL:** Enforce HTTPS.
+
+**Q11: When might you still need to implement or integrate with a SOAP service today, given the prevalence of REST?**
+*   **Expected Answer Focus:**
+    *   **Legacy Systems:** Integrating with existing enterprise systems that only expose SOAP endpoints.
+    *   **Industry Standards:** Some industries (e.g., finance, government) have established standards based on SOAP and WS-* specifications.
+    *   **WS-* Specifications:** If requirements include advanced features like WS-Security, WS-ReliableMessaging, WS-AtomicTransaction, which have more mature and standardized implementations in the SOAP world (though REST has alternatives, they are less standardized across the board).
+    *   **Contract-First Development:** WSDL provides a strong contract.
+
+---
+
+**V. Cloud Computing Concepts (Azure Focus)**
+
+**Q12: Explain the difference between IaaS, PaaS, and SaaS using Azure services as examples. Where do your typical .NET applications/APIs fit in?**
+*   **Expected Answer Focus:**
+    *   **IaaS (Infrastructure as a Service):** You manage OS, middleware, data, app. Azure provides VMs, Storage, Networking.
+        *   *Example:* Azure Virtual Machines.
+    *   **PaaS (Platform as a Service):** You manage app and data. Azure manages OS, middleware, runtime, scaling, infrastructure.
+        *   *Example:* Azure App Service, Azure SQL Database, Azure Functions, Azure Kubernetes Service (can be debated, but often considered PaaS).
+    *   **SaaS (Software as a Service):** You consume the software. Azure provides everything.
+        *   *Example:* Microsoft 365, Dynamics 365. (Candidate might mention *building* a SaaS product on PaaS).
+    *   **.NET Apps/APIs fit:** Mostly PaaS (App Service, Functions, AKS). Sometimes IaaS for specific legacy needs or complex configurations.
+
+**Q13: Describe a scenario where you used Azure Load Balancing. What options are available in Azure, and how did you choose? (e.g., Azure Load Balancer vs. Application Gateway).**
+*   **Expected Answer Focus:**
+    *   **Scenario:** Distributing traffic across multiple instances of a web application/API hosted in App Service (behind an App Gateway) or VMs for high availability and scalability.
+    *   **Azure Load Balancer:**
+        *   Layer 4 (TCP/UDP). Distributes traffic based on IP address and port.
+        *   Regional scope.
+        *   Use cases: Load balancing within a VNet for non-HTTP/S traffic or when Layer 7 features aren't needed.
+    *   **Azure Application Gateway:**
+        *   Layer 7 (HTTP/S). Understands HTTP protocol.
+        *   Features: SSL termination, WAF, URL-based routing, cookie-based session affinity, multi-site hosting.
+        *   Use cases: Public-facing web applications/APIs requiring advanced HTTP routing and security.
+    *   **Azure Front Door:**
+        *   Global Layer 7 load balancing.
+        *   Features: CDN capabilities, WAF, path-based routing, SSL termination, anycast for global presence.
+        *   Use cases: Globally distributed applications requiring high availability, performance, and DDoS protection.
+    *   **Traffic Manager:**
+        *   DNS-based load balancing. Routes traffic to different endpoints based on routing methods (priority, geographic, performance, weighted).
+        *   Use cases: Directing traffic to different regions, failover scenarios.
+    *   **Choice Rationale:** Explain *why* one was chosen over others based on requirements like protocol, scope (regional/global), WAF needs, SSL offload, etc.
+
+**Q14: How have you approached monitoring and diagnosing issues for your .NET applications running in Azure? Which Azure services are key for this?**
+*   **Expected Answer Focus:**
+    *   **Azure Monitor:** The central service.
+        *   **Application Insights:** APM for .NET apps. Tracks requests, dependencies, exceptions, performance counters, custom telemetry. Distributed tracing. Live Metrics.
+        *   **Log Analytics:** For querying logs (App Insights, Azure resource logs, VM logs) using KQL.
+        *   **Metrics:** Platform and application metrics.
+        *   **Alerts:** Setting up alerts based on metrics or log queries.
+    *   **Azure Dashboards:** Visualizing key metrics and logs.
+    *   **App Service Diagnostics:** Built-in tools for App Service troubleshooting (crashes, performance, availability).
+    *   **Kudu:** SCM site for App Services (log streaming, process explorer, diagnostic dumps).
+    *   **Look for:** Experience using these tools to proactively monitor and reactively diagnose problems. Mention of structured logging (e.g., Serilog) sending logs to App Insights.
+
+---
+
+**VI. Leadership, Teamwork & Problem Solving**
+
+**Q15: Describe a time you had to lead a challenging project or a significant feature development. What was your approach, what were the main challenges, and how did you ensure success?**
+*   **Expected Answer Focus (STAR method - Situation, Task, Action, Result):**
+    *   **Leadership Aspects:** Taking ownership, defining scope, breaking down tasks, coordinating with team members, communicating with stakeholders, managing risks, unblocking team members.
+    *   **Challenges:** Technical hurdles, changing requirements, tight deadlines, team conflicts.
+    *   **Success Factors:** Clear communication, proactive problem-solving, adaptability, delegation, fostering collaboration.
+    *   **"Without excessive ego":** Look for humility, crediting the team, focusing on collaborative success.
+
+**Q16: Tell me about a time you had a significant technical disagreement with a colleague. How did you handle it, and what was the outcome?**
+*   **Expected Answer Focus:**
+    *   **Professionalism:** Respectful discussion, active listening.
+    *   **Focus on Technical Merits:** Arguments based on data, experience, pros/cons, not personal opinions.
+    *   **Seeking Common Ground/Compromise:** Willingness to understand other perspectives.
+    *   **Escalation (if necessary):** Knowing when to bring in a tech lead or architect for a decision, but trying to resolve at the peer level first.
+    *   **Outcome:** Whether their view "won" or not, the process should be healthy and lead to the best technical decision for the project. Learning from the experience.
+
+**Q17: Imagine we need to build a scalable URL shortening service (like bit.ly) using .NET Core and Azure. Briefly outline your high-level design. What Azure services would you consider and why? What are potential challenges?**
+*   **Expected Answer Focus (Problem Solving & Design):**
+    *   **Core Functionality:**
+        *   API endpoint to submit a long URL, returns a short code.
+        *   Redirection mechanism: short code in URL -> lookup -> 301/302 redirect to long URL.
+    *   **Azure Services:**
+        *   **API Hosting:** Azure Functions (for simplicity/scalability of endpoints) or App Service.
+        *   **Data Storage (for mappings):**
+            *   Azure Cosmos DB (NoSQL, good for high throughput reads/writes, global distribution, key-value like storage for short code -> long URL).
+            *   Azure Table Storage (simpler key-value, very cost-effective).
+            *   Maybe Azure SQL if relational features are needed for analytics, user accounts etc., but Cosmos/Table better for the core mapping.
+        *   **Short Code Generation:** Algorithm (base62 encoding of a counter, GUID snippet, hash). Consider collision avoidance if not using a global counter.
+        *   **Caching:** Azure Cache for Redis to cache popular short code mappings to reduce DB load and improve redirect speed.
+        *   **(Optional) Analytics:** Azure Stream Analytics, App Insights for tracking clicks.
+    *   **Challenges:**
+        *   **Scalability:** Handling millions of requests for both creation and redirection. (Stateless API, scalable DB, caching).
+        *   **Short Code Uniqueness/Generation:** Ensuring codes are unique and hard to guess.
+        *   **Custom Short Codes:** If users can pick their own.
+        *   **Analytics/Tracking:** How to do this efficiently.
+        *   **Security:** Preventing abuse (malware links).
+    *   **Look for:** Ability to think through components, select appropriate Azure services with justification, and identify potential issues.
+
+---
+
+**Tips for the Interviewer:**
+
+*   **Listen more than you talk.**
+*   **Probe deeper.** If an answer is superficial, ask "Can you give me an example?" or "Why did you choose that approach?"
+*   **Focus on "why" and "how," not just "what."**
+*   **Assess problem-solving skills.** The scenario question is good for this.
+*   **Look for passion and genuine interest.**
+*   **Remember the "no excessive ego" part.** Are they collaborative? Do they talk in "we" terms when appropriate?
+*   **Allow time for candidate questions.** This shows their engagement and what's important to them.
+
+This comprehensive list should give you a very strong basis for evaluating Senior .NET Developer candidates for the described role. Good luck!
+***
 Okay, here's a list of insightful questions an interviewee (you) can ask the interviewer(s) during a software engineering interview. I've also included *why* it's a good question and what a *positive answer might sound like* (though actual answers will vary).
 
 **Key Goals of Your Questions:**
@@ -6738,6 +7010,4 @@ sCounts[s[i]] = 1 + (sCounts.ContainsKey(s[i]) ? sCounts[s[i]] : 0);
 ### [Two Sum](https://leetcode.com/problems/two-sum/)
 Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.
 
-You may assume that each input would have exactly one solution, and you may not use the same element twice.
-
-You can
+You may assume that each input would hav

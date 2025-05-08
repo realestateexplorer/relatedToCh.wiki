@@ -10,6 +10,225 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, here are some interview questions and expected answers related to Azure Cosmos DB, tailored for a Senior .NET Developer.
+
+---
+
+**I. Core Concepts & Fundamentals**
+
+**Q1: In your own words, what is Azure Cosmos DB, and what are its key benefits that make it attractive for cloud-native applications?**
+*   **Expected Answer Focus:**
+    *   **Globally Distributed, Multi-Model Database Service:** Emphasize that it's not just a document DB, but supports multiple data models (SQL/Core, MongoDB API, Cassandra API, Gremlin API, Table API).
+    *   **Key Benefits:**
+        *   **Global Distribution:** Turnkey global distribution, data replication across multiple Azure regions, low-latency access for users worldwide.
+        *   **Elastic Scalability:** Independently and elastically scale throughput (RUs) and storage on demand.
+        *   **Guaranteed Low Latency:** SLA-backed single-digit millisecond latency for reads and writes at the 99th percentile.
+        *   **Multiple Consistency Models:** Offers five well-defined consistency levels (Strong, Bounded Staleness, Session, Consistent Prefix, Eventual) to choose based on application needs (trade-off between consistency, availability, and latency).
+        *   **Schema-Agnostic / Flexible Schema:** No need for schema or index management (though indexing is highly configurable), good for rapidly evolving applications.
+        *   **Comprehensive SLAs:** SLAs for throughput, latency, availability, and consistency.
+        *   **Multiple APIs:** Allows developers to use familiar APIs while leveraging Cosmos DB's backend.
+
+**Q2: Explain what Request Units (RUs) are in Cosmos DB. How do they impact performance and cost?**
+*   **Expected Answer Focus:**
+    *   **Definition:** RUs are the currency for throughput in Cosmos DB. They represent a normalized measure of the resources (CPU, IOPS, memory) required to perform a database operation.
+    *   **Impact on Performance:** The number of RUs provisioned on a container or database dictates the maximum throughput that container/database can handle. If operations exceed provisioned RUs, requests will be rate-limited (HTTP 429).
+    *   **Impact on Cost:** You are billed based on the provisioned RUs per hour (for provisioned throughput mode) or consumed RUs (for serverless mode) and storage.
+    *   **Factors Affecting RU Cost of an Operation:** Item size, number of properties, indexing policy, query complexity, consistency level, script execution (stored procs, triggers).
+    *   **Mention:** Ability to provision at database or container level, autoscale options.
+
+**Q3: Cosmos DB offers multiple APIs (e.g., SQL/Core, MongoDB, Cassandra). Why would you choose one over the other? When is the SQL (Core) API typically the best fit?**
+*   **Expected Answer Focus:**
+    *   **Why Multiple APIs:** To ease migration for applications already using these APIs (e.g., migrating a MongoDB app to Cosmos DB with minimal code changes). To leverage existing skillsets within a team.
+    *   **SQL (Core) API:**
+        *   **Best Fit When:** Building new applications specifically for Cosmos DB, wanting to leverage all native features of Cosmos DB, and preferring a JSON document model with SQL-like querying capabilities.
+        *   Provides the most comprehensive access to all Cosmos DB features (e.g., change feed features, specific indexing, stored procedures in JavaScript).
+    *   **MongoDB API:** Migrating existing MongoDB applications, or for teams with strong MongoDB expertise.
+    *   **Cassandra API:** Migrating existing Cassandra applications, or for teams with strong Cassandra expertise needing a wide-column store.
+    *   **Gremlin API:** For graph database scenarios.
+    *   **Table API:** For applications using Azure Table Storage and needing premium features like global distribution, dedicated throughput, etc.
+
+---
+
+**II. Data Modeling & Partitioning**
+
+**Q4: Explain the concept of partitioning in Cosmos DB. Why is choosing a good partition key so critical? What are the characteristics of a good partition key?**
+*   **Expected Answer Focus:**
+    *   **Partitioning Concept:** Cosmos DB scales by distributing data and throughput across multiple logical and physical partitions. A partition key determines how data is distributed. Each logical partition has a fixed storage limit (currently 20GB).
+    *   **Why Critical:**
+        *   **Scalability:** A good key distributes data and request load evenly, allowing the system to scale horizontally.
+        *   **Performance:** Queries scoped to a single partition key are most efficient. Cross-partition queries are more expensive in terms of RUs and latency.
+        *   **Cost:** Even distribution prevents "hot partitions" which can lead to throttling and the need to over-provision RUs.
+        *   **Transactional Scope:** Transactions (via stored procedures or transactional batch) are scoped to a single logical partition.
+    *   **Characteristics of a Good Partition Key:**
+        *   **High Cardinality:** Many distinct values (e.g., `userId`, `deviceId`, `orderId`).
+        *   **Even Distribution:** Spreads data and requests evenly across partitions. Avoid keys that cause most data/requests to go to a few partitions.
+        *   **Aligns with Query Patterns:** Choose a key that is frequently used in `WHERE` clauses for point reads or queries targeting a subset of data.
+        *   **Not too granular, not too coarse:** Avoid creating too many tiny partitions or too few massive ones (though the 20GB logical partition limit is a key constraint here).
+
+**Q5: You're designing a system for an e-commerce application. You need to store orders. What would you consider for your partition key for the "Orders" container? Discuss potential trade-offs.**
+*   **Expected Answer Focus:**
+    *   **Common Choices & Trade-offs:**
+        *   **`customerId`:**
+            *   *Pros:* Good for queries like "get all orders for a customer." Logical grouping.
+            *   *Cons:* Potential for hot partitions if some customers place vastly more orders than others (e.g., a large business account). The 20GB logical partition limit per customer might be an issue for very large customers.
+        *   **`orderId`:**
+            *   *Pros:* Excellent distribution (high cardinality). Point reads for a specific order are efficient.
+            *   *Cons:* Queries like "get all orders for a customer" become expensive cross-partition queries.
+        *   **`yyyy-MM` (Year-Month of order):**
+            *   *Pros:* Can be good for time-based queries, distributes load over time.
+            *   *Cons:* Can create hot partitions for the current month. Older partitions become cold. Not great for customer-specific queries.
+        *   **Synthetic Key (e.g., `customerId_yyyy-MM`):**
+            *   *Pros:* Can provide a good balance, allowing queries by customer within a time window to be efficient. Helps manage the 20GB limit per `customerId` if spread across months.
+            *   *Cons:* More complex to query if you just have `customerId`.
+    *   **Key Considerations:** The most frequent query patterns, data volume per entity (e.g., per customer), transactional requirements. Mention that there's often no single "perfect" key; it's about understanding trade-offs.
+
+**Q6: How would you model one-to-many and many-to-many relationships in Cosmos DB (using the SQL API / document model)?**
+*   **Expected Answer Focus:**
+    *   **One-to-Many:**
+        *   **Embedding (Denormalization):** Embed the "many" side as an array within the "one" side document (e.g., order items within an order document).
+            *   *Pros:* Reads are fast (one document fetch). Atomic updates to the whole entity.
+            *   *Cons:* Document size limits (2MB). Updating embedded items can be less straightforward if they are frequently modified independently. Data duplication if the "many" items are also top-level entities.
+        *   **Referencing (Normalization):** Store related items in separate containers/documents and use IDs to link them (e.g., `customerId` in the Order document).
+            *   *Pros:* Avoids data duplication. No document size issues for the "many" side.
+            *   *Cons:* Requires multiple queries (joins are client-side or via stored procs) to fetch related data, increasing RUs and latency.
+    *   **Many-to-Many:**
+        *   **Referencing with a Linking Document/Container:** Create a separate container that links entities (e.g., a `StudentCourseLink` container with `studentId` and `courseId`).
+            *   *Pros:* Classic relational approach. Flexible.
+            *   *Cons:* Requires multiple lookups.
+        *   **Embedding with Duplication (Two-Way Referencing/Embedding):** Embed arrays of IDs in both related entities (e.g., Student document has `courseIds` array, Course document has `studentIds` array). Or embed partial data.
+            *   *Pros:* Can optimize for specific query patterns (e.g., get all courses for a student is fast).
+            *   *Cons:* Data duplication, consistency challenges when updating (need to update in two places).
+    *   **Decision Factors:** Query patterns, data update frequency, consistency requirements, data size.
+
+---
+
+**III. Consistency, Performance & Optimization**
+
+**Q7: Cosmos DB offers five consistency levels. Can you name them and briefly describe a scenario where "Session" consistency would be a good choice, and one where "Strong" consistency might be necessary?**
+*   **Expected Answer Focus:**
+    *   **Name the Five Levels (from strongest to weakest):**
+        1.  **Strong:** Linearizable reads. All replicas acknowledge write. Most consistent, highest RU cost, highest latency.
+        2.  **Bounded Staleness:** Reads lag behind writes by a configured time (k) or number of versions (t).
+        3.  **Session:** Guarantees read-your-own-writes, monotonic reads, and monotonic writes *within a client session*. Default level.
+        4.  **Consistent Prefix:** Reads see updates in order, but may not be the absolute latest.
+        5.  **Eventual:** No ordering guarantee for reads; replicas converge over time. Lowest RU cost, lowest latency.
+    *   **Session Consistency Scenario:**
+        *   A typical web application user session. When a user updates their profile, they should immediately see their changes reflected. Other users might see the changes with a slight delay, which is often acceptable. Ensures a consistent experience for the active user.
+    *   **Strong Consistency Scenario:**
+        *   Financial transactions (e.g., stock trading, bank transfers) where all users must see the absolute latest, committed state of data immediately to prevent inconsistencies like double-spending or incorrect balances. Critical operations where data accuracy is paramount and eventual consistency is unacceptable.
+
+**Q8: How can you monitor and optimize RU consumption for your Cosmos DB operations in a .NET application?**
+*   **Expected Answer Focus:**
+    *   **Monitoring:**
+        *   **Azure Portal Metrics:** Monitor total RU consumption, throttled requests (429s), normalized RU consumption.
+        *   **.NET SDK:** The `ResponseMessage` or `ItemResponse` objects contain the `RequestCharge` property for each operation. Log this for analysis.
+        *   **Diagnostic Logs:** Enable diagnostic settings for Cosmos DB to send logs and metrics to Azure Monitor Logs (Log Analytics), Event Hubs, or Storage. Query these logs for high-RU queries.
+        *   **Application Insights:** Can be integrated to track dependency calls to Cosmos DB and their RU cost.
+    *   **Optimization:**
+        *   **Efficient Queries:**
+            *   Use point reads (read item by ID and partition key) whenever possible – most efficient.
+            *   Scope queries to a single partition key if possible.
+            *   Select only necessary properties (`SELECT c.id, c.name FROM c` instead of `SELECT * FROM c`).
+            *   Avoid expensive operators like `JOIN` (client-side), `GROUP BY` on non-partition key fields if possible without specific indexing.
+        *   **Indexing Policy:** Customize the indexing policy. Exclude paths that are not queried. Choose appropriate index types (range, spatial, composite).
+        *   **Data Modeling:** Denormalize data to reduce the need for multiple queries.
+        *   **Partition Key Choice:** A good partition key is fundamental.
+        *   **Batching:** Use `TransactionalBatch` for multiple operations within the same logical partition. For bulk operations, use the .NET SDK's Bulk Executor (v3 SDK) or built-in bulk support.
+        *   **Read from nearest region:** Configure the SDK for multi-region accounts.
+        *   **Appropriate Consistency Level:** Use the weakest consistency level that meets application requirements.
+
+**Q9: What is the Cosmos DB Change Feed, and what are some common use cases for it? How might you consume it from a .NET application?**
+*   **Expected Answer Focus:**
+    *   **Definition:** A persistent, ordered log of changes (creates, updates) to items in a Cosmos DB container. It doesn't record deletes by default (unless using "all versions and deletes" mode, which is in preview).
+    *   **Common Use Cases:**
+        *   **Triggers/Real-time Processing:** Trigger actions when data changes (e.g., send a notification, update an aggregate view).
+        *   **Data Movement/Synchronization:** Replicate data to a secondary data store (e.g., data warehouse, search index like Azure Cognitive Search).
+        *   **Event Sourcing Patterns:** Use the change feed as a source of events.
+        *   **Stream Processing:** Feed changes into stream processing systems like Azure Stream Analytics or Azure Databricks.
+        *   **Auditing:** Log changes for auditing purposes.
+    *   **Consuming from .NET:**
+        *   **Change Feed Processor Library (part of the .NET SDK):** This is the recommended way. It simplifies checkpointing, error handling, and distributing the processing load across multiple consumers (instances of your worker role/function). You implement an `IChangeFeedObserver` or delegate.
+        *   **Azure Functions with Cosmos DB Trigger:** A serverless way to react to changes. The trigger uses the Change Feed Processor library underneath.
+        *   **Manual consumption (less common):** Directly using the SDK to pull changes, but requires manual management of leases and continuation tokens.
+
+---
+
+**IV. SDK & Practical Usage (.NET)**
+
+**Q10: When working with the Cosmos DB .NET SDK (v3 or later), how do you typically initialize the `CosmosClient`? What are some important configuration options to consider?**
+*   **Expected Answer Focus:**
+    *   **Initialization:**
+        *   `CosmosClient client = new CosmosClient(accountEndpoint, accountKey);` (for key-based auth)
+        *   `CosmosClient client = new CosmosClient(accountEndpoint, new DefaultAzureCredential());` (for Azure AD-based auth / Managed Identity – preferred)
+    *   **Important `CosmosClientOptions`:**
+        *   **`ApplicationRegion` / `ApplicationPreferredRegions`:** For multi-region accounts, specifies the preferred region(s) for the client to connect to, reducing latency.
+        *   **`ConnectionMode` (Direct vs. Gateway):**
+            *   **Direct (default & recommended):** Client connects directly to data nodes over TCP. Better performance, fewer hops. Requires more open ports.
+            *   **Gateway:** Client connects via a gateway over HTTPS. Simpler network configuration, but higher latency.
+        *   **`RequestTimeout`:** Overall timeout for a request.
+        *   **`OpenTcpConnectionTimeout`:** Timeout for opening direct mode TCP connections.
+        *   **`MaxRetryAttemptsOnThrottledRequests` / `MaxRetryWaitTimeInSeconds`:** Configure SDK client-side retry behavior for 429s (throttling).
+        *   **`SerializerOptions` / `Serializer`:** Customize JSON serialization/deserialization if needed (e.g., custom converters, naming policies).
+        *   **`EnableContentResponseOnWrite`:** By default, for write operations (Create, Upsert, Replace, Delete), the SDK doesn't return the resource body to save RUs and bandwidth. Set to `true` if you need the item back.
+    *   **Best Practice:** `CosmosClient` should be a singleton for the application lifetime to manage connections efficiently.
+
+**Q11: How should you handle potential `CosmosException`s, particularly rate-limiting (HTTP 429), when using the .NET SDK?**
+*   **Expected Answer Focus:**
+    *   **General Exception Handling:** Use `try-catch (CosmosException ex)` blocks.
+    *   **Rate-Limiting (HTTP 429 - TooManyRequests):**
+        *   **SDK Built-in Retries:** The .NET SDK has built-in retry logic for 429s. This is often sufficient for transient throttling. The `MaxRetryAttemptsOnThrottledRequests` and `MaxRetryWaitTimeInSeconds` in `CosmosClientOptions` control this.
+        *   **Examine `RetryAfter` Header:** If a 429 still escapes the SDK's retries, the `CosmosException` will have a `RetryAfter` property (a `TimeSpan`). The application should wait for this duration before retrying the operation.
+        *   **Logging & Monitoring:** Log 429s to understand when and why they occur. Monitor RU consumption and provisioned RUs.
+        *   **Strategies for Persistent Throttling:**
+            *   Increase provisioned RUs (manually or via autoscale).
+            *   Optimize queries/operations to consume fewer RUs.
+            *   Implement a queue-based leveling mechanism (e.g., send requests to an Azure Queue, then process them at a controlled rate).
+    *   **Other Common Status Codes in `CosmosException`:**
+        *   `HttpStatusCode.NotFound (404)`: Item or resource doesn't exist.
+        *   `HttpStatusCode.Conflict (409)`: Attempting to create an item that already exists (with the same ID).
+        *   `HttpStatusCode.PreconditionFailed (412)`: ETag mismatch during an optimistic concurrency update.
+        *   `HttpStatusCode.BadRequest (400)`: Malformed request or invalid input.
+
+---
+
+**V. Scenario-Based & Design Choices**
+
+**Q12: You have a globally distributed application with users in North America, Europe, and Asia. You need to provide low-latency reads and writes for all users. How would you configure Cosmos DB, and what are the key considerations for your .NET application?**
+*   **Expected Answer Focus:**
+    *   **Cosmos DB Configuration:**
+        *   **Enable Global Distribution:** Replicate the Cosmos DB account to regions in North America, Europe, and Asia.
+        *   **Enable Multi-Region Writes (Multi-Master):** This allows writes to occur in any region and be replicated to others, providing low-latency writes for all users.
+        *   **Conflict Resolution Policy:** If using multi-region writes, define a conflict resolution policy (e.g., Last Write Wins based on a timestamp property, or a custom stored procedure).
+    *   **.NET Application Considerations:**
+        *   **SDK Configuration (`CosmosClientOptions`):**
+            *   Set `ApplicationPreferredRegions` to an ordered list of regions, typically starting with the region closest to the application instance. The SDK will try to connect to the first available region in the list.
+            *   Alternatively, if deploying application instances regionally, set `ApplicationRegion` to the current region of that instance.
+        *   **Data Modeling for Conflicts:** If using LWW, ensure a reliable timestamp property is part of your data model.
+        *   **Consistency Level:** Consider the impact of multi-region writes on consistency. Strong consistency is not available with multi-region writes (it becomes strong *within a region* but eventual across regions for writes not originating there). Session or Bounded Staleness are common choices.
+        *   **Testing:** Test failover scenarios and latency from different geographical locations.
+
+**Q13: When would you choose Azure Cosmos DB over Azure SQL Database for a new project, and vice-versa?**
+*   **Expected Answer Focus:**
+    *   **Choose Azure Cosmos DB when:**
+        *   **Global distribution with low latency reads/writes** is a primary requirement.
+        *   **Massive scale (both throughput and storage)** that might be challenging or expensive for relational DBs.
+        *   **Flexible schema / schema-agnostic needs:** Rapidly evolving data models, diverse data types.
+        *   **High write throughput needs.**
+        *   **Need for multiple data models** (e.g., document, graph) under one service.
+        *   **Integration with other Azure serverless/PaaS services** (e.g., Change Feed with Azure Functions).
+    *   **Choose Azure SQL Database when:**
+        *   **Strong relational integrity is paramount:** Complex relationships, foreign keys, ACID transactions across multiple tables.
+        *   **Mature relational tooling and existing skillsets** are heavily relied upon.
+        *   **Queries require complex joins, aggregations across different entities** that are more naturally handled by SQL.
+        *   **Fixed or well-defined schema.**
+        *   **Legacy systems or applications** built for relational databases.
+        *   **Cost might be lower for smaller scale applications** with predictable, lower throughput needs and no global distribution requirement.
+    *   **It's not always an either/or:** Some solutions might use both (polyglot persistence), e.g., Cosmos DB for high-volume operational data and Azure SQL for reporting or more structured relational data.
+
+---
+
+These questions cover a good range from fundamentals to practical application and design choices, which should help assess a Senior .NET Developer's understanding and experience with Azure Cosmos DB.
+***
 Okay, this is a great job description to work from. Here’s a set of interview questions and expected answer points tailored for a Senior .NET Developer based on your provided duties and background.
 
 **General Interview Flow:**
@@ -6300,714 +6519,4 @@ Copy the code
     using System.Net.Http;
     using System.Threading.Tasks;
 
-    public class CodilityTest
-    {
-        private static readonly HttpClient client = new HttpClient();
-
-        public async Task<string> GetWeatherAsync()
-        {
-            HttpResponseMessage response = await client.GetAsync("http://localhost:5000/weather");
-            response.EnsureSuccessStatusCode();
-            string responseBody = await response.Content.ReadAsStringAsync();
-            return responseBody;
-        }
-
-        public void RunTest()
-        {
-            var weatherTask = GetWeatherAsync();
-            weatherTask.Wait();
-            string weatherData = weatherTask.Result;
-            Console.WriteLine($"Weather Data: {weatherData}");
-        }
-    }
-
-Step 3: Run the Application
-
-To run this application:
-
-Ensure you have the .NET SDK installed.
-Create a new ASP.NET Core project and replace the Startup.cs and WeatherForecastController.cs files with the code provided.
-Create a new console application for the Codility test and add the CodilityTest class.
-Run the API project and ensure it is listening on http://localhost:5000.
-Run the console application to see the test in action.
-
-This example demonstrates a simple API and a test function that interacts with it. You can expand this by adding more complex logic and additional endpoints as needed.
-
-***
-    // Define an interface
-    public interface IVehicle
-    {
-        string Brand { get; }
-        int Speed { get; }
-        void Drive();
-    }
-
-    // Implement the interface in a class
-    public class Car : IVehicle
-    {
-        public string Brand { get; private set; }
-        public int Speed { get; private set; }
-
-        // Constructor
-        public Car(string brand, int speed)
-        {
-            Brand = brand;
-            Speed = speed;
-        }
-
-        // Implementing the interface method
-        public void Drive()
-        {
-            Console.WriteLine($"The {Brand} car is driving at {Speed} km/h.");
-        }
-    }
-
-    // Example usage
-    class Program
-    {
-        static void Main()
-        {
-            IVehicle myCar = new Car("Toyota", 100);
-            myCar.Drive();
-        }
-    }
-
-We'll now implement a while loop to traverse the matrix. This loop will continue until we have covered all the cells in the matrix. As we "visit" each cell, we'll add the value in the cell to our array.
-***
-    class Solution {
-        public static int[] ColumnTraverse(int[,] matrix) {
-            int rows = matrix.GetLength(0);
-            int cols = matrix.GetLength(1);
-            string direction = "up";
-            int row = rows - 1;
-            int col = cols - 1;
-            int[] output = new int[rows * cols];
-            int index = 0;
-
-            while (index < rows * cols) {
-                output[index++] = matrix[row, col];
-
-                if (direction == "up") {
-                    if (row - 1 < 0) {
-                        direction = "down";
-                        col -= 1;
-                    } else {
-                        row -= 1;
-                    }
-                } else {
-                    if (row + 1 == rows) {
-                        direction = "up";
-                        col -= 1;
-                    } else {
-                        row += 1;
-                    }
-                }
-            }
-
-            return output;
-        }
-
-        public static void Main(string[] args) {
-            int[,] matrix = {
-                {1, 2, 3, 4},
-                {5, 6, 7, 8},
-                {9, 10, 11, 12}
-            };
-
-            int[] result = ColumnTraverse(matrix);
-            foreach (int num in result) {
-                Console.Write(num + " ");
-            }
-        }
-    }
-Here's how we can implement this reverse traversal:
-***
-    class Solution {
-        public static int[] ReverseTraverse(int[,] matrix) {
-            int rows = matrix.GetLength(0);
-            int cols = matrix.GetLength(1);
-            int[] output = new int[rows * cols];
-            int index = 0;
-
-            for (int row = rows - 1; row >= 0; --row) {
-                for (int col = cols - 1; col >= 0; --col) {
-                    output[index++] = matrix[row, col];
-                }
-            }
-
-            return output;
-        }
-
-        public static void Main(string[] args) {
-            int[,] matrix = {
-                {1, 2, 3, 4},
-                {5, 6, 7, 8},
-                {9, 10, 11, 12}
-            };
-
-            int[] result = ReverseTraverse(matrix);
-            foreach (int num in result) {
-                Console.Write(num + " ");
-            }
-        }
-    }
-***
-    using System;
-    using System.Collections.Generic;
-
-    class Program {
-        public static void Main(string[] args) {
-            int[,] library = {
-                {1, 3, 5, 7},
-                {2, 4, 6, 8},
-                {9, 11, 13, 15}
-            };
-
-            int row = library.GetLength(0) - 1;
-            int col = library.GetLength(1) - 1;
-            bool goingUp = true;
-
-            List<int> result = new List<int>();
-
-            while (col >= 0) {
-                result.Add(library[row, col]);
-                if (goingUp) {
-                    if (row == 0) {
-                        goingUp = false;
-                        col -= 1;
-                    } else {
-                        row -= 1;
-                    }
-                } else {
-                    if (row == library.GetLength(0) - 1) {
-                        goingUp = true;
-                        col -= 1;
-                    } else {
-                        row += 1;
-                    }
-                }
-            }
-
-            foreach (int num in result) {
-                Console.Write(num + " ");
-            }
-        }
-    }
-transposing the matrix. For every element in the original matrix, we want to move it from the ith row and jth column to the jth row and ith column of the transposed matrix. A straightforward nested for-loop can effortlessly execute this swap for all elements of the matrix.
-***
-    class Solution {
-
-        public static int[,] TransformMatrix(int[,] matrix) {
-            int rows = matrix.GetLength(0);
-            int cols = matrix.GetLength(1);
-            int[,] result = new int[cols, rows];
-
-            for (int i = 0; i < rows; ++i) {
-                for (int j = 0; j < cols; ++j) {
-                    result[j, i] = matrix[i, j];
-                }
-            }
-            return result;
-        }
-
-        public static void Main(string[] args) {
-            // Initial matrix (2D array)
-            int[,] matrix = {
-                {1, 2, 3},
-                {4, 5, 6}
-            };
-
-            // Call our function on the matrix and output the result
-            int[,] transposed = TransformMatrix(matrix);
-            for (int i = 0; i < transposed.GetLength(0); ++i) {
-                for (int j = 0; j < transposed.GetLength(1); ++j) {
-                    Console.Write(transposed[i, j] + " ");
-                }
-                Console.WriteLine();
-            }
-        }
-    }
-reflecting the original matrix over its secondary diagonal
-***
-    using System;
-
-    class Program {
-
-        public static int[,] ReflectOverSecondaryDiagonal(int[,] matrix) {
-            int size = matrix.GetLength(0);
-            int[,] newMatrix = new int[size, size];
-            for (int i = 0; i < size; ++i) {
-                // TODO: Complete the code to obtain the reflected square matrix in newMatrix.
-                for (int j = 0; j < size ; ++j) {
-                    newMatrix[i, j] = matrix[size-1-j, size-i-1];
-                    newMatrix[size-1-j, size-i-1] = matrix[i, j];
-            
-                }
-            
-            }
-            return newMatrix;
-        }
-
-        public static void Main(string[] args) {
-            // Example square matrix to reflect over the secondary diagonal
-            int[,] squareMatrix = {
-                {1, 2, 3},
-                {4, 5, 6},
-                {7, 8, 9}
-            };
-
-            // TODO: Call the function on squareMatrix and store the result in transformedMatrix.
-            // Print the transformed matrix.
-            int[,] transformedMatrix = ReflectOverSecondaryDiagonal(squareMatrix);
-            for (int i = 0; i < transformedMatrix.GetLength(0); ++i) {
-                for (int j = 0; j <transformedMatrix.GetLength(1); ++j) {
-                    Console.Write(transformedMatrix[i, j] + " ");
-                }
-                Console.WriteLine();
-            }
-        
-        }
-    }
-***
-     public static void Main()
-        {
-            int N = 10;
-            for (int i =0; i <N; i++)
-            {
-            for (int j =0; j < N-i-1; j++)
-            Console.Write(" ");
-            for (int k=0; k < (2*i+1); k++)
-            Console.Write("*");  
-            Console.WriteLine();  
-            }
-        
-        
-        }
-***
-    using System.Collections.Generic;
-    using System.Linq;
-    using System;
-
-    namespace Container
-    {
-      public class Container: IContainer
-      {
-       private List<int> numbers;
-        public Container()
-        {
-          // write your code here
-          numbers = new List<int>();
-        }
-
-        public void Add(int value)
-        {
-          // write your code here
-          numbers.Add(value);
-          Console.Writeline(numbers)      
-        }
-
-        public bool Delete(int value)
-        {
-          if(numbers.Contains(value)){
-            return numbers.Remove(value);
-          }
-          // write your code here
-          else
-            return false;
-        }
-
-        public int GetMedian()
-        {
-          // write your code here
-          if(numbers.Count == 0) {
-            throw new Exception("Empty");
-          }
-          numbers.Sort();
-          int mid = numbers.Count/2;
-          return numbers[mid];
-          //return 0;
-        }
-      }
-    }
-***
-    <div class="container">
-        <button id = "incrementButton">
-            Click Me!
-        </button>
-        <div class="counter">
-            <span class="counter-label">Times Clicked:</span>
-            <span class="counter-value" id = "counter">0</span>
-        </div>
-    </div>
-    <script>
-        let count = 0;
-        function increaseCounter(){
-            count++;
-            document.getElementById("counter").innerText = count;
-        }
-        document.addEventListener("DOMContentLoaded", function() {
-            document.getElementById("incrementButton").addEventListener("click", increaseCounter)
-        })
-    </script>
-
-***
-    using System.Collections.Generic;
-    using System;
-    namespace Solution
-    {
-      public class IntegerContainer : IntegerContainerBase
-      {
-        private List<int> numbers = new List<int>();
-
-      // TODO: implement interface methods here
-        public override int Add(int value) {
-      
-          numbers.Add(value);
-          Console.WriteLine($"Add value {value}");
-          Console.WriteLine($"Add {numbers.Count}");
-          return numbers.Count;
-         }
-     
-         public override bool Delete(int value) {
-          Console.WriteLine($"Delete value {value}");
-          Console.WriteLine($"Delete {numbers.Count}");
-          return numbers.Remove(value);
-         }
-      }
-    }
-***
-    using System.Collections.Generic;
-    using System;
-    namespace Solution
-    {
-      public class IntegerContainer : IntegerContainerBase
-      {
-        private List<int> numbers = new List<int>();
-
-      // TODO: implement interface methods here
-        public override int Add(int value) {
-  
-          numbers.Add(value);
-          Console.WriteLine($"Add value {value}");
-          Console.WriteLine($"Add {numbers.Count}");
-          return numbers.Count;
-         }
- 
-         public override bool Delete(int value) {
-          Console.WriteLine($"Delete value {value}");
-          Console.WriteLine($"Delete {numbers.Count}");
-          return numbers.Remove(value);
-         }
-     
-         public override int? GetMedian() {
-          // default implementation
-          numbers.Sort();
-      
-          Console.WriteLine($"GetMedian count {numbers.Count}");
-          foreach(var item in numbers) {
-            Console.WriteLine($"GetMedian numbers {item}");
-          }
-          int mid;
-          if(numbers.Count != 0) {
-            if (numbers.Count % 2 !=0)
-            mid = numbers.Count/2;
-            else 
-            mid = numbers.Count/2 -1;
-            Console.WriteLine($"GetMedian mid {mid}");
-            return numbers[mid];
-          }
-      
-          else {
-            Console.WriteLine($"GetMedian mid {null}");
-            return null;
-          }
-      
-        }
-      }
-    }
-
-***
-        //using System;
-    //using System.Collections.Generic;
-
-    //private HashSet<int> container = new HashSet<int>();
-
-    string[] solution(string[][] queries) {
-
-        //IntegerContainer container = new IntegerContainer();
-            //HashSet<int> container = new HashSet<int>();
-            List<int> container = new List<int>();
-            List<string> results = new List<string>();
-
-            foreach (var query in queries)
-            {
-                string command = query[0];
-                string value = query[1];
-            
-                //Console.WriteLine($"{command} {value}");
-                //foreach (var item in results) {
-                    //Console.WriteLine($"{item}");
-                //}
-
-                if (command == "ADD") {
-                    container.Add(int.Parse(value));
-                    results.Add("");
-                }
-                else if (command == "REMOVE") {
-                    var tmp = container.Remove(int.Parse(value));
-                    results.Add(tmp ? "true" : "false");
-                }    
-                else if (command == "GET_NEXT") {
-                    container.Sort();
-                    string found = "";
-                    foreach(var item in container){
-                        if(item > int.Parse(value)){
-                            found = item.ToString();
-                            break;
-                        }
-                    }
-                    results.Add(found);
-                }
-                else if (command == "EXISTS") {
-                    results.Add(container.Contains(int.Parse(value)) ? "true" : "false");
-                }
-                //foreach (var item in results) {
-                  //  Console.WriteLine($"{item}");
-                //}
-            }
-        
-            foreach (var item in results) {
-                    Console.WriteLine($"{item}");
-                }
-
-            return results.ToArray();
-    }
-***
-    function solution(line) {
-      var atLeastOneDigit = false;
-      if (line[line.length - 1] === '#') {
-        var i = 0;
-        var base = 0;
-        while (i < line.length - 1 && '0' <= line[i] && line[i] <= '9') {
-                base = base * 10 + (line.charCodeAt(i) - '0'.charCodeAt(0));
-                i++;
-            }
-        if (base < 2 || base > 16) {
-          return false;
-        }
-        i++;
-        while (i < line.length - 1) {
-          if (line[i] !== '_') {
-            var digit = -1;
-            if ('a' <= line[i] && line[i] <= 'f') {
-              digit = line.charCodeAt(i) - 'a'.charCodeAt(0) + 10;
-            }
-            if ('A' <= line[i] && line[i] <= 'F') {
-              digit = line.charCodeAt(i) - 'A'.charCodeAt(0) + 10;
-            }
-            if ('0' <= line[i] && line[i] <= '9') {
-              digit = line.charCodeAt(i) - '0'.charCodeAt(0);
-            }
-            if (0 <= digit && digit < base) {
-              atLeastOneDigit = true;
-            }
-            else {
-              return false;
-            }
-          }
-          i++;
-        }
-      }
-      else {
-        for (var i = 0; i < line.length; i++) {
-          if (line[i] !== '_') {
-            if ('0' <= line[i] && line[i] <= '9') {
-              atLeastOneDigit = true;
-            }
-            else {
-              return false;
-            }
-          }
-        }
-      }
-      return atLeastOneDigit;
-    }
-***
-    int solution(int n) {
-        string nSt = n.ToString();
-        int sum =0;
-        foreach(char c in nSt){
-            Console.WriteLine(c.ToString(), sum);
-            sum += int.Parse(c.ToString());
-        }
-        return sum;
-    }
-***
-    int[] solution(int[] heights) {
-    
-        List<int> highlightOrder = new List<int>();
-        var heightsL = heights.ToList<int>();
-    
-        foreach (var item in heightsL)
-        {
-            List<int> highlights = GetHighlights(item);
-            //foraech (var one in highlights ) {
-                //Console.WriteLine(one);
-            //}
-        
-            if (highlights.Count == 0)
-            break;
-        
-            int minHighlightIndex = highlights[0];
-            for (int i = 1; i < highlights.Count; i++){
-                if(heights[highlights[i]] < heights[minHighlightIndex]){
-                    minHighlightIndex = highlights[i];
-                }
-            }
-            highlightOrder.Add(heights[minHighlightIndex]);
-            heightsL.RemoveAt(minHighlightIndex);
-            //return highlightOrder.ToArray();
-        }
-    //var sorted = heights.Sort();
-        return highlightOrder.ToArray();
-    }
-
-    static List<int> GetHighlights(List<int> heights){
-        List<int> highlights = new List<int>();
-        int n = heights.Count;
-        for(int i=0; i< n; i++){
-            if((i==0 || heights[i] > heights[i-1]) && (i == n-1 || heights[i] > heights[i+1])){
-                highlights.Add(i);
-            }
-        }
-        return highlights;
-    }
-
-## 1. Arrays & Hashing
-
-### [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)
-Given an integer array nums, return true if any value appears at least twice in the array, and return false if every element is distinct.
-***
-BRUT FORCE
-***
-    public class Solution {
-        public bool HasDuplicate(int[] nums) {
-            for (int i = 0; i < nums.Length; i++) {
-                for (int j = i + 1; j < nums.Length; j++) {
-                    if (nums[i] == nums[j]) {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        }
-    }
-
-***
-Sorting
-***
-    public class Solution {
-        public bool HasDuplicate(int[] nums) {
-            Array.Sort(nums);
-            for (int i = 1; i < nums.Length; i++) {
-                if (nums[i] == nums[i - 1]) {
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
-Hash Set
-***
-HashSet<int> set = new HashSet<int>();
-set.Contains(x)
-***
-
-    public class Solution {
-        public bool ContainsDuplicate(int[] nums) {
-            HashSet<int> set = new HashSet<int>();
-        
-            foreach (int x in nums){
-                if (set.Contains(x)) return true;
-                set.Add(x);
-            }
-            return false;
-        }
-    }
-Hash Set Length
-***
-
-    public class Solution {
-         public bool HasDuplicate(int[] nums) {
-             return new HashSet<int>(nums).Count < nums.Length;
-         }
-     }
-
-***
-### [Valid Anagram](https://leetcode.com/problems/valid-anagram/)
-Given two strings s and t, return true if t is an anagram of s, and false otherwise.
-
-An Anagram is a word or phrase formed by rearranging the letters of a different word or phrase, typically using all the original letters exactly once.
-1. Sorting
-***
-    public class Solution {
-        public bool IsAnagram(string s, string t) {
-            if (s.Length != t.Length) {
-                return false;
-            }
-
-            char[] sSort = s.ToCharArray();
-            char[] tSort = t.ToCharArray();
-            Array.Sort(sSort);
-            Array.Sort(tSort);
-            return sSort.SequenceEqual(tSort);
-        }
-    }
-***
-Hash Table
-Dictionary<char, int> sCounts = new Dictionary<char, int>();
-sCounts[s[i]] = 1 + (sCounts.ContainsKey(s[i]) ? sCounts[s[i]] : 0);
-***
-    public class Solution {
-        public bool IsAnagram(string s, string t) {
-           if (s.Length != t.Length) {
-                return false;
-           }
-
-            Dictionary<char, int> countS = new Dictionary<char, int>();
-            Dictionary<char, int> countT = new Dictionary<char, int>();
-            for (int i = 0; i < s.Length; i++) {
-                countS[s[i]] = countS.GetValueOrDefault(s[i], 0) + 1;
-                countT[t[i]] = countT.GetValueOrDefault(t[i], 0) + 1;
-            }
-            return countS.Count == countT.Count && !countS.Except(countT).Any();
-        }
-    }
-
-3. Hash Table (Optimal)
-***
-     public class Solution {
-         public bool IsAnagram(string s, string t) {
-             if (s.Length != t.Length) {
-                 return false;
-             }
-
-             int[] count = new int[26];
-             for (int i = 0; i < s.Length; i++) {
-                 count[s[i] - 'a']++;
-                 count[t[i] - 'a']--;
-             }
-
-             foreach (int val in count) {
-                 if (val != 0) {
-                     return false;
-                 }
-             }
-             return true;
-         }
-     }
-
-### [Two Sum](https://leetcode.com/problems/two-sum/)
-Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.
-
-You may assume that each input would hav
+    publ

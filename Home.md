@@ -10,6 +10,138 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, here's a comprehensive list of SSRS (SQL Server Reporting Services) job interview questions, categorized for clarity. I'll include what the interviewer is likely looking for in your answers.
+
+**I. SSRS Fundamentals & Concepts**
+
+1.  **What is SSRS? Why is it used?**
+    *   **What they're looking for:** Understanding that SSRS is a server-based reporting platform used to create, manage, and deliver a variety of interactive and printed reports. Highlight its ability to pull data from various sources.
+2.  **Can you describe the SSRS architecture and its key components?**
+    *   **What they're looking for:** Mention Report Server (and its database), Report Designer, Report Builder, Report Manager (or the web portal), data sources, datasets, report processing engine, rendering extensions.
+3.  **What are the different phases in the report lifecycle?**
+    *   **What they're looking for:** Authoring (design), Management (deployment, security, scheduling), Delivery (viewing, subscriptions, export).
+4.  **What are the different types of reports you can create in SSRS?**
+    *   **What they're looking for:** Paginated reports (the core of SSRS), mobile reports (though less emphasized now with Power BI), and potentially KPIs (Key Performance Indicators) if using older versions or certain configurations.
+5.  **What is the difference between Report Server Native Mode and SharePoint Integrated Mode?**
+    *   **What they're looking for:** Understanding that Native Mode uses the Report Server database and Report Manager/Web Portal for management, while SharePoint mode integrates SSRS into a SharePoint farm, using SharePoint libraries for storage and management.
+6.  **What are RDL files?**
+    *   **What they're looking for:** Report Definition Language – an XML-based schema that defines the report layout, data sources, datasets, parameters, etc.
+
+**II. Report Design & Development**
+
+7.  **What is the difference between a Table, Matrix, and List in SSRS? When would you use each?**
+    *   **What they're looking for:**
+        *   **Table:** Displays data in a tabular format with fixed columns and dynamic rows. Good for detailed data.
+        *   **Matrix (Crosstab):** Displays data grouped by rows and columns, similar to a pivot table. Good for summarized data with dynamic columns.
+        *   **List:** A free-form layout. Good for repeating a layout for each record (e.g., a contact card).
+8.  **What are Shared Data Sources and Embedded Data Sources? What are the pros and cons of each?**
+    *   **What they're looking for:**
+        *   **Shared:** Defined once on the Report Server and can be used by multiple reports. Easy to manage connection strings centrally.
+        *   **Embedded:** Defined within a single report. Good for reports with unique data sources but harder to manage if the source changes.
+9.  **What are Shared Datasets and Embedded Datasets?**
+    *   **What they're looking for:**
+        *   **Shared:** A predefined query that can be used by multiple reports. Promotes consistency and reusability of queries.
+        *   **Embedded:** A query defined within a single report.
+10. **Explain report parameters. What types of parameters can you create?**
+    *   **What they're looking for:** Understanding that parameters allow users to filter or customize report data. Mention data types (Text, Boolean, DateTime, Integer, Float), multi-value, allow null, allow blank, available values, default values, hidden, internal.
+11. **What are Cascading Parameters? How do you implement them?**
+    *   **What they're looking for:** Parameters where the selection in one parameter filters the available values in subsequent parameters. Implemented by having the dataset query for a dependent parameter reference the value of the parent parameter.
+12. **How do you implement drill-down and drill-through reports? What's the difference?**
+    *   **What they're looking for:**
+        *   **Drill-down:** Toggling visibility of sections within the *same* report to show more detail (e.g., expand/collapse groups).
+        *   **Drill-through:** Navigating from a summary report to a *different* detailed report, often passing parameters.
+13. **What are subreports? When would you use them? What are the performance implications?**
+    *   **What they're looking for:** A report embedded within another report. Useful for reusing report sections or complex layouts. Can impact performance as each subreport instance is processed independently.
+14. **Explain expressions in SSRS. Where can you use them? Give an example.**
+    *   **What they're looking for:** VB.NET based code snippets used to control content, appearance, and behavior. Used in textboxes, visibility, calculations, parameter defaults, connection strings, etc. Example: `=Fields!SalesAmount.Value * 0.1` or `=IIF(Fields!Country.Value = "USA", "Blue", "Red")`.
+15. **How do you handle NULL values in expressions or display?**
+    *   **What they're looking for:** Using `IsNothing()` function in expressions, or database-level functions like `ISNULL()` or `COALESCE()` in the query.
+16. **What are Report Variables and Group Variables?**
+    *   **What they're looking for:**
+        *   **Report Variables:** Scoped to the entire report, calculated once.
+        *   **Group Variables:** Scoped to a specific group, value can change per group instance. Useful for group-level calculations.
+17. **How can you add custom code to a report?**
+    *   **What they're looking for:** Using the "Code" tab in Report Properties to write VB.NET functions that can be called from expressions (e.g., `Code.MyCustomFunction()`). Also, referencing custom assemblies.
+18. **Explain different ways to sort data in a report.**
+    *   **What they're looking for:** Sorting in the SQL query (ORDER BY), interactive sorting on tablix columns, sorting at the group level.
+19. **How can you add charts to your reports? What are some common chart types you've used?**
+    *   **What they're looking for:** Using the chart report item. Mention common types like Bar, Column, Line, Pie, Scatter, and when to use them.
+20. **What is a Document Map? How is it useful?**
+    *   **What they're looking for:** A navigation pane that provides links to different sections of a report. Useful for long reports, built using the `DocumentMapLabel` property.
+
+**III. Deployment, Management & Security**
+
+21. **How do you deploy reports to the Report Server?**
+    *   **What they're looking for:** From SSDT (SQL Server Data Tools) / Visual Studio (right-click deploy), using Report Server Web Portal (upload RDL), PowerShell, or rs.exe utility.
+22. **What are subscriptions in SSRS? What types are there?**
+    *   **What they're looking for:** Automated delivery of reports.
+        *   **Standard Subscriptions:** User-defined delivery schedules and parameters.
+        *   **Data-Driven Subscriptions:** Delivery options (recipients, parameters, format) are driven by data from a query. (Often an Enterprise Edition feature).
+23. **How is security managed in SSRS?**
+    *   **What they're looking for:** Role-based security. Mention item-level roles (Browser, Content Manager, Publisher, Report Builder, My Reports) and system-level roles (System Administrator, System User).
+24. **What is report caching? What are report snapshots?**
+    *   **What they're looking for:**
+        *   **Caching:** Storing a temporary copy of a report after the first user runs it. Subsequent users (with same parameters) get the cached version, improving performance. Can be set to expire.
+        *   **Snapshots:** A copy of a report (data and layout) at a specific point in time. Can be scheduled. Useful for historical data or consistent views.
+25. **How do you troubleshoot a report that is running slow?**
+    *   **What they're looking for:**
+        *   Check the SQL query (Execution Plan, optimize indexes, reduce data).
+        *   Examine report design (too many subreports, complex expressions, large images).
+        *   Review Report Server execution logs (`ExecutionLog3` view).
+        *   Consider caching or snapshots.
+        *   Check server resources (CPU, memory, disk I/O).
+26. **What is the ReportServerTempDB database used for?**
+    *   **What they're looking for:** Stores temporary objects, session information, and cached reports during report processing.
+27. **What is Report Builder? Who typically uses it?**
+    *   **What they're looking for:** A click-once, ad-hoc report authoring tool. Often used by business users or power users to create simpler reports without needing SSDT/Visual Studio.
+
+**IV. SQL & Data Related**
+
+28. **How important is SQL knowledge for an SSRS developer?**
+    *   **What they're looking for:** Extremely important. SSRS primarily displays data retrieved by SQL queries.
+29. **When would you use a Stored Procedure as a data source for your report versus an embedded SQL query?**
+    *   **What they're looking for:**
+        *   **Stored Procedures:** Better for complex logic, reusability, security (permissions can be granted on SP), performance (execution plan can be cached), maintainability.
+        *   **Embedded SQL:** Simpler for basic queries, quick development for one-off reports.
+30. **How can you pass report parameters to a Stored Procedure?**
+    *   **What they're looking for:** In the dataset query, call the stored procedure and map report parameters to SP parameters (e.g., `EXEC MyProcedure @Param1 = @ReportParam1`).
+31. **Have you ever had to optimize a query for an SSRS report? Can you give an example?**
+    *   **What they're looking for:** Real-world experience. Examples: Adding indexes, rewriting joins, using CTEs, filtering data earlier, avoiding `SELECT *`.
+
+**V. Advanced & Situational Questions**
+
+32. **Describe a challenging SSRS project you worked on. What were the challenges and how did you overcome them?**
+    *   **What they're looking for:** Problem-solving skills, technical depth, ability to handle complexity. Use the STAR method (Situation, Task, Action, Result).
+33. **How do you handle version control for your RDL files?**
+    *   **What they're looking for:** Using tools like Git, TFS/Azure DevOps, or even manual versioning in SharePoint (if integrated).
+34. **Have you used any SSRS logging or monitoring tools?**
+    *   **What they're looking for:** Knowledge of Report Server execution logs, Performance Monitor counters for SSRS, SQL Server Profiler for underlying queries.
+35. **How would you design a report that needs to display data from multiple, unrelated data sources?**
+    *   **What they're looking for:** Potentially using subreports (each with its own data source), linked reports, or if possible, trying to consolidate data upstream (e.g., using SSIS, linked servers in SQL). Lookup functions might be mentioned for smaller datasets.
+36. **What are the limitations of SSRS? When might you recommend another tool (like Power BI)?**
+    *   **What they're looking for:**
+        *   **SSRS Strengths:** Pixel-perfect paginated reports, printing, subscriptions, operational reporting.
+        *   **Power BI Strengths:** Interactive dashboards, self-service BI, data exploration, cloud-based, advanced analytics, better mobile experience.
+        *   SSRS is less ideal for highly interactive dashboards or complex data modeling that Power BI excels at.
+37. **How do you stay updated with new features or best practices in SSRS and related Microsoft BI technologies?**
+    *   **What they're looking for:** Proactiveness, interest in learning (blogs, MSDN, conferences, user groups).
+
+**VI. Behavioral Questions**
+
+*   Tell me about a time you had to deal with a difficult stakeholder requirement for a report.
+*   Describe a time you made a mistake in a report. How did you handle it?
+*   How do you manage your time when working on multiple report requests?
+
+**Tips for Answering:**
+
+*   **Be Specific:** Provide concrete examples from your experience.
+*   **Be Honest:** If you don't know something, admit it, but perhaps explain how you would find the answer.
+*   **Be Enthusiastic:** Show your interest in reporting and data.
+*   **Ask Questions:** At the end, ask insightful questions about their SSRS environment, team, or projects.
+*   **Tailor to the Role:** If the role emphasizes report migration, focus on that. If it's heavy on new development, highlight your design skills.
+
+Good luck with your interview!
+***
 Okay, let's break down what a **distributed transaction** is.
 
 First, remember what a regular **transaction** is (often remembered by the ACID properties):
@@ -6206,143 +6338,4 @@ Here's the breakdown and examples:
 1.  **Parent Defines:** The parent component defines a function that knows how to handle the data or event coming from the child (often, this function will update the parent's state).
 2.  **Parent Passes:** The parent passes this function down to the child component as a prop.
 3.  **Child Receives:** The child component receives this function via its props.
-4.  **Child Calls:** When a specific event occurs in the child (like a button click, form submission, input change), the child calls the function it received as a prop, passing any relevant data as arguments.
-5.  **Parent Executes:** The function executes back in the parent component's scope, receiving the data from the child and performing the necessary actions (like updating state).
-
-**Example 1: Simple Button Click Notification**
-
-Let's say a child component has a button, and the parent needs to know when it's clicked.
-
-*   **`ChildComponent.js`**
-    ```javascript
-    import React from 'react';
-
-    function ChildComponent(props) {
-      // Destructure the function passed down from the parent
-      const { onChildClick } = props;
-
-      const handleClick = () => {
-        console.log("Child: Button clicked! Calling parent function.");
-        // Call the function received via props
-        onChildClick();
-      };
-
-      return (
-        <button onClick={handleClick}>
-          Click Me (in Child)
-        </button>
-      );
-    }
-
-    export default ChildComponent;
-    ```
-
-*   **`ParentComponent.js`**
-    ```javascript
-    import React, { useState } from 'react';
-    import ChildComponent from './ChildComponent';
-
-    function ParentComponent() {
-      const [message, setMessage] = useState("Waiting for child click...");
-
-      // 1. Define the function to handle the event from the child
-      const handleChildButtonClick = () => {
-        console.log("Parent: Received click event from child!");
-        setMessage("Child button was clicked!");
-      };
-
-      return (
-        <div>
-          <h1>Parent Component</h1>
-          <p>Status: {message}</p>
-          {/* 2. Pass the function down as a prop */}
-          <ChildComponent onChildClick={handleChildButtonClick} />
-        </div>
-      );
-    }
-
-    export default ParentComponent;
-    ```
-
-**Example 2: Passing Data from an Input Field**
-
-The child has an input, and the parent needs the value entered.
-
-*   **`ChildInput.js`**
-    ```javascript
-    import React, { useState } from 'react';
-
-    function ChildInput(props) {
-      const { onInputChange } = props; // Get the callback function
-      const [inputValue, setInputValue] = useState('');
-
-      const handleChange = (event) => {
-        const newValue = event.target.value;
-        setInputValue(newValue);
-        // Call the parent's function, passing the new value as an argument
-        onInputChange(newValue);
-      };
-
-      return (
-        <div>
-          <label>Child Input: </label>
-          <input
-            type="text"
-            value={inputValue}
-            onChange={handleChange}
-            placeholder="Type here..."
-          />
-        </div>
-      );
-    }
-
-    export default ChildInput;
-    ```
-
-*   **`ParentViewer.js`**
-    ```javascript
-    import React, { useState } from 'react';
-    import ChildInput from './ChildInput';
-
-    function ParentViewer() {
-      const [childData, setChildData] = useState('');
-
-      // 1. Define function to receive data from child
-      const handleDataFromChild = (data) => {
-        console.log("Parent: Received data from child:", data);
-        setChildData(data);
-      };
-
-      return (
-        <div>
-          <h1>Parent Viewer</h1>
-          <p>Data from child: <strong>{childData || 'N/A'}</strong></p>
-          {/* 2. Pass the handler function down */}
-          <ChildInput onInputChange={handleDataFromChild} />
-        </div>
-      );
-    }
-
-    export default ParentViewer;
-    ```
-
-**Key Considerations:**
-
-*   **Naming Conventions:** Props representing callbacks are often named like `onClick`, `onChange`, `onSubmit`, `onEventName`, or `handleEventName`. This makes their purpose clear.
-*   **"Lifting State Up":** This pattern is the core mechanism behind the concept of "lifting state up" in React. When multiple children need to share or influence the same state, you lift that state up to their closest common ancestor parent, and pass down both the state data (as regular props) and the functions to modify that state (as callback props).
-*   **Alternatives for Deep Nesting:** If you need to pass callbacks through many intermediate components that don't actually use them (prop drilling), consider using the **Context API** or a state management library (like **Redux**, **Zustand**, etc.) to make the state and update functions more directly available to deeply nested components. However, for direct parent-child communication, the callback prop pattern is the standard.
-
----
-
-**Node.js**
-
-9.  **Topic: Node - Architecture**
-    *   **Q:** Describe the basic architecture of Node.js.
-    *   **A:** Node.js uses an event-driven, non-blocking I/O model built on Google's V8 JavaScript engine. It operates on a single main thread with an event loop. When an asynchronous I/O operation (like reading a file or making a network request) is initiated, Node.js delegates it to the underlying system (often using a worker thread pool like libuv) and continues executing other JavaScript code. When the I/O operation completes, a callback (or Promise resolution) is placed onto the event queue, which the event loop processes when the call stack is empty. This allows Node.js to handle many concurrent connections efficiently without needing multiple threads for each connection.
-
-10. **Topic: Node - Dependencies**
-    *   **Q:** How are dependencies managed in a Node.js project?
-    *   **A:** Dependencies (external libraries or modules) are managed using a package manager, typically `npm` (Node Package Manager) or `yarn`.
-        *   `package.json`: A manifest file listing project metadata, scripts, and dependencies (`dependencies`, `devDependencies`).
-        *   `package-lock.json` (or `yarn.lock`): Automatically generated file that locks down the exact versions of all installed dependencies and their sub-dependencies, ensuring consistent installations across different environments.
-      
+4.  **Child Calls:** When a specific event occurs in the child (like a button click, form submission, input change), the child calls the function it received as a prop,

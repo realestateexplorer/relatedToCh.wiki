@@ -11,6 +11,8 @@
 [https://www.interviewcoder.co/](https://www.interviewcoder.co/)
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
+
+[Design Patterns](https://en.wikipedia.org/wiki/Software_design_pattern)
 ***
 Okay, there are several ways to find unique characters and their counts in a string in C#. The most common and efficient way is to use a `Dictionary<char, int>`.
 
@@ -6285,72 +6287,4 @@ Architecting a patient registration API requires a strong focus on security (HIP
 4.  **Caching:** Use distributed caching (Redis, Memcached) for frequently accessed, relatively static data (e.g., lists of states, potentially payer information) to reduce database load. Implement cache invalidation strategies carefully.
 5.  **Horizontal Scaling:** Deploy multiple instances of the API behind a load balancer (e.g., Azure Load Balancer, AWS ELB). Can be automated with Azure App Service scale-out or Kubernetes Horizontal Pod Autoscaler (HPA).
 6.  **Database Scaling:** The database often becomes the bottleneck. Strategies include:
-    *   Read Replicas: Offload read traffic.
-    *   Vertical Scaling: Increase DB server resources.
-    *   Sharding: Partition data across multiple databases (more complex).
-7.  **Background Processing:** For non-critical post-registration tasks (e.g., sending welcome emails, triggering downstream workflows), use a background job queue (Hangfire, Azure Functions with Queue Trigger, AWS Lambda with SQS) to avoid blocking the registration response.
-
-**Deployment:** Containerize the application (Docker) and deploy to a scalable platform like Azure Kubernetes Service (AKS), Azure App Service, AWS Elastic Beanstalk, or AWS EKS/ECS. Use CI/CD pipelines for automated builds, testing, and deployments. Implement health checks (`/health` endpoint) for the load balancer.
-
----
-
-**12. How would you optimize a high-traffic billing application running in Java?**
-
-Optimizing a high-traffic Java billing application involves a multi-faceted approach:
-
-1.  **Profiling & Measurement:** *First, measure!* Use profiling tools (JProfiler, YourKit, VisualVM, Dynatrace, Datadog APM) to identify bottlenecks:
-    *   CPU hotspots (which methods consume most CPU).
-    *   Memory allocation patterns (excessive object creation leading to GC pressure).
-    *   Thread contention (locks).
-    *   Slow database queries or external service calls.
-2.  **JVM Tuning:**
-    *   **Heap Size:** Set appropriate `-Xms` (initial) and `-Xmx` (maximum) heap sizes based on profiling and load testing. Avoid excessive sizing (can increase GC pause times) or undersizing (leads to `OutOfMemoryError`).
-    *   **GC Algorithm:** Choose the right Garbage Collector. For high-throughput, low-latency applications, G1GC is often a good default. For very large heaps or extremely low pause time requirements, explore ZGC or Shenandoah (available in newer JDK versions). Tune GC parameters based on observed behavior.
-3.  **Code & Algorithm Optimization:**
-    *   **Reduce Object Allocation:** Reuse objects where possible (object pooling), use primitive types instead of wrappers when appropriate, avoid unnecessary object creation in loops. String concatenation (`+`) in loops is a common culprit; use `StringBuilder`.
-    *   **Efficient Data Structures:** Use appropriate collections (e.g., `ArrayList` vs. `LinkedList`, `HashMap` vs. `TreeMap`) based on usage patterns.
-    *   **Caching:** Implement caching at various levels:
-        *   **Application-Level Cache:** Use libraries like Ehcache, Caffeine, or Guava Cache for frequently accessed data within a single instance.
-        *   **Distributed Cache:** Use Redis or Hazelcast for data shared across multiple instances, reducing database load.
-4.  **Concurrency & Threading:**
-    *   **Use `java.util.concurrent`:** Leverage efficient concurrent collections (`ConcurrentHashMap`), executors (`ExecutorService`), and synchronization primitives (`ReentrantLock`, `Semaphore`) instead of basic `synchronized` blocks where possible.
-    *   **Minimize Lock Scope:** Keep critical sections protected by locks as small as possible.
-    *   **Avoid Blocking:** Use asynchronous processing (see below) rather than blocking threads waiting for I/O.
-5.  **Database Optimization:**
-    *   **Indexing:** Ensure appropriate database indexes exist for common query predicates and joins. Analyze query plans (`EXPLAIN`).
-    *   **Query Optimization:** Rewrite inefficient queries. Select only necessary columns. Use batch updates/inserts where applicable.
-    *   **Connection Pooling:** Use a robust connection pool (HikariCP is highly recommended) and tune its size appropriately (not too large, not too small).
-    *   **Database Scaling:** Consider read replicas to offload read traffic. For extreme write loads, sharding might be necessary.
-6.  **Asynchronous Processing:**
-    *   For long-running or I/O-bound tasks within the billing process (e.g., generating complex reports, sending notifications, calling external payment gateways), use asynchronous patterns:
-        *   **Message Queues:** Offload tasks to background workers via Kafka, RabbitMQ, JMS, or cloud equivalents (SQS, Service Bus).
-        *   **`CompletableFuture`:** Compose asynchronous operations within the application.
-7.  **Infrastructure Scaling:**
-    *   **Load Balancing:** Distribute traffic across multiple application instances.
-    *   **Horizontal Scaling:** Add more application instances (requires the application to be stateless or manage state externally).
-    *   **CDN:** Use a Content Delivery Network for static assets if applicable.
-8.  **Network:** Minimize chatty interactions between services or between the application and the database. Use efficient serialization formats (e.g., Protocol Buffers over JSON where appropriate).
-
-Optimization is an iterative process: profile, identify bottleneck, optimize, measure again, repeat.
-
----
-
-**13. What is your experience with Azure and AWS?**
-
-I have significant hands-on experience designing, deploying, and managing applications on both Azure and AWS. My experience includes:
-
-*   **Core Compute:**
-    *   **Azure:** Virtual Machines, App Services (including Web Apps, API Apps, Functions), Azure Kubernetes Service (AKS), Container Instances.
-    *   **AWS:** EC2 instances, Elastic Beanstalk, Lambda, Elastic Kubernetes Service (EKS), Fargate, ECS.
-*   **Storage:**
-    *   **Azure:** Blob Storage, File Storage, Queue Storage, Managed Disks, Azure NetApp Files.
-    *   **AWS:** S3, EBS, EFS, SQS.
-*   **Databases:**
-    *   **Azure:** Azure SQL Database (including Hyperscale, Serverless), Cosmos DB, Azure Cache for Redis, Database for PostgreSQL/MySQL.
-    *   **AWS:** RDS (various engines like PostgreSQL, MySQL, SQL Server), Aurora, DynamoDB, ElastiCache (Redis/Memcached).
-*   **Networking:**
-    *   **Azure:** Virtual Networks (VNets), Subnets, Network Security Groups (NSGs), VPN Gateway, ExpressRoute, Azure Load Balancer, Application Gateway, Azure Front Door, Private Link.
-    *   **AWS:** Virtual Private Cloud (VPC), Subnets, Security Groups, NACLs, VPN Gateway, Direct Connect, Elastic Load Balancing (ALB/NLB), CloudFront, PrivateLink.
-*   **Security & Identity:**
-    *   **Azure:** Azure Active Directory (Azure AD / Entra ID), Azure AD B2C, Key Vault, Security Center (Defender for Cloud), IAM (RBAC).
-    *   **AWS:** Identity and Access Management (IAM)
+    *   Read Replicas: Offload 

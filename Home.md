@@ -2,6 +2,8 @@
 
 [Mic Test](https://mictests.com/)
 
+[Decoding Microservices: Best Practices Handbook for Developers](https://page.camunda.com/wp-microservices-best-practices-developer-handbook?utm_term=microservices%20automation%20testing%20framework&utm_medium=ppc_search&utm_campaign=Guide.DecodingMicroservicesHandbookForDevelopers22Q2.EN&utm_source=bing&hsa_src=a&hsa_net=adwords&hsa_mt=e&hsa_acc=6964541990&hsa_tgt=kwd-85282242179183:loc-190&hsa_ad=&hsa_cam=16701020320&hsa_kw=microservices%20automation%20testing%20framework&hsa_ver=3&hsa_grp=1364496578836047&msclkid=84bc656b95701dcf2c5c0d4caaae6461)
+
 [C# Cheat Sheet](https://zerotomastery.io/cheatsheets/csharp-cheat-sheet/)
 
 [github.com/copilot](https://github.com/copilot)
@@ -6217,125 +6219,4 @@ I have significant hands-on experience designing, deploying, and managing applic
     *   **Azure:** Azure DevOps (Repos, Pipelines, Boards, Artifacts), Azure Monitor (Metrics, Logs/Log Analytics, Application Insights), ARM templates, Bicep.
     *   **AWS:** CodeCommit, CodeBuild, CodeDeploy, CodePipeline, CloudWatch (Metrics, Logs, Alarms), CloudFormation, CDK.
 *   **Cross-Platform Tools:** Experience using Terraform for Infrastructure-as-Code across both platforms.
-*   **Migration & Modernization:** Involved in migrating on-prem applications (including .NET and Java) to both clouds using various strategies (Rehost, Refactor, Rearchitect). Deployed containerized applications and serverless functions.
-*   **Cost Management:** Familiar with cost calculators, tagging strategies, budgets/alerts, and optimization techniques (right-sizing, reserved instances/savings plans) on both platforms.
-
-I am comfortable choosing the appropriate services based on requirements, designing resilient and scalable architectures, implementing security best practices, automating deployments, and managing resources effectively on either cloud.
-
----
-
-**14. What are some best practices for deploying .NET applications in Azure App Services or AWS Lambda?**
-
-**General Best Practices (Apply to Both):**
-
-1.  **CI/CD Pipelines:** Automate builds, tests, and deployments using Azure DevOps, GitHub Actions, Jenkins, AWS CodePipeline, etc.
-2.  **Infrastructure as Code (IaC):** Define and manage your App Service Plan/App Service or Lambda function and related resources (IAM roles, API Gateway endpoints) using Bicep/ARM (Azure) or CloudFormation/SAM/CDK/Terraform (AWS).
-3.  **Configuration Management:** Externalize configuration (connection strings, API keys).
-    *   **App Service:** Use Application Settings (promoted as environment variables), potentially backed by Azure Key Vault references.
-    *   **Lambda:** Use Environment Variables, potentially retrieving secrets from AWS Secrets Manager or Systems Manager Parameter Store at runtime.
-4.  **Logging & Monitoring:** Implement structured logging (e.g., using Serilog with appropriate sinks).
-    *   **App Service:** Integrate with Application Insights for comprehensive monitoring, distributed tracing, and log aggregation.
-    *   **Lambda:** Leverage CloudWatch Logs (default) and CloudWatch Metrics. Enable X-Ray for distributed tracing.
-5.  **Health Checks:** Implement health check endpoints (`/health`, `/ready`) for load balancers or orchestration systems to monitor application health.
-6.  **Security:**
-    *   **Least Privilege:** Ensure the App Service's Managed Identity or Lambda's Execution Role has only the minimum permissions required.
-    *   **Secure Dependencies:** Regularly scan dependencies for vulnerabilities.
-
-**Azure App Service Specific Best Practices:**
-
-1.  **Choose the Right Tier:** Select an App Service Plan tier (Free, Basic, Standard, Premium, Isolated) that matches performance, scalability, and feature needs (e.g., Deployment Slots, VNet integration require Standard+).
-2.  **Deployment Slots:** Use deployment slots (e.g., 'staging') for zero-downtime deployments. Deploy to staging, warm up, test, then swap with production. Also useful for A/B testing.
-3.  **Auto-Scaling:** Configure auto-scaling rules based on metrics (CPU, memory, queue length) to handle varying loads cost-effectively.
-4.  **Managed Identity:** Use Managed Identity for secure, credential-free access to other Azure resources (Key Vault, SQL Database, Blob Storage).
-5.  **Networking:** Secure the App Service using VNet integration and Private Endpoints if necessary to restrict access. Configure Access Restrictions.
-6.  **Platform Features:** Leverage built-in features like Authentication/Authorization, Backups, Custom Domains & SSL.
-7.  **Publish Method:** Use Web Deploy (from Visual Studio, Azure DevOps, GitHub Actions) or Zip Deploy. Consider Run-From-Package for improved reliability and faster cold starts.
-
-**AWS Lambda (.NET Runtime) Specific Best Practices:**
-
-1.  **Function Granularity:** Keep functions small, focused on a single task (Single Responsibility Principle).
-2.  **Manage Cold Starts:** Be aware of cold starts (latency on first invocation after idle). Strategies:
-    *   Keep deployment package size small (tree-shaking, minimize dependencies).
-    *   Use Provisioned Concurrency for latency-sensitive functions (at extra cost).
-    *   Choose appropriate memory size (more memory = more CPU, potentially faster initialization).
-    *   Use .NET ReadyToRun (R2R) compilation.
-3.  **Dependency Injection:** Use the built-in `Microsoft.Extensions.DependencyInjection` configured in the function's startup or constructor for managing dependencies.
-4.  **Package Size:** Optimize the deployment package size (.zip file). Avoid including unnecessary SDKs or large libraries. Use the .NET Lambda tooling's trimming options.
-5.  **IAM Permissions:** Define granular IAM execution roles for each function following the principle of least privilege.
-6.  **State Management:** Lambda functions should ideally be stateless. Persist state in external services like DynamoDB, S3, or RDS.
-7.  **Error Handling & Retries:** Implement robust error handling. Understand how Lambda integrates with event sources (e.g., SQS, API Gateway) regarding retries and dead-letter queues (DLQs).
-8.  **API Gateway Integration:** When using Lambda behind API Gateway, configure mappings, authorization (IAM, Cognito User Pools, Lambda Authorizers), request validation, and stage variables effectively.
-9.  **Tooling:** Use the AWS Toolkit for Visual Studio, .NET CLI Lambda templates, or Serverless Framework / AWS SAM / CDK for development and deployment.
-
-***
-Okay, here are questions and answers for the topics you listed.
-
----
-
-**React**
-
-1.  **Topic: React - Virtual DOM**
-    *   **Q:** What is the Virtual DOM in React, and why is it used?
-    *   **A:** The Virtual DOM (VDOM) is an in-memory representation or abstraction of the actual browser DOM. React uses it to optimize updates. When state changes, React first updates the VDOM, then compares ("diffs") the updated VDOM with a previous snapshot. It calculates the minimal set of changes needed and applies only those changes to the real DOM, improving performance by reducing direct and potentially costly DOM manipulations.
-
-2.  **Topic: React - Keys**
-    *   **Q:** Why are `keys` important when rendering lists of elements in React?
-    *   **A:** `Keys` help React identify which items in a list have changed, been added, or been removed. They should be stable, unique among siblings, and predictable. Using keys allows React to efficiently update the UI by matching elements between the previous and current renders, preventing unnecessary re-renders, state loss in list items, and potential bugs. Index should generally be avoided as a key if the list order can change or items can be inserted/deleted.
-
-3.  **Topic: React - State Management**
-    *   **Q:** What is state management in React, and what are some common approaches?
-    *   **A:** State management refers to managing data that changes over time within a React application and affects the UI. It involves how state is stored, accessed, and updated. Common approaches include:
-        *   **Local Component State:** Using `useState` or `useReducer` for state confined to a single component or its immediate children.
-        *   **Context API:** Built-in React mechanism for sharing state across the component tree without prop drilling. Often combined with `useReducer` for more complex state logic.
-        *   **External Libraries:** Libraries like Redux, Zustand, MobX, or Recoil provide more robust solutions for managing complex, application-wide state, often with features like middleware, dev tools integration, and optimized updates.
-
-4.  **Topic: React - Hooks**
-    *   **Q:** What are React Hooks, and what problem do they solve?
-    *   **A:** Hooks are functions (like `useState`, `useEffect`, `useContext`) that let you "hook into" React state and lifecycle features from functional components. They solve the problem of needing class components solely for state or lifecycle methods, allowing developers to use simpler functional components for almost all use cases. Hooks promote code reuse, composition, and make complex components easier to understand.
-
-5.  **Topic: React - Lifecycle Methods**
-    *   **Q:** Explain the main phases of a React class component's lifecycle and name a key method for each (or its Hook equivalent).
-    *   **A:** Class components have three main lifecycle phases:
-        *   **Mounting:** The component is being created and inserted into the DOM. Key Method: `componentDidMount()` (runs after mounting). Hook Equivalent: `useEffect(() => { /* setup */ return () => { /* cleanup */ }; }, [])`.
-        *   **Updating:** The component is re-rendering due to changes in props or state. Key Method: `componentDidUpdate()` (runs after updating). Hook Equivalent: `useEffect(() => { /* effect for update */ }, [dependency1, dependency2])`.
-        *   **Unmounting:** The component is being removed from the DOM. Key Method: `componentWillUnmount()` (runs just before unmounting). Hook Equivalent: The cleanup function returned from `useEffect`.
-
-6.  **Topic: React - Components**
-    *   **Q:** What are React Components, and what are the two main types?
-    *   **A:** Components are the fundamental building blocks of React applications. They are independent, reusable pieces of UI. They accept inputs called "props" and return React elements describing what should appear on the screen. The two main types are:
-        *   **Functional Components:** Simple JavaScript functions that accept props and return JSX. With Hooks, they can manage state and lifecycle effects. This is the modern, preferred way.
-        *   **Class Components:** ES6 classes that extend `React.Component`. They have built-in state management (`this.state`) and lifecycle methods.
-
-7.  **Topic: React - Form Validation**
-    *   **Q:** How is form validation typically handled in React?
-    *   **A:** Form validation in React is often handled using controlled components, where the component's state holds the form data. Validation logic can be implemented:
-        *   **On Change:** Validate input as the user types.
-        *   **On Blur:** Validate when a field loses focus.
-        *   **On Submit:** Validate all fields when the user tries to submit the form.
-        State is used to track input values and error messages, which are then conditionally rendered in the UI. Libraries like `Formik` or `React Hook Form` can simplify complex form handling and validation.
-
-8.  **Topic: React - Code Review**
-    *   **Q:** What are key aspects to look for during a React code review?
-    *   **A:** Key aspects include:
-        *   **Component Design:** Are components small, focused, and reusable? Is logic separated appropriately (e.g., UI vs. business logic)?
-        *   **State Management:** Is state managed effectively? Is the chosen approach appropriate (local, context, library)? Is state being lifted unnecessarily or is prop drilling excessive?
-        *   **Props:** Are prop types defined (PropTypes or TypeScript)? Are props destructured cleanly?
-        *   **Keys:** Are keys used correctly and effectively in lists?
-        *   **Hooks Usage:** Are Hooks used correctly (following rules of Hooks)? Is `useEffect` dependency array correct? Is cleanup handled?
-        *   **Performance:** Are there potential performance bottlenecks (e.g., unnecessary re-renders, large computations in render)?
-        *   **Readability & Consistency:** Is the code clean, well-formatted, and consistent with project conventions?
-        *   **Testing:** Are there corresponding unit or integration tests?
----
-
-Okay, passing data or triggering actions from a child component back up to a parent component is a fundamental pattern in React. Since React's data flow is primarily unidirectional (parent to child via props), you can't directly "pass props up".
-
-Instead, the standard and most common way to achieve this is by **passing a callback function from the parent down to the child as a prop**. The child then calls this function when it needs to communicate something back to the parent, passing the data as an argument to the callback.
-
-Here's the breakdown and examples:
-
-**The Core Strategy: Callback Functions**
-
-1.  **Parent Defines:** The parent component defines a function that knows how to handle the data or event coming from the child (often, this function will update the parent's state).
-2.  **Parent Passes:** The parent passes this function down to the child component as a prop.
-3.  **Child Receives:** The child component receives this function via its props.
-4.  **Child Calls:** When a specific event occurs in the child (like a button click, form submission, input change), the child calls the function it received as a prop,
+*   **Migration & Modernization:** Involved in migrating on-prem applications (i

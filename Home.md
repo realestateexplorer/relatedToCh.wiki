@@ -12,6 +12,145 @@
 
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 ***
+Okay, there are several ways to find unique characters and their counts in a string in C#. The most common and efficient way is to use a `Dictionary<char, int>`.
+
+Here's a complete example demonstrating this:
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq; // For the LINQ alternative
+
+public class CharacterCounter
+{
+    public static Dictionary<char, int> GetCharacterCounts(string inputString)
+    {
+        // Handle null or empty strings as an edge case
+        if (string.IsNullOrEmpty(inputString))
+        {
+            return new Dictionary<char, int>(); // Return an empty dictionary
+        }
+
+        Dictionary<char, int> charCounts = new Dictionary<char, int>();
+
+        foreach (char c in inputString)
+        {
+            if (charCounts.ContainsKey(c))
+            {
+                charCounts[c]++; // Increment count if character is already in dictionary
+            }
+            else
+            {
+                charCounts.Add(c, 1); // Add character to dictionary with count 1
+            }
+        }
+        return charCounts;
+    }
+
+    // Alternative using LINQ (more concise for some)
+    public static Dictionary<char, int> GetCharacterCountsLinq(string inputString)
+    {
+        if (string.IsNullOrEmpty(inputString))
+        {
+            return new Dictionary<char, int>();
+        }
+
+        return inputString
+            .GroupBy(c => c) // Group by each character
+            .ToDictionary(g => g.Key, g => g.Count()); // Create a dictionary from the groups
+    }
+
+    public static void Main(string[] args)
+    {
+        string testString1 = "hello world";
+        string testString2 = "Programming Puzzles!";
+        string testString3 = "Mississippi";
+        string emptyString = "";
+        string nullString = null;
+
+        Console.WriteLine($"--- Analyzing: \"{testString1}\" ---");
+        Dictionary<char, int> counts1 = GetCharacterCounts(testString1);
+        PrintCounts(counts1);
+
+        Console.WriteLine($"\n--- Analyzing (LINQ): \"{testString1}\" ---");
+        Dictionary<char, int> counts1Linq = GetCharacterCountsLinq(testString1);
+        PrintCounts(counts1Linq);
+
+        Console.WriteLine($"\n--- Analyzing: \"{testString2}\" ---");
+        Dictionary<char, int> counts2 = GetCharacterCounts(testString2);
+        PrintCounts(counts2);
+
+        Console.WriteLine($"\n--- Analyzing: \"{testString3}\" ---");
+        Dictionary<char, int> counts3 = GetCharacterCounts(testString3);
+        PrintCounts(counts3);
+
+        Console.WriteLine($"\n--- Analyzing: Empty String ---");
+        Dictionary<char, int> countsEmpty = GetCharacterCounts(emptyString);
+        PrintCounts(countsEmpty);
+
+        Console.WriteLine($"\n--- Analyzing: Null String ---");
+        Dictionary<char, int> countsNull = GetCharacterCounts(nullString);
+        PrintCounts(countsNull);
+    }
+
+    public static void PrintCounts(Dictionary<char, int> counts)
+    {
+        if (counts.Count == 0)
+        {
+            Console.WriteLine("No characters found or string was empty/null.");
+            return;
+        }
+        Console.WriteLine("Unique characters and their counts:");
+        foreach (KeyValuePair<char, int> kvp in counts)
+        {
+            // Special handling for space to make it more visible
+            char displayChar = kvp.Key == ' ' ? '_' : kvp.Key;
+            Console.WriteLine($"'{displayChar}': {kvp.Value}");
+        }
+    }
+}
+```
+
+**Explanation:**
+
+1.  **`GetCharacterCounts(string inputString)` Method:**
+    *   **Edge Case Handling:** It first checks if the `inputString` is `null` or empty. If so, it returns an empty dictionary.
+    *   **`Dictionary<char, int> charCounts`:** A dictionary is created.
+        *   The `char` will be the unique character (the key).
+        *   The `int` will be its frequency/count (the value).
+    *   **`foreach (char c in inputString)`:** The code iterates through each character `c` in the input string.
+    *   **`if (charCounts.ContainsKey(c))`:** It checks if the character `c` is already a key in the `charCounts` dictionary.
+        *   If **yes**, it means we've encountered this character before, so we increment its count: `charCounts[c]++;`.
+        *   If **no**, it's the first time we're seeing this character, so we add it to the dictionary with a count of 1: `charCounts.Add(c, 1);`.
+    *   **Return `charCounts`:** After iterating through all characters, the dictionary containing unique characters and their counts is returned.
+
+2.  **`GetCharacterCountsLinq(string inputString)` Method (Alternative):**
+    *   This version uses LINQ (Language Integrated Query) for a more concise solution.
+    *   **`inputString.GroupBy(c => c)`:** This groups all identical characters together. For example, "hello" would result in groups for 'h', 'e', 'l', 'l', 'o'. The 'l' group would contain two 'l's.
+    *   **`.ToDictionary(g => g.Key, g => g.Count())`:** This converts the grouped results into a dictionary.
+        *   `g.Key`: The character itself (the grouping key).
+        *   `g.Count()`: The number of items in that group (which is the frequency of the character).
+
+3.  **`Main` Method:**
+    *   Contains example strings.
+    *   Calls both `GetCharacterCounts` and `GetCharacterCountsLinq` to demonstrate their usage.
+    *   Calls `PrintCounts` to display the results in a readable format.
+
+4.  **`PrintCounts` Method:**
+    *   A helper method to iterate through the resulting dictionary and print each character and its count. It also handles the case of an empty dictionary.
+    *   It displays spaces as `_` for better readability in the console.
+
+**Which method to choose?**
+
+*   **`GetCharacterCounts` (Iterative Dictionary):**
+    *   Generally considered very readable and easy to understand, especially for beginners.
+    *   Performance is excellent (typically O(N) where N is the length of the string, as dictionary operations are, on average, O(1)).
+*   **`GetCharacterCountsLinq` (LINQ):**
+    *   More concise and can be more expressive for those familiar with LINQ.
+    *   Performance is also generally good, often comparable to the iterative approach for this specific problem, though LINQ can sometimes have a slight overhead.
+
+Both are valid and good solutions. The choice often comes down to personal preference or team coding style.
+***
 Okay, here's a comprehensive list of SSRS (SQL Server Reporting Services) job interview questions, categorized for clarity. I'll include what the interviewer is likely looking for in your answers.
 
 **I. SSRS Fundamentals & Concepts**
@@ -6214,9 +6353,4 @@ I have significant hands-on experience designing, deploying, and managing applic
     *   **AWS:** Virtual Private Cloud (VPC), Subnets, Security Groups, NACLs, VPN Gateway, Direct Connect, Elastic Load Balancing (ALB/NLB), CloudFront, PrivateLink.
 *   **Security & Identity:**
     *   **Azure:** Azure Active Directory (Azure AD / Entra ID), Azure AD B2C, Key Vault, Security Center (Defender for Cloud), IAM (RBAC).
-    *   **AWS:** Identity and Access Management (IAM), Cognito, Secrets Manager, Security Hub, GuardDuty, KMS.
-*   **DevOps & Monitoring:**
-    *   **Azure:** Azure DevOps (Repos, Pipelines, Boards, Artifacts), Azure Monitor (Metrics, Logs/Log Analytics, Application Insights), ARM templates, Bicep.
-    *   **AWS:** CodeCommit, CodeBuild, CodeDeploy, CodePipeline, CloudWatch (Metrics, Logs, Alarms), CloudFormation, CDK.
-*   **Cross-Platform Tools:** Experience using Terraform for Infrastructure-as-Code across both platforms.
-*   **Migration & Modernization:** Involved in migrating on-prem applications (i
+    *   **AWS:** Identity and Access Management (IAM)

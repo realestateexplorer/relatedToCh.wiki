@@ -14,6 +14,191 @@
 
 [Design Patterns](https://en.wikipedia.org/wiki/Software_design_pattern)
 ***
+Okay, this is a well-defined role. Here's a set of interview questions and guidance on what to look for in answers, categorized for clarity.
+
+**I. General & Experience Validation (5-10 mins)**
+
+1.  **Q: Can you walk me through your resume, highlighting your experience developing and deploying .NET applications, APIs, and websites specifically within the Azure cloud over the past 5+ years?**
+    *   **What to look for:**
+        *   Clear articulation of projects and their scope.
+        *   Specific examples of Azure services used in those projects.
+        *   Mentions of API development (RESTful principles) and web application development.
+        *   The candidate should sound confident and be able to recall details.
+        *   Look for progression in responsibilities and complexity of projects.
+
+2.  **Q: Describe a recent, complex full-stack project you worked on that involved .NET and Azure. What was your specific role, what technologies were used, and what was the outcome?**
+    *   **What to look for:**
+        *   Ability to describe architecture (front-end, back-end, database, Azure services).
+        *   Specifics: C# version, .NET Core/Framework, frontend framework (Angular/React), database (Azure SQL), and how Azure services like App Services, APIM, Key Vault were integrated.
+        *   Understanding of the "full stack" and how components interact.
+        *   Challenges faced and how they were overcome.
+
+**II. .NET & Full Stack Capabilities (15-20 mins)**
+
+1.  **Q: How do you typically design and implement a RESTful API in .NET? What are key considerations for versioning, error handling, and security?**
+    *   **What to look for:**
+        *   Mention of ASP.NET Core Web API.
+        *   HTTP verbs (GET, POST, PUT, DELETE, PATCH).
+        *   Status codes (200, 201, 400, 401, 403, 404, 500).
+        *   Versioning strategies (URL path, query string, header).
+        *   Centralized error handling (middleware, exception filters).
+        *   Authentication/Authorization (JWT, OIDC, API Keys).
+        *   Data validation (DataAnnotations, FluentValidation).
+
+2.  **Q: You need to build a web application with a rich user interface. What are your considerations when choosing between Angular and React? Can you describe your experience with one of them?**
+    *   **What to look for:**
+        *   Understanding of the differences (e.g., Angular as a full framework, React as a library; learning curve; opinionated vs. flexible).
+        *   For their chosen framework: components, state management, routing, API integration.
+        *   Practical examples of features they've implemented.
+
+3.  **Q: What is dependency injection, and why is it important in .NET development? How have you used it in your projects?**
+    *   **What to look for:**
+        *   Clear explanation of DI principles (Inversion of Control).
+        *   Benefits: testability, loose coupling, maintainability.
+        *   Mention of built-in DI container in ASP.NET Core.
+        *   Examples of services they've injected (e.g., database contexts, custom services, loggers).
+
+4.  **Q: Let's talk about data access. How have you typically interacted with databases like Azure SQL from your .NET applications? What are the pros and cons of using an ORM like Entity Framework Core?**
+    *   **What to look for:**
+        *   Experience with EF Core (DbContext, LINQ, migrations).
+        *   Pros: developer productivity, database abstraction, C# centric.
+        *   Cons: potential performance overhead, "leaky abstraction," complexity for certain queries.
+        *   Awareness of Dapper or raw ADO.NET as alternatives for specific scenarios.
+
+5.  **Q: You mentioned Python in the requirements. How have you used Python in conjunction with your .NET and Azure development?**
+    *   **What to look for:**
+        *   Scripting for automation (e.g., deployment scripts, Azure CLI automation).
+        *   Data processing tasks.
+        *   Building smaller utilities or microservices if applicable.
+        *   If no Python experience, that's okay, but good to note.
+
+**III. Azure Platforms & Services (20-25 mins)**
+
+1.  **Q: Describe a scenario where you'd choose Azure App Service for deploying a web application versus Azure Functions or Azure Kubernetes Service (AKS).**
+    *   **What to look for:**
+        *   **App Service:** Good for traditional web apps, APIs, easy PaaS, auto-scaling, deployment slots.
+        *   **Azure Functions:** Event-driven, serverless, pay-per-use, good for microservices or background tasks.
+        *   **AKS:** Container orchestration, complex microservices, high control, portability.
+        *   Understanding of trade-offs (cost, complexity, scalability, control).
+
+2.  **Q: How have you utilized Azure API Management (APIM)? What are some common policies you've implemented, and why?**
+    *   **What to look for:**
+        *   Purpose of APIM: central gateway, security, rate limiting, caching, transformation.
+        *   Examples of policies: JWT validation, rate limiting, IP filtering, caching, request/response transformation, CORS.
+        *   Understanding of how APIM sits in front of backend APIs (e.g., App Services, Functions).
+
+3.  **Q: Explain the role of Azure Key Vault in an application architecture. What are best practices for managing secrets and certificates using Key Vault?**
+    *   **What to look for:**
+        *   Secure storage for secrets (connection strings, API keys), keys, and certificates.
+        *   Integration with Azure services (e.g., App Service Managed Identity to access Key Vault).
+        *   Access policies and RBAC for controlling who/what can access secrets.
+        *   Separation of duties.
+        *   Not hardcoding secrets in code or configuration files.
+
+4.  **Q: How do you approach monitoring and troubleshooting applications deployed in Azure? Which Azure services have you used for this, and what kind of metrics or logs do you find most valuable?**
+    *   **What to look for:**
+        *   **Azure Monitor:** Central platform for collecting, analyzing, and acting on telemetry.
+        *   **Application Insights:** APM for .NET apps, tracking requests, dependencies, exceptions, performance metrics.
+        *   **Log Analytics:** Querying logs (KQL).
+        *   Valuable metrics: CPU/memory usage, request rates, error rates, response times, dependency failures.
+        *   Setting up alerts based on thresholds.
+
+5.  **Q: When working with Azure SQL Database, what are some key considerations for performance optimization and security?**
+    *   **What to look for:**
+        *   **Performance:** Indexing, query optimization, choosing appropriate service tiers/DTUs/vCores, connection pooling.
+        *   **Security:** Firewall rules, Azure AD authentication, Transparent Data Encryption (TDE), data masking, vulnerability assessment, auditing.
+
+6.  **Q: What is your experience with Docker? How have you used it in the context of Azure deployments (e.g., with Azure Container Instances, Azure App Service for Containers, or AKS)?**
+    *   **What to look for:**
+        *   Understanding of containerization benefits (portability, consistency, isolation).
+        *   Experience writing Dockerfiles for .NET applications.
+        *   Deploying containerized applications to Azure services.
+        *   Mention of Azure Container Registry (ACR) for storing images.
+
+**IV. Infrastructure as Code (IaC) & CI/CD (10-15 mins)**
+
+1.  **Q: Why is Infrastructure as Code important? Describe your hands-on experience with Terraform for provisioning Azure resources. What are some challenges you've faced?**
+    *   **What to look for:**
+        *   Benefits of IaC: repeatability, version control, automation, reduced manual error, disaster recovery.
+        *   Terraform concepts: providers, resources, variables, outputs, state files.
+        *   Experience writing Terraform configurations for Azure (e.g., provisioning App Services, SQL DBs, VNets).
+        *   Challenges: state management, handling dependencies, refactoring, provider updates.
+
+2.  **Q: Walk me through a typical CI/CD pipeline you've designed or worked with for a .NET application deploying to Azure, using Azure DevOps.**
+    *   **What to look for:**
+        *   **CI (Continuous Integration):**
+            *   Trigger (e.g., code commit to a specific branch).
+            *   Build steps: restore NuGet, build solution, run unit tests, code analysis.
+            *   Artifact creation (e.g., zipped deployment package, Docker image).
+        *   **CD (Continuous Deployment):**
+            *   Release triggers (e.g., successful CI build, manual approval).
+            *   Stages (dev, test, prod).
+            *   Deployment tasks (e.g., Azure App Service Deploy, ARM/Bicep/Terraform apply).
+            *   Configuration management per environment.
+            *   Integration of approval gates.
+
+**V. Security (10-15 mins)**
+
+1.  **Q: What are the key security best practices you follow when developing and deploying applications in Azure?**
+    *   **What to look for:**
+        *   Principle of Least Privilege (IAM, RBAC).
+        *   Securely managing secrets (Key Vault).
+        *   Data encryption (at rest - TDE, Storage Service Encryption; in transit - HTTPS/TLS).
+        *   Network security (NSGs, Firewalls, Private Endpoints).
+        *   Input validation to prevent injection attacks (SQLi, XSS).
+        *   Regularly patching and updating dependencies.
+        *   Using security scanning tools (SAST, DAST, dependency scanning).
+
+2.  **Q: How do you implement authentication and authorization in your .NET APIs and web applications, especially in an Azure context? Have you worked with OIDC or SAML?**
+    *   **What to look for:**
+        *   **Authentication:** Verifying identity. Mention of Azure AD, Azure AD B2C, IdentityServer.
+        *   **Authorization:** Granting permissions. RBAC, claims-based authorization, policy-based authorization in ASP.NET Core.
+        *   OIDC/SAML: Understanding their roles in federated identity. Practical experience is a plus.
+        *   Securing tokens (e.g., JWTs) and handling their lifecycle.
+
+3.  **Q: What is your understanding of Zero Trust Architecture? How might its principles apply to securing an application in Azure?** (This is "desired," so probe awareness rather than deep expertise unless they claim it).
+    *   **What to look for:**
+        *   Core principle: "Never trust, always verify."
+        *   Key tenets: verify explicitly, use least privileged access, assume breach.
+        *   Application in Azure: strong identity (Azure AD), micro-segmentation (NSGs, ASGs), MFA, device compliance, continuous monitoring.
+
+4.  **Q: Are you familiar with compliance frameworks like FedRAMP or FISMA? If so, how has this awareness influenced your development or deployment practices?** (Also "desired").
+    *   **What to look for:**
+        *   General understanding of what they are (government security standards).
+        *   Awareness that these frameworks impose stricter controls on logging, auditing, access control, data handling, etc.
+        *   Any experience working in environments that had to adhere to these standards.
+
+**VI. Agile & Problem Solving (5-10 mins)**
+
+1.  **Q: Describe your experience working in an Agile/Scrum environment. What was your role, and what did you find most effective or challenging about it?**
+    *   **What to look for:**
+        *   Understanding of Scrum ceremonies (sprint planning, daily stand-up, sprint review, retrospective).
+        *   Active participation, collaboration, communication.
+        *   Adaptability and how they handle changing requirements.
+
+2.  **Q: Tell me about a time you faced a particularly challenging technical problem during development or deployment. How did you approach diagnosing and resolving it? What did you learn?**
+    *   **What to look for:**
+        *   Systematic problem-solving approach (e.g., isolate the issue, reproduce, gather data, form hypotheses, test).
+        *   Use of debugging tools, logs, monitoring.
+        *   Persistence and resourcefulness.
+        *   Ability to learn from the experience.
+
+**VII. Candidate Questions (5 mins)**
+
+*   Always leave time for the candidate to ask questions. This shows their engagement and interest.
+
+**Tips for the Interviewer:**
+
+*   **Be Conversational:** Make it a discussion, not an interrogation.
+*   **Listen Actively:** Pay attention to *how* they answer, not just *what* they say.
+*   **Probe Deeper:** If an answer is vague, ask for specifics or examples. "Can you tell me more about that?" or "What was an example of when you used X?"
+*   **Focus on "Why":** Understanding the reasoning behind technical choices is crucial.
+*   **Be Aware of Nerves:** Some candidates are nervous. Try to put them at ease.
+*   **Take Notes:** You won't remember everything.
+*   **Time Management:** Keep an eye on the clock to cover all key areas.
+
+This comprehensive list should give you a strong basis for evaluating candidates for this senior role. Good luck!
+***
 Okay, GitHub Actions errors can be frustrating! Since "polyglot assistance" was your initial prompt, I'll keep in mind that your workflows might involve multiple programming languages or tools.
 
 To help you, I need a bit more information. **Could you tell me about the error you're seeing?** Specifically:
@@ -6047,222 +6232,4 @@ namespace UserRegistration.Services
 
             // Validate username (if changed)
             if (model.Username != user.Username && _context.Users.Any(x => x.Username == model.Username))
-                throw new AppException($"Username '{model.Username}' is already taken");
-
-            // Update user properties
-            if (!string.IsNullOrWhiteSpace(model.FirstName))
-                user.FirstName = model.FirstName;
-            
-            if (!string.IsNullOrWhiteSpace(model.LastName))
-                user.LastName = model.LastName;
-            
-            if (!string.IsNullOrWhiteSpace(model.Username))
-                user.Username = model.Username;
-            
-            if (!string.IsNullOrWhiteSpace(model.Password))
-                user.PasswordHash = HashHelper.HashPassword(model.Password);
-
-            _context.Users.Update(user);
-            _context.SaveChanges();
-        }
-
-        public void Delete(int id)
-        {
-            var user = GetById(id);
-            _context.Users.Remove(user);
-            _context.SaveChanges();
-        }
-    }
-}
-
-// Controllers
-namespace UserRegistration.Controllers
-{
-    [Authorize]
-    [ApiController]
-    [Route("api/[controller]")]
-    public class UsersController : ControllerBase
-    {
-        private readonly IUserService _userService;
-
-        public UsersController(IUserService userService)
-        {
-            _userService = userService;
-        }
-
-        [AllowAnonymous]
-        [HttpPost("authenticate")]
-        public IActionResult Authenticate(LoginRequest model)
-        {
-            var response = _userService.Authenticate(model);
-            return Ok(response);
-        }
-
-        [AllowAnonymous]
-        [HttpPost("register")]
-        public IActionResult Register(RegisterRequest model)
-        {
-            _userService.Register(model);
-            return Ok(new { message = "Registration successful" });
-        }
-
-        [HttpGet]
-        public IActionResult GetAll()
-        {
-            var users = _userService.GetAll();
-            return Ok(users);
-        }
-
-        [HttpGet("{id}")]
-        public IActionResult GetById(int id)
-        {
-            var user = _userService.GetById(id);
-            return Ok(user);
-        }
-
-        [HttpPut("{id}")]
-        public IActionResult Update(int id, UpdateRequest model)
-        {
-            _userService.Update(id, model);
-            return Ok(new { message = "User updated successfully" });
-        }
-
-        [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
-        {
-            _userService.Delete(id);
-            return Ok(new { message = "User deleted successfully" });
-        }
-    }
-}
-
-// DbContext
-namespace UserRegistration.Data
-{
-    public class ApplicationDbContext : DbContext
-    {
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
-
-        public DbSet<User> Users { get; set; }
-
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
-
-            // Configure User model
-            modelBuilder.Entity<User>()
-                .HasIndex(u => u.Username)
-                .IsUnique();
-        }
-    }
-}
-
-// Program.cs - Application Setup
-var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Add JWT authentication
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(builder.Configuration["Jwt:Secret"])),
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ClockSkew = TimeSpan.Zero
-        };
-    });
-
-// Register services
-builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<IJwtService, JwtService>();
-
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-var app = builder.Build();
-
-// Configure the HTTP request pipeline
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseHttpsRedirection();
-
-// Add global error handler
-app.UseMiddleware<ErrorHandlerMiddleware>();
-
-app.UseAuthentication();
-app.UseAuthorization();
-
-app.MapControllers();
-
-app.Run();
-
-// appsettings.json additions
-/*
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=UserRegistrationDb;Trusted_Connection=True;MultipleActiveResultSets=true"
-  },
-  "Jwt": {
-    "Secret": "YourSecretKeyHereMakeItLongEnoughForSecurity"
-  },
-  "Logging": {
-    "LogLevel": {
-      "Default": "Information",
-      "Microsoft.AspNetCore": "Warning"
-    }
-  },
-  "AllowedHosts": "*"
-}
-*/
-***
-SELECT 
-    'PaaS' AS service_type,
-    name AS service_name,
-    CONCAT('$', CAST(price_per_second AS DECIMAL(10, 4))) AS price_per_second,
-    RIGHT('0' + CAST(usage_seconds / 3600 AS VARCHAR), 2) + ':' + 
-    RIGHT('0' + CAST((usage_seconds % 3600) / 60 AS VARCHAR), 2) + ':' + 
-    RIGHT('0' + CAST(usage_seconds % 60 AS VARCHAR), 2) AS total_usage,
-    CONCAT('$', FORMAT(price_per_second * usage_seconds, 'N2')) AS total_cost
-FROM paas
-JOIN paas_u
-ON paas.id = paas_u.key_id
-
-UNION ALL
-
-SELECT 
-    'SaaS' AS service_type,
-    name AS service_name,
-    CONCAT('$', CAST(price_per_second AS DECIMAL(10, 4))) AS price_per_second,
-    RIGHT('0' + CAST(usage_seconds / 3600 AS VARCHAR), 2) + ':' + 
-    RIGHT('0' + CAST((usage_seconds % 3600) / 60 AS VARCHAR), 2) + ':' + 
-    RIGHT('0' + CAST(usage_seconds % 60 AS VARCHAR), 2) AS total_usage,
-    CONCAT('$', FORMAT(price_per_second * usage_seconds, 'N2')) AS total_cost
-FROM saas
-JOIN saas_u
-ON saas.id = saas_u.key_id
-
-ORDER BY 
-    CAST(REPLACE(total_cost, '$', '') AS DECIMAL(10, 2)) DESC;
-
-***
-    using Microsoft.AspNetCore.Mvc;
-    using System;
-
-    [ApiController]
-    [Route("api/articles")]
-    public class ArticlesController : ControllerBase
-    {
-        private readonly IRepository _repository;
-    
-        public Articl
+                throw new AppExc

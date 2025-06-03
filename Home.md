@@ -14,6 +14,326 @@
 
 [Design Patterns](https://en.wikipedia.org/wiki/Software_design_pattern)
 ***
+Okay, here's a set of interview questions and answers for SSIS (SQL Server Integration Services) and Power BI, categorized for clarity.
+
+## SSIS Interview Questions & Answers
+
+---
+
+**Core Concepts & Components**
+
+**Q1: What is SSIS?**
+*   **A:** SSIS (SQL Server Integration Services) is a component of Microsoft SQL Server that serves as a platform for building enterprise-level data integration and data transformation solutions. It's an ETL (Extract, Transform, Load) tool used to extract data from various sources, transform it (cleanse, aggregate, merge, etc.), and load it into various destinations.
+
+**Q2: What are the main components of an SSIS package?**
+*   **A:**
+    *   **Control Flow:** Defines the workflow, order of execution, and conditions for tasks and containers.
+    *   **Data Flow:** Handles the extraction, transformation, and loading of data. Data flows from sources to destinations through transformations.
+    *   **Tasks:** Individual units of work (e.g., Execute SQL Task, File System Task, Data Flow Task).
+    *   **Containers:** Group tasks logically (e.g., Sequence Container, For Loop Container, Foreach Loop Container).
+    *   **Event Handlers:** Workflows that respond to runtime events (e.g., OnError, OnPostExecute).
+    *   **Variables:** Store dynamic values used within the package.
+    *   **Parameters:** Provide input values to the package at execution time (especially useful with Project Deployment Model).
+    *   **Connection Managers:** Define connections to data sources and destinations.
+
+**Q3: What's the difference between Control Flow and Data Flow?**
+*   **A:**
+    *   **Control Flow:** Deals with the overall workflow and orchestration of the package. It defines the sequence of operations, precedence constraints (success, failure, completion), and conditional logic. It contains tasks like "Execute SQL Task," "File System Task," and importantly, the "Data Flow Task."
+    *   **Data Flow:** Is a specific task within the Control Flow that is responsible for moving and transforming data. It consists of Sources, Transformations, and Destinations. Data flows through a pipeline within the Data Flow Task.
+
+**Q4: What are some common transformations you've used in SSIS?**
+*   **A:**
+    *   **Lookup:** Performs lookups by joining data in input columns with columns in a reference dataset.
+    *   **Derived Column:** Creates new column values by applying expressions to input columns.
+    *   **Conditional Split:** Routes data rows to different outputs based on specified conditions.
+    *   **Aggregate:** Applies aggregate functions (SUM, AVG, COUNT) to data.
+    *   **Sort:** Sorts input data.
+    *   **Merge Join:** Combines two sorted datasets using a JOIN operation.
+    *   **Union All:** Combines multiple datasets into a single dataset.
+    *   **Data Conversion:** Converts data from one type to another.
+    *   **Slowly Changing Dimension (SCD):** Manages changing data in dimension tables.
+
+**Q5: Explain the difference between a Merge transformation and a Union All transformation.**
+*   **A:**
+    *   **Union All:** Combines rows from multiple inputs into a single output. It simply appends datasets; the columns from each input must have compatible data types, but the number of columns can differ if you map them correctly. Input data does not need to be sorted.
+    *   **Merge:** Combines rows from two *sorted* inputs into a single output, similar to a SQL `UNION ALL` but requiring sorted inputs. It's often used when you have two distinct sorted data paths you want to combine while maintaining sort order.
+    *   **Merge Join:** Combines rows from two *sorted* inputs based on a join key, similar to a SQL `JOIN` (INNER, LEFT, FULL).
+
+**Deployment & Execution**
+
+**Q6: What are the deployment models in SSIS?**
+*   **A:**
+    *   **Package Deployment Model (Legacy):** Packages and their configurations are deployed individually to the file system or MSDB database. Dependencies are managed manually.
+    *   **Project Deployment Model (Recommended):** Entire projects (containing multiple packages, parameters, and shared connection managers) are deployed as a single unit (`.ispac` file) to the SSIS Catalog (SSISDB) on a SQL Server instance. This model offers better management, versioning, logging, and environment configuration.
+
+**Q7: What is the SSIS Catalog (SSISDB)?**
+*   **A:** The SSIS Catalog is a centralized database (SSISDB) introduced with the Project Deployment Model. It stores deployed SSIS projects, packages, parameters, environments, execution history, and logging information. It simplifies management, deployment, and execution of SSIS solutions.
+
+**Q8: How can you schedule SSIS packages?**
+*   **A:** Primarily using **SQL Server Agent**. You create a job in SQL Server Agent, add a step of type "SQL Server Integration Services Package," and then configure it to point to the package (either in SSISDB, file system, or MSDB) and set a schedule.
+
+**Error Handling & Logging**
+
+**Q9: How do you implement error handling in SSIS?**
+*   **A:**
+    *   **Precedence Constraints:** Control flow paths can be configured to execute based on the success, failure, or completion of a previous task.
+    *   **Event Handlers:** Specific workflows (e.g., OnError, OnWarning) can be created at package, task, or container level to execute custom logic when an event occurs.
+    *   **Error Outputs in Data Flow:** Many Data Flow transformations allow redirecting error rows to a separate output path for logging or corrective action (e.g., Lookup, Data Conversion).
+    *   **Try-Catch (using Script Task):** For more complex error handling logic within a script.
+    *   **Logging:** Built-in logging providers (SQL Server, Text File, XML, Windows Event Log) can capture package execution details.
+
+**Q10: What are checkpoints in SSIS?**
+*   **A:** Checkpoints allow a package to restart from the point of failure if it's interrupted. SSIS saves information about successfully completed tasks to a checkpoint file. When the package is restarted, it reads this file and resumes execution from the last failed task, skipping already completed ones. This is useful for long-running packages.
+
+**Performance & Best Practices**
+
+**Q11: How can you improve the performance of an SSIS package?**
+*   **A:**
+    *   **Optimize Data Flow:**
+        *   Select only necessary columns in source components.
+        *   Use appropriate data types and avoid unnecessary data conversions.
+        *   Tune `DefaultBufferMaxRows` and `DefaultBufferSize` properties in the Data Flow Task.
+        *   Use SQL statements for source queries instead of selecting entire tables, especially with filters.
+        *   Minimize use of blocking transformations (e.g., Sort, Aggregate if not fully blocking).
+        *   Perform transformations in the source database if possible (e.g., using SQL queries).
+    *   **Parallelism:** Utilize `MaxConcurrentExecutables` at the package level and allow SSIS to run multiple data flows or tasks in parallel where appropriate.
+    *   **Destination Optimization:** Use "Fast Load" options for SQL Server destinations if possible.
+    *   **Avoid Row-by-Row Operations:** Use set-based operations where possible.
+    *   **Lookup Transformation:** Cache reference data (Full Cache, Partial Cache) or use No Cache for very large reference tables.
+    *   **SSIS Server Resources:** Ensure the server running SSIS has sufficient CPU, memory, and network bandwidth.
+
+**Q12: What is the difference between Synchronous and Asynchronous transformations?**
+*   **A:**
+    *   **Synchronous (Non-Blocking):** These transformations process rows one by one and pass them to the next component without needing to receive all rows first. They reuse input buffers. Examples: Derived Column, Data Conversion, Conditional Split. They are generally faster.
+    *   **Asynchronous (Partially or Fully Blocking):** These transformations need to consume some or all of the input rows before they can produce output. They require their own buffers, copying data.
+        *   *Partially Blocking:* Can produce some output rows before consuming all input rows (e.g., Merge Join, Union All).
+        *   *Fully Blocking:* Must consume all input rows before producing any output rows (e.g., Sort, Aggregate). These can be performance bottlenecks.
+
+**Situational/Advanced**
+
+**Q13: Explain Slowly Changing Dimensions (SCD) and the common types.**
+*   **A:** SCDs are dimensions that store and manage both current and historical data over time in a data warehouse.
+    *   **Type 0 (Retain Original):** Dimension attributes never change. No changes are tracked.
+    *   **Type 1 (Overwrite):** Old attribute values are overwritten with new values. No history is kept.
+    *   **Type 2 (Add New Row):** A new row is added for the changed dimension member with a new surrogate key. Attributes like start date, end date, and current flag are used to track history. This is the most common type for historical tracking.
+    *   **Type 3 (Add New Attribute):** A new column is added to store the previous value of an attribute. Only limited history (e.g., current and previous) is kept.
+
+**Q14: What are variables and parameters in SSIS? What's the difference?**
+*   **A:**
+    *   **Variables:** Used within a package to store and retrieve dynamic values during execution. They can be set by tasks (e.g., Script Task, Execute SQL Task) and used in expressions, precedence constraints, and configurations. Scope can be global (package-level) or local (task/container-level).
+    *   **Parameters:** (Primarily in Project Deployment Model) Used to pass values into a package when it starts execution. They make packages more flexible and configurable without modifying the package design. Package parameters can be mapped to project parameters, and project parameters can be configured per environment in the SSIS Catalog.
+
+---
+
+## Power BI Interview Questions & Answers
+
+---
+
+**Core Concepts & Components**
+
+**Q1: What is Power BI?**
+*   **A:** Power BI is a business analytics service by Microsoft. It provides interactive visualizations and business intelligence capabilities with an easy-to-use interface, allowing end-users to create their own reports and dashboards. It consists of Power BI Desktop (a Windows application), Power BI Service (an online SaaS service), and Power BI Mobile apps.
+
+**Q2: What are the main building blocks/components of Power BI?**
+*   **A:**
+    *   **Datasets:** The collection of data used to create visualizations. Data can be imported or connected via DirectQuery.
+    *   **Reports:** One or more pages of visualizations (charts, graphs, tables) that represent different findings and insights from a dataset. Created in Power BI Desktop.
+    *   **Dashboards:** A single-page canvas (in Power BI Service) that tells a story using visualizations pinned from one or more reports. Used for monitoring key metrics.
+    *   **Visualizations (Visuals):** Visual representations of data, like charts, graphs, maps, and cards.
+    *   **Tiles:** A single visualization on a dashboard, pinned from a report.
+    *   **Apps:** Bundles of dashboards, reports, and datasets created for easy consumption by a broader audience within an organization.
+
+**Q3: What is Power Query (Get Data)?**
+*   **A:** Power Query is a data connection and transformation tool within Power BI (and Excel). It's used to connect to various data sources, shape (clean, transform, merge, append) data, and load it into the Power BI data model. The transformations are recorded as steps and are written in a language called "M."
+
+**Q4: What is Power Pivot (Data Model)?**
+*   **A:** Power Pivot is the in-memory data modeling component in Power BI. It's where you create relationships between tables, define calculated columns and measures using DAX, and build hierarchies. It uses a columnar database engine (VertiPaq) for fast aggregations and calculations.
+
+**DAX (Data Analysis Expressions)**
+
+**Q5: What is DAX?**
+*   **A:** DAX (Data Analysis Expressions) is a formula language used in Power BI (as well as SQL Server Analysis Services and Power Pivot in Excel). It's used to create calculated columns, measures, and tables to enhance the data model and enable complex calculations for analysis.
+
+**Q6: What is the difference between a Calculated Column and a Measure in DAX?**
+*   **A:**
+    *   **Calculated Column:**
+        *   Computed row by row during data refresh and stored in the model.
+        *   Consumes memory as it adds data to the table.
+        *   Evaluated at row context.
+        *   Can be used in slicers, filters, rows/columns of visuals.
+        *   Example: `FullName = [FirstName] & " " & [LastName]`
+    *   **Measure:**
+        *   Calculated on-the-fly at query time, based on the filters applied in the report (filter context).
+        *   Does not store data in the model; results are not pre-calculated.
+        *   Evaluated in the context of the visual or filter where it's used.
+        *   Typically used for aggregations and dynamic calculations.
+        *   Example: `Total Sales = SUM(Sales[SalesAmount])`
+
+**Q7: Explain the CALCULATE function in DAX. Why is it so important?**
+*   **A:** `CALCULATE` is one of the most powerful and versatile functions in DAX. It evaluates an expression in a modified filter context.
+    *   **Syntax:** `CALCULATE(<expression>, <filter1>, <filter2>, ...)`
+    *   **Importance:** It allows you to override or add new filters to the existing filter context applied by visuals or slicers. This is crucial for many common BI scenarios like time intelligence (YTD, MTD), comparing values (sales last year), or calculating ratios.
+
+**Q8: What is filter context and row context in DAX?**
+*   **A:**
+    *   **Row Context:** Exists when a DAX formula is iterating over a table row by row. It allows you to refer to the value of any column in the current row of that table. Calculated columns always have a row context. Iterator functions (like `SUMX`, `AVERAGEX`) also create a row context.
+    *   **Filter Context:** The set of filters applied to the data model *before* a DAX expression is evaluated. It's determined by user selections in slicers, filters on visuals, rows/columns in a matrix, relationships between tables, and filters applied within DAX functions like `CALCULATE` or `FILTER`. Measures are primarily evaluated in a filter context.
+
+**Data Modeling & Connectivity**
+
+**Q9: Why is data modeling important in Power BI? What is a Star Schema?**
+*   **A:**
+    *   **Importance:** A good data model is crucial for:
+        *   **Performance:** Efficient queries and fast report rendering.
+        *   **Accuracy:** Correct calculations and relationships.
+        *   **Usability:** Easier for users to understand and create reports.
+        *   **Scalability:** Easier to maintain and extend.
+    *   **Star Schema:** A common data modeling approach in data warehousing. It consists of:
+        *   **Fact Table(s):** Central table(s) containing quantitative data (measures, facts) and foreign keys to dimension tables. Typically has many rows.
+        *   **Dimension Tables:** Smaller tables surrounding the fact table, containing descriptive attributes (dimensions) that provide context to the facts (e.g., Product, Customer, Date, Location). They are denormalized for simplicity and performance.
+        Relationships are typically one-to-many from dimensions to facts.
+
+**Q10: What are the different types of relationships you can create in Power BI?**
+*   **A:**
+    *   **Cardinality:**
+        *   One-to-Many (`1:*`): Most common.
+        *   Many-to-One (`*:1`)
+        *   One-to-One (`1:1`)
+        *   Many-to-Many (`*.*`): Can be implemented directly or via a bridge table.
+    *   **Cross-filter direction:**
+        *   **Single:** Filters flow from the "one" side to the "many" side.
+        *   **Both:** Filters flow in both directions. Use with caution as it can create ambiguity and performance issues.
+    *   **Active/Inactive:** Only one active relationship can exist between two tables. Others can be made inactive and activated within DAX measures using `USERELATIONSHIP`.
+
+**Q11: What are the differences between Import Mode and DirectQuery Mode in Power BI?**
+*   **A:**
+    *   **Import Mode:**
+        *   Data is loaded and stored in-memory (VertiPaq engine) within Power BI.
+        *   Best performance for queries as data is cached.
+        *   Full DAX and Power Query capabilities.
+        *   Data needs to be refreshed periodically to see updates from the source.
+        *   Dataset size limits apply (e.g., 1GB for Pro, larger for Premium).
+    *   **DirectQuery Mode:**
+        *   Data remains in the source database. Power BI sends queries to the source for each visual.
+        *   Good for very large datasets or when near real-time data is required.
+        *   Performance depends heavily on the source database performance.
+        *   Some DAX functions and Power Query transformations might be limited or perform poorly.
+        *   No need for scheduled refresh (for the data itself, though schema changes might need a metadata refresh).
+    *   **Composite Model:** Allows a mix of Import and DirectQuery tables in the same model.
+
+**Power BI Service & Governance**
+
+**Q12: What is a Power BI Gateway? Why is it needed?**
+*   **A:** A Power BI Gateway acts as a bridge, providing secure data transfer between on-premises data sources and the Power BI Service in the cloud.
+    *   **On-premises data gateway (standard mode):** Allows multiple users to connect to multiple on-premises data sources. Used for scheduled refresh, DirectQuery, and live connections with Power BI, Power Apps, Logic Apps, etc.
+    *   **On-premises data gateway (personal mode):** For use by a single individual to connect to sources and cannot be shared. Generally used only with Power BI.
+    It's needed when your data resides behind a corporate firewall and you want Power BI Service to access it for refreshes or DirectQuery.
+
+**Q13: How can you share Power BI reports and dashboards?**
+*   **A:**
+    *   **Workspaces (Collaboration):** Share content with colleagues for collaborative development.
+    *   **Apps:** Publish a collection of dashboards, reports, and datasets as an app for broader consumption by business users. This is the recommended way for distributing content.
+    *   **Sharing Dashboards/Reports directly:** Share individual items with specific users or groups.
+    *   **Publish to Web (Public):** Embed reports publicly on websites (use with caution for sensitive data).
+    *   **Embed in SharePoint Online / Teams.**
+    *   **Export to PowerPoint, PDF, or analyze in Excel.**
+    *   **PBIX files:** Sharing the .pbix file itself (less controlled, generally for developers).
+
+**Q14: What is Row-Level Security (RLS) in Power BI?**
+*   **A:** RLS allows you to restrict data access for given users at the row level. Filters are applied based on the logged-in user's identity (username or roles).
+    *   **Static RLS:** Define fixed rules in Power BI Desktop based on user roles.
+    *   **Dynamic RLS:** Define rules based on a lookup table that maps users to data attributes (e.g., a user can only see sales data for their region). This is more flexible and scalable.
+    RLS rules are DAX expressions that evaluate to TRUE/FALSE to determine if a row is visible.
+
+**Situational & Best Practices**
+
+**Q15: If a Power BI report is slow, what steps would you take to troubleshoot and improve its performance?**
+*   **A:**
+    *   **Data Model Optimization:**
+        *   Ensure a proper star schema (or snowflake if necessary).
+        *   Reduce cardinality of columns where possible (e.g., split datetime into date and time).
+        *   Remove unused columns and tables.
+        *   Avoid bi-directional relationships unless strictly necessary.
+        *   Optimize data types.
+    *   **DAX Optimization:**
+        *   Write efficient DAX measures; avoid iterators (like `SUMX`) over large tables if a simple aggregation (`SUM`) can be used.
+        *   Minimize use of complex calculated columns; prefer measures.
+        *   Use variables in DAX to store intermediate results.
+    *   **Visual Optimization:**
+        *   Limit the number of visuals on a report page.
+        *   Avoid high-cardinality fields in slicers or table visuals.
+        *   Use appropriate visuals for the data.
+    *   **Query Reduction:** Turn off unnecessary interactions between visuals.
+    *   **Import vs. DirectQuery:** If using DirectQuery, ensure the source database is well-indexed and queries are efficient. Consider Import mode if feasible.
+    *   **Use Performance Analyzer:** In Power BI Desktop to identify bottlenecks (visual display, DAX query, DirectQuery).
+    *   **Incremental Refresh:** For large imported datasets.
+
+---
+
+***
+Azure offers a rich ecosystem of tools and services that can be used for ETL (Extract, Transform, Load) and ELT (Extract, Load, Transform) processes. Here are the primary ones:
+
+1.  **Azure Data Factory (ADF):**
+    *   **What it is:** Azure's flagship cloud-based ETL and data integration service. It's designed for orchestrating and automating data movement and transformation workflows at scale.
+    *   **Extract:** Connects to a vast number of on-premises and cloud data sources (databases, SaaS apps, file systems, etc.) using built-in connectors.
+    *   **Transform:**
+        *   **Mapping Data Flows:** Provides a visual, code-free interface to design complex data transformations that run on scaled-out Apache Spark clusters managed by ADF.
+        *   **Wrangling Data Flows (Power Query):** Allows data preparation using the familiar Power Query M language, also running on Spark.
+        *   **Activity-based transformations:** Can call other compute services like Azure Databricks, Azure Functions, HDInsight, Stored Procedures in SQL DBs, etc., to perform transformations.
+    *   **Load:** Loads transformed data into various data sinks like Azure Synapse Analytics, Azure SQL Database, Azure Blob Storage, Azure Data Lake Storage, etc.
+    *   **Key Features:** Rich orchestration, scheduling, monitoring, CI/CD integration, parameterization, serverless execution.
+
+2.  **Azure Synapse Analytics (specifically Synapse Pipelines & Data Flows):**
+    *   **What it is:** An integrated analytics service that brings together enterprise data warehousing and Big Data analytics.
+    *   **ETL/ELT Capabilities:** Synapse Pipelines are essentially Azure Data Factory integrated directly within the Synapse workspace. This means it has the same capabilities:
+        *   **Extract:** Connects to numerous sources.
+        *   **Transform:** Offers Mapping Data Flows (visual, Spark-based) and can orchestrate transformations using Synapse Spark Pools, Synapse SQL Serverless/Dedicated pools, or other external compute.
+        *   **Load:** Loads data into Synapse SQL Pools, Azure Data Lake Storage, and other destinations.
+    *   **Key Features:** Unified experience for data warehousing, big data processing (Spark), data integration, and BI. Optimized for loading data into Synapse SQL Dedicated Pools.
+
+3.  **Azure Databricks:**
+    *   **What it is:** An Apache Spark-based analytics platform optimized for the Microsoft Azure cloud services platform.
+    *   **Extract:** Spark has excellent capabilities to read data from various sources (Data Lake, Blob, databases, streaming sources).
+    *   **Transform:** Leverages the full power of Apache Spark (using Python, Scala, SQL, or R) for complex, large-scale data transformations, machine learning model training, and advanced analytics.
+    *   **Load:** Writes transformed data to various sinks like Data Lake, Synapse, databases.
+    *   **Key Features:** High performance for big data processing, collaborative notebooks, optimized Spark runtime, integration with Delta Lake for reliability and ACID transactions on data lakes. Often used as a powerful transformation engine called by Azure Data Factory or Synapse Pipelines.
+
+4.  **Azure Stream Analytics:**
+    *   **What it is:** A real-time analytics and complex event-processing engine.
+    *   **Extract:** Ingests streaming data from sources like Azure Event Hubs, Azure IoT Hub, or Azure Blob Storage.
+    *   **Transform:** Uses a SQL-like query language to perform transformations, aggregations, windowing functions, and joins on real-time data streams.
+    *   **Load:** Outputs results to various sinks like Power BI, Azure SQL Database, Data Lake Storage, Event Hubs, Azure Functions.
+    *   **Key Features:** Low-latency, high-throughput stream processing, suitable for IoT, real-time dashboards, and anomaly detection.
+
+5.  **SSIS in Azure (Azure-SSIS Integration Runtime within Azure Data Factory):**
+    *   **What it is:** Allows you to lift and shift existing SQL Server Integration Services (SSIS) packages to the cloud. You provision an Azure-SSIS Integration Runtime (IR) within ADF.
+    *   **Extract, Transform, Load:** Leverages the existing capabilities of your SSIS packages (data sources, transformations, destinations).
+    *   **Key Features:** Ideal for migrating existing on-premises SSIS workloads to Azure with minimal changes. ADF can orchestrate and schedule these SSIS package executions.
+
+6.  **Azure Functions:**
+    *   **What it is:** A serverless compute service that lets you run event-triggered code without explicitly provisioning or managing infrastructure.
+    *   **ETL/ELT Capabilities:** Can be used for lightweight, custom ETL tasks.
+        *   **Extract:** Triggered by events (e.g., new blob in storage, message in a queue, HTTP request) to pull data.
+        *   **Transform:** Custom code (C#, Python, Java, etc.) performs transformations.
+        *   **Load:** Writes data to other Azure services.
+    *   **Key Features:** Cost-effective for small, event-driven tasks, highly scalable. Often used as a component within a larger ADF workflow for specific pre-processing or post-processing steps.
+
+7.  **Azure Logic Apps / Power Automate:**
+    *   **What it is:** Workflow automation services with a visual designer and numerous connectors.
+    *   **ETL/ELT Capabilities:** Can perform simple data integration and ETL tasks, especially when integrating with SaaS applications or for approval workflows involving data.
+    *   **Key Features:** Easy-to-use visual designer, wide range of connectors. Better suited for application integration and orchestration rather than heavy-duty, large-volume data transformation.
+
+**Choosing the Right Tool:**
+
+*   **General-purpose, scalable ETL/ELT & Orchestration:** Azure Data Factory or Azure Synapse Pipelines.
+*   **Complex transformations on big data, ML integration:** Azure Databricks (often orchestrated by ADF/Synapse).
+*   **Real-time stream processing:** Azure Stream Analytics.
+*   **Migrating existing SSIS packages:** SSIS in Azure (Azure-SSIS IR).
+*   **Lightweight, event-driven custom tasks:** Azure Functions.
+*   **Simple data integration, SaaS app integration:** Logic Apps / Power Automate.
+
+Often, a combination of these services is used to build a comprehensive data solution in Azure. For example, ADF might orchestrate a workflow that uses Databricks for heavy transformation and then loads data into Synapse Analytics.
+***
 Okay, here's an example of an Azure Function with an HTTP trigger, written in C#. This example will demonstrate:
 
 1.  Reading query parameters.

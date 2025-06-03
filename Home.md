@@ -14,6 +14,294 @@
 
 [Design Patterns](https://en.wikipedia.org/wiki/Software_design_pattern)
 ***
+Okay, here's a comprehensive list of SQL interview questions, ranging from basic to advanced, along with typical answers. I'll categorize them for clarity.
+
+---
+
+**I. Basic SQL Concepts & Syntax**
+
+**Q1: What is SQL?**
+*   **A:** SQL (Structured Query Language) is a standard programming language used for managing and manipulating relational databases. It allows you to perform tasks like querying data, inserting, updating, and deleting records, creating and modifying database schemas, and controlling access to data.
+
+**Q2: What are the different subsets of SQL?**
+*   **A:**
+    *   **DDL (Data Definition Language):** Defines database schema. Commands: `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `RENAME`.
+    *   **DML (Data Manipulation Language):** Manipulates data within tables. Commands: `SELECT`, `INSERT`, `UPDATE`, `DELETE`.
+    *   **DCL (Data Control Language):** Controls access to data. Commands: `GRANT`, `REVOKE`.
+    *   **TCL (Transaction Control Language):** Manages database transactions. Commands: `COMMIT`, `ROLLBACK`, `SAVEPOINT`.
+
+**Q3: What is a database? What is a DBMS and RDBMS?**
+*   **A:**
+    *   **Database:** An organized collection of structured information, or data, typically stored electronically in a computer system.
+    *   **DBMS (Database Management System):** Software that interacts with end-users, applications, and the database itself to capture and analyze data. Examples: MySQL, PostgreSQL, MongoDB (NoSQL).
+    *   **RDBMS (Relational Database Management System):** A type of DBMS that stores data in a structured format, using tables with rows and columns, and relationships between them. Examples: SQL Server, Oracle, MySQL, PostgreSQL.
+
+**Q4: What is the difference between `DELETE` and `TRUNCATE` commands?**
+*   **A:**
+    *   **`DELETE`:**
+        *   DML command.
+        *   Removes rows one by one based on a `WHERE` clause (or all rows if no `WHERE` clause).
+        *   Logs each row deletion, so it's slower.
+        *   Can be rolled back.
+        *   Does not reset identity columns.
+        *   Triggers can be fired for each deleted row.
+    *   **`TRUNCATE`:**
+        *   DDL command.
+        *   Removes all rows from a table by deallocating data pages. Much faster.
+        *   Minimal logging.
+        *   Cannot be rolled back (in most RDBMS, or not as easily).
+        *   Resets identity columns.
+        *   Does not fire `DELETE` triggers.
+        *   Cannot be used if the table is referenced by a foreign key.
+
+**Q5: What is the difference between `WHERE` and `HAVING` clauses?**
+*   **A:**
+    *   **`WHERE` clause:** Filters rows *before* any groupings are made (before `GROUP BY`). It operates on individual row data.
+    *   **`HAVING` clause:** Filters groups *after* they have been created by the `GROUP BY` clause. It operates on aggregated data (results of functions like `SUM()`, `COUNT()`, `AVG()`).
+
+**Q6: What is `NULL`? How do you test for `NULL` values?**
+*   **A:** `NULL` represents a missing, unknown, or inapplicable value in a database field. It is not the same as an empty string or zero.
+    *   You test for `NULL` using `IS NULL` or `IS NOT NULL`.
+    *   Example: `SELECT * FROM Employees WHERE PhoneNumber IS NULL;`
+    *   `NULL` values behave differently in comparisons; `NULL = NULL` is false, `NULL <> NULL` is false.
+
+**II. Keys & Constraints**
+
+**Q7: What are constraints in SQL? Name a few.**
+*   **A:** Constraints are rules enforced on data columns in a table to ensure data accuracy and integrity.
+    *   **`NOT NULL`:** Ensures a column cannot have a `NULL` value.
+    *   **`UNIQUE`:** Ensures all values in a column (or set of columns) are different.
+    *   **`PRIMARY KEY`:** Uniquely identifies each record in a table. A primary key must contain unique values and cannot contain `NULL` values. A table can have only one primary key.
+    *   **`FOREIGN KEY`:** Links two tables together. It's a field (or collection of fields) in one table that refers to the `PRIMARY KEY` in another table. Ensures referential integrity.
+    *   **`CHECK`:** Ensures that all values in a column satisfy a specific condition.
+    *   **`DEFAULT`:** Sets a default value for a column if no value is specified.
+
+**Q8: What is a Primary Key? What is a Foreign Key?**
+*   **A:**
+    *   **Primary Key:** A constraint that uniquely identifies each row in a table. It must contain unique values, cannot have `NULL` values, and a table can have only one primary key.
+    *   **Foreign Key:** A column (or a set of columns) in one table that references the primary key of another table. It establishes a link between the two tables and enforces referential integrity (e.g., you can't add an order for a customer that doesn't exist in the Customers table).
+
+**Q9: What is the difference between a Primary Key and a Unique Key?**
+*   **A:**
+    *   **Primary Key:**
+        *   Uniquely identifies each row.
+        *   Cannot contain `NULL` values.
+        *   A table can have only one Primary Key.
+        *   Often creates a clustered index by default.
+    *   **Unique Key:**
+        *   Ensures all values in the column (or set of columns) are unique.
+        *   Can allow one `NULL` value (in most RDBMS, some allow multiple).
+        *   A table can have multiple Unique Keys.
+        *   Often creates a non-clustered index by default.
+
+**III. Joins**
+
+**Q10: What are Joins in SQL? Explain different types of Joins.**
+*   **A:** Joins are used to combine rows from two or more tables based on a related column between them.
+    *   **`INNER JOIN` (or `JOIN`):** Returns records that have matching values in both tables.
+    *   **`LEFT JOIN` (or `LEFT OUTER JOIN`):** Returns all records from the left table, and the matched records from the right table. If there is no match, `NULL`s are returned for columns from the right table.
+    *   **`RIGHT JOIN` (or `RIGHT OUTER JOIN`):** Returns all records from the right table, and the matched records from the left table. If there is no match, `NULL`s are returned for columns from the left table.
+    *   **`FULL JOIN` (or `FULL OUTER JOIN`):** Returns all records when there is a match in either left or right table. If there's no match, `NULL`s are returned for the columns of the table without a match.
+    *   **`SELF JOIN`:** A join where a table is joined to itself. Useful for querying hierarchical data or comparing rows within the same table.
+    *   **`CROSS JOIN` (or `CARTESIAN JOIN`):** Returns the Cartesian product of the two tables (all possible combinations of rows). Usually used with caution or for specific data generation tasks.
+
+**Q11: How would you find customers who have not placed any orders? (Assuming `Customers` and `Orders` tables)**
+*   **A:**
+    ```sql
+    SELECT c.CustomerName
+    FROM Customers c
+    LEFT JOIN Orders o ON c.CustomerID = o.CustomerID
+    WHERE o.OrderID IS NULL;
+    ```
+    (Using a `LEFT JOIN` and checking for `NULL` in a column from the right table indicates no match.)
+
+**IV. Aggregation & Grouping**
+
+**Q12: What are aggregate functions? Give some examples.**
+*   **A:** Aggregate functions perform a calculation on a set of values and return a single summary value.
+    *   `COUNT()`: Returns the number of rows.
+    *   `SUM()`: Returns the sum of values.
+    *   `AVG()`: Returns the average of values.
+    *   `MIN()`: Returns the minimum value.
+    *   `MAX()`: Returns the maximum value.
+    These functions are often used with the `GROUP BY` clause.
+
+**Q13: What is the `GROUP BY` clause used for?**
+*   **A:** The `GROUP BY` clause is used with aggregate functions to group rows that have the same values in specified columns into summary rows. For each group, the aggregate function returns a single value.
+
+**Q14: What is the difference between `COUNT(*)` , `COUNT(column_name)`, and `COUNT(DISTINCT column_name)`?**
+*   **A:**
+    *   **`COUNT(*)`:** Counts all rows in the specified table or group, including `NULL`s and duplicates.
+    *   **`COUNT(column_name)`:** Counts all non-`NULL` values in the specified column. It excludes rows where `column_name` is `NULL`.
+    *   **`COUNT(DISTINCT column_name)`:** Counts the number of unique, non-`NULL` values in the specified column.
+
+**V. Subqueries & CTEs**
+
+**Q15: What is a subquery? What are the types of subqueries?**
+*   **A:** A subquery (or inner query or nested query) is a query embedded within another SQL query. The result of the subquery is used by the outer query.
+    *   **Types:**
+        *   **Scalar Subquery:** Returns a single value (one row, one column). Can be used where a single value is expected.
+        *   **Multi-row Subquery:** Returns multiple rows (one column). Often used with operators like `IN`, `ANY`, `ALL`.
+        *   **Correlated Subquery:** A subquery that references columns from the outer query. It is evaluated once for each row processed by the outer query. Can be less efficient.
+        *   **Non-Correlated Subquery:** A subquery that is independent of the outer query. It is evaluated only once.
+
+**Q16: What is a CTE (Common Table Expression)? What are its advantages?**
+*   **A:** A CTE is a temporary, named result set that you can reference within a single `SELECT`, `INSERT`, `UPDATE`, or `DELETE` statement. It's defined using the `WITH` clause.
+    *   **Advantages:**
+        *   **Readability/Maintainability:** Breaks down complex queries into simpler, logical blocks.
+        *   **Reusability within a query:** Can be referenced multiple times in the same query.
+        *   **Recursion:** Can be used to write recursive queries (e.g., for hierarchical data).
+
+**VI. Window Functions**
+
+**Q17: What are Window Functions? How do they differ from aggregate functions used with `GROUP BY`?**
+*   **A:** Window functions perform calculations across a set of table rows that are somehow related to the current row. Unlike aggregate functions with `GROUP BY` which collapse rows into a single output row per group, window functions perform calculations for each row based on its "window" of related rows, without collapsing the rows.
+    *   **Difference:** `GROUP BY` aggregates collapse rows, while window functions return a value for each row based on a partition.
+
+**Q18: Give examples of some common window functions.**
+*   **A:**
+    *   **Ranking Functions:** `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`, `NTILE()`
+    *   **Aggregate Functions (used as window functions):** `SUM() OVER()`, `AVG() OVER()`, `COUNT() OVER()`, `MIN() OVER()`, `MAX() OVER()`
+    *   **Value Functions (Positional):** `LAG()`, `LEAD()`, `FIRST_VALUE()`, `LAST_VALUE()`
+    *   Example: `SELECT Name, Salary, Department, ROW_NUMBER() OVER(PARTITION BY Department ORDER BY Salary DESC) AS RankInDept FROM Employees;`
+
+**VII. Data Modification & Definition (Advanced)**
+
+**Q19: What is Normalization? What are the common Normal Forms (1NF, 2NF, 3NF)?**
+*   **A:** Normalization is the process of organizing data in a database to reduce redundancy and improve data integrity.
+    *   **1NF (First Normal Form):** Each column must contain atomic (indivisible) values, and each column must contain values of the same type. No repeating groups of columns.
+    *   **2NF (Second Normal Form):** Must be in 1NF, and all non-key attributes must be fully functionally dependent on the entire primary key. (Applies to tables with composite primary keys).
+    *   **3NF (Third Normal Form):** Must be in 2NF, and there should be no transitive dependencies (non-key attributes should not depend on other non-key attributes).
+
+**Q20: What is Denormalization? When would you use it?**
+*   **A:** Denormalization is the process of intentionally introducing redundancy into a table by adding data from related tables.
+    *   **When to use:** Primarily for performance reasons in query-intensive environments (like data warehouses or reporting databases). By reducing the number of joins needed, queries can run faster. This comes at the cost of data redundancy and potential update anomalies.
+
+**Q21: What is an Index? Why are they used? What are the types?**
+*   **A:** An index is a special lookup table that the database search engine can use to speed up data retrieval. It's like an index in a book.
+    *   **Why use:** To significantly improve the speed of `SELECT` queries and `WHERE` clauses.
+    *   **Downsides:** Indexes take up disk space and can slow down `INSERT`, `UPDATE`, and `DELETE` operations because the index also needs to be updated.
+    *   **Types:**
+        *   **Clustered Index:** Determines the physical order of data in a table. A table can have only one clustered index. The primary key constraint usually creates a clustered index by default.
+        *   **Non-Clustered Index:** Creates a separate structure that contains the indexed column(s) and a pointer (row locator) to the actual data row. A table can have multiple non-clustered indexes.
+
+**Q22: What is a View? What are its advantages?**
+*   **A:** A view is a virtual table based on the result-set of an SQL statement. It contains rows and columns, just like a real table, but does not store data itself (unless it's an indexed/materialized view).
+    *   **Advantages:**
+        *   **Simplicity:** Can simplify complex queries.
+        *   **Security:** Can restrict access to specific rows or columns of a table.
+        *   **Data Independence:** If the underlying table structure changes, the view can sometimes shield applications from these changes.
+        *   **Consistency:** Ensures consistent representation of data.
+
+**Q23: What is a Stored Procedure? What are its advantages?**
+*   **A:** A stored procedure is a pre-compiled collection of one or more SQL statements and optional control-of-flow statements, stored in the database.
+    *   **Advantages:**
+        *   **Performance:** Pre-compiled, so execution can be faster.
+        *   **Reduced Network Traffic:** Instead of sending multiple SQL statements, only the call to the procedure is sent.
+        *   **Reusability & Modularity:** Can be called by multiple applications or users.
+        *   **Security:** Can grant execute permissions on the procedure without granting permissions on underlying tables.
+        *   **Business Logic Encapsulation:** Can encapsulate complex business rules in the database.
+
+**VIII. Transactions & Concurrency**
+
+**Q24: What is a transaction? What are ACID properties?**
+*   **A:** A transaction is a sequence of one or more SQL operations executed as a single logical unit of work.
+    *   **ACID Properties:**
+        *   **Atomicity:** Ensures that all operations within a transaction are completed successfully. If any operation fails, the entire transaction is rolled back, and the database remains unchanged. "All or nothing."
+        *   **Consistency:** Ensures that a transaction brings the database from one valid state to another. Data written must be valid according to all defined rules, including constraints, cascades, triggers.
+        *   **Isolation:** Ensures that concurrent transactions execute independently without interfering with each other. The results of an intermediate state of one transaction are not visible to other transactions.
+        *   **Durability:** Ensures that once a transaction has been committed, its changes are permanent and will survive any subsequent system failure (e.g., power outage, crash).
+
+**Q25: What are database locks? Why are they needed?**
+*   **A:** Database locks are mechanisms used to manage concurrent access to database objects by multiple transactions.
+    *   **Why needed:** To prevent data inconsistencies and conflicts when multiple users or processes try to read or modify the same data simultaneously. They help enforce isolation levels. Common issues they prevent include dirty reads, non-repeatable reads, and phantom reads.
+
+**IX. Problem Solving & Scenario-Based**
+
+**Q26: How would you find the Nth highest salary from an `Employees` table?**
+*   **A (Using Window Function - Recommended):**
+    ```sql
+    -- Example for 2nd highest salary (N=2)
+    WITH RankedSalaries AS (
+        SELECT
+            Salary,
+            DENSE_RANK() OVER (ORDER BY Salary DESC) as SalaryRank
+        FROM Employees
+    )
+    SELECT Salary
+    FROM RankedSalaries
+    WHERE SalaryRank = 2; -- Change 2 to N
+    ```
+*   **A (Using Subquery - More traditional, can be less efficient for large N):**
+    ```sql
+    -- Example for 2nd highest salary (N=2)
+    SELECT MAX(Salary)
+    FROM Employees
+    WHERE Salary < (SELECT MAX(Salary) FROM Employees); -- This gets the 2nd highest. For Nth, it gets complex.
+
+    -- Better subquery approach for Nth:
+    SELECT Salary
+    FROM Employees e1
+    WHERE (N-1) = ( -- N is the rank you want (e.g., 2 for 2nd highest)
+        SELECT COUNT(DISTINCT e2.Salary)
+        FROM Employees e2
+        WHERE e2.Salary > e1.Salary
+    );
+    ```
+    (Note: `DENSE_RANK` is preferred as it handles ties correctly and is generally more efficient and readable for this problem.)
+
+**Q27: How would you find duplicate rows in a table based on certain columns?**
+*   **A:**
+    ```sql
+    SELECT Col1, Col2, Col3, COUNT(*)
+    FROM YourTable
+    GROUP BY Col1, Col2, Col3
+    HAVING COUNT(*) > 1;
+    ```
+    (This will show the values of `Col1`, `Col2`, `Col3` that are duplicated and how many times they appear.)
+    To see the actual duplicate rows with their primary keys (if any):
+    ```sql
+    WITH RowNumCTE AS (
+        SELECT
+            *,
+            ROW_NUMBER() OVER(PARTITION BY Col1, Col2, Col3 ORDER BY SomePrimaryKey_Or_AnyColumn) as rn
+        FROM YourTable
+    )
+    SELECT * FROM RowNumCTE WHERE rn > 1;
+    ```
+
+**Q28: Explain the difference between `UNION` and `UNION ALL`.**
+*   **A:** Both are used to combine the result-sets of two or more `SELECT` statements.
+    *   **`UNION`:** Combines the result-sets and removes duplicate rows. It implicitly performs a `DISTINCT` operation.
+    *   **`UNION ALL`:** Combines the result-sets and includes all rows, including duplicates. It is generally faster than `UNION` because it doesn't perform the duplicate removal step.
+    *   **Rules:** The `SELECT` statements within `UNION` or `UNION ALL` must have the same number of columns, and the columns must have compatible data types. The column names are taken from the first `SELECT` statement.
+
+**Q29: How can you optimize a slow SQL query?**
+*   **A:**
+    *   **Ensure Indexes:** Check if appropriate indexes exist on columns used in `WHERE` clauses, `JOIN` conditions, and `ORDER BY` clauses.
+    *   **Analyze Execution Plan:** Use `EXPLAIN` (or similar tool for your RDBMS) to understand how the database is executing the query and identify bottlenecks (e.g., full table scans, costly joins).
+    *   **Avoid `SELECT *`:** Only select the columns you need.
+    *   **Optimize `WHERE` Clause:**
+        *   Make conditions SARGable (Search Argument Able) so indexes can be used. Avoid functions on indexed columns in the `WHERE` clause (e.g., `WHERE YEAR(OrderDate) = 2023` is bad; `WHERE OrderDate >= '2023-01-01' AND OrderDate < '2024-01-01'` is better).
+    *   **Efficient Joins:** Ensure join conditions are on indexed columns. Choose appropriate join types.
+    *   **Reduce Subquery Usage:** Rewrite correlated subqueries if possible, or use CTEs/temporary tables.
+    *   **Minimize `DISTINCT` and `ORDER BY`:** If not strictly necessary, as they can be resource-intensive.
+    *   **Data Type Consistency:** Ensure columns used in joins or comparisons have compatible data types to avoid implicit conversions.
+    *   **Update Statistics:** Ensure database statistics are up-to-date so the optimizer can make good choices.
+    *   **Consider Denormalization:** For read-heavy workloads, if appropriate.
+    *   **Break Down Complex Queries:** Into smaller, manageable steps, possibly using temporary tables.
+
+---
+
+**Tips for Answering:**
+*   Be clear and concise.
+*   Provide examples where appropriate.
+*   Explain the "why" behind concepts, not just the "what."
+*   If you don't know an answer, it's okay to say so or try to reason through it.
+*   Think aloud; it shows your thought process.
+
+This list should give you a solid foundation! Good luck!
+***
 Okay, here's a set of interview questions and answers for SSIS (SQL Server Integration Services) and Power BI, categorized for clarity.
 
 ## SSIS Interview Questions & Answers
@@ -5967,138 +6255,4 @@ What is MVC?
 - Controller
 Image 9:
 - The ASP.NET MVC framework provides an alternative to the ASP.NET Web Forms pattern for creating web applications.
-- The ASP.NET MVC Framework is a lightweight, highly testable presentation framework that (as with Web Forms-based applications) is integrated with existing ASP.NET features, such as master pages and membership-based authentications.
-- The MVC framework is defined in the System.Web.Mvc assembly. It provides full control over HTML, JavaScript and CSS. It's the better as well as a recommended approach for large-scale applications where various teams are working together.
-Image 10:
-What are the approaches where we can populate a Dataset?
-
-We can populate the Dataset using different the approaches mentioned below:
-- Using DataAdapter objects and 'fill' method.
-- Programmatically creating Datatable, Datarow, and Data column objects.
-- Data from Xml Documents.
-- Merging with another Dataset.
-Image 11:
-What is DataAdapter?
-
-- DataAdapter helps in linking the database and connection object. DataAdapter provides the communication between Dataset and data sources.
-- Data moves 'in and out' of the Dataset through DataAdapter.
-- Properties of DataAdapter that allow the user to control the database are:
-- Select Command
-- Update Command
-- Insert Command
-- Delete Command
-Image 12:
-What are DataReaders?
-
-- DataReader object is 'stream-based', 'read-only' and 'forward-only', which provides a connection based data access from a database. This contains a 'Read ()' method that retrieves the data stored in a data source.
-- A Connection Object has only one DataReader at a time. 'Read ()' method retrieves only one row at a time. That is data need not be completely read into the application before it is processed.
-Image 13:
-Explain "static" keyword in C#?
-
-- "Static" keyword can be used for declaring a static member. If the class is made static then all the members of the class are also made static. If the variable is made static then it will have a single instance and the value change is updated in this instance.
-Image 14:
-What are Cookies in ASP.NET?
-
-- Cookies are a State Management Technique that can store the values of control after a post-back. Cookies can store user-specific Information on the client's machine like when the user last visited your site. Cookies are also known by many names, such as HTTP Cookies, Browser Cookies, Web Cookies, Session Cookies and so on. Basically cookies are a small text file sent by the web server and saved by the Web Browser on the client's machine.
-Image 15:
-- List of properties containing the HttpCookies Class:
-- Domain: Using these properties we can set the domain of the cookie.
-- Expires: This property sets the Expiration time of the cookies.
-- HasKeys: If the cookies have a subkey then it returns True.
-- Name: Contains the name of the Key.
-- Path: Contains the Virtual Path to be submitted with the Cookies.
-- Secured: If the cookies are to be passed in a secure connection then it only returns True.
-- Value: Contains the value of the cookies.
-Image 16:
-- Limitation of the Cookies
-- The size of cookies is limited to 4096 bytes.
-- A total of 20 cookies can be used in a single website.
-Image 17:
-Tell the difference between "dispose" and "finalize" variables in C#?
-
-- Dispose - This method uses interface — "IDisposable" interface and it will free up both managed and unmanaged codes like — database connection, files etc.
-- Finalize - This method is called internally unlike Dispose method which is called explicitly. It is called by garbage collector sand can't be called from the code.
-Image 18:
-How the exception handling is done in C#?
-
-- In C# there is a "try – catch - finally" block to handle the error.
-Image 19:
-List the events in page life cycle.
-
-- 1) Page_PreInit
-2) Page_Init
-3) Page_InitComplete
-4) Page_PreLoad
-5) Page_Load
-6) Page_LoadComplete
-7) Page_PreRender
-8) Render
-Image 20:
-Can we have a web application running without web.Config file?
-
-Image 1: What is tracing in .NET?
-What is tracing in .NET?
-Tracing will help to see the information of issues at the runtime of the application. By default Tracing is disabled.
-Tracing has the following important features:
-We can see the execution path of the page and application using the debug statement.
-We can access and manipulate trace messages programmatically.
-We can see the most recent tracing of the data.
-Tracing can be done with the following 2 types.
-Image 2: What are the major events in global.aspx?
-What are the major events in global.aspx?
-The Global.asax file, which is derived from the HttpApplication class, maintains a pool of HttpApplication objects, and assigns them to applications as needed. The Global.asax file contains the following events:
-Application_Init
-Application_Disposed
-Application_Error
-Application_Start
-Application_End
-Application_BeginReques
-Image 3: What is Databinding?
-What is Databinding?
-Databinding is the process of binding the data with graphical elements (controls in a window form). After binding the data in a window form, you can navigate through the records with the help of the Binding Navigator Control.
-One of the advantages of data binding is, the user does not need to write the codes explicitly, for establishing the connections and creating a data set, this feature will write the necessary ADO.NET code for the user.
-Image 4: (Continuation of Tracing types)
-Page Level: When the trace output is displayed on the page and for the page-level tracing we need to set the property of tracing at the page level.
-<%@ Page Trace="true" Language="C#" %>
-Use code [with caution](https://support.google.com/legal/answer/13505487).
-Application: Level: In Application-Level tracing the information is stored for each request of the application. The default number of requests to store is 10. But if you want to increase the number of requests and discard the older request and display a recent request then you need to set the property in the web.config file.
-<trace enabled="true"/>
-Use code with caution.
-Xml
-Image 5: What is the authentication and authorization in ASP.NET?
-What is the authentication and authorization in ASP.NET?
-Authentication: Prove genuineness
-Authorization: process of granting approval or permission on resources.
-In ASP.NET authentication means to identify the user or in other words its nothing but to validate that he exists in your database and he is the proper user.
-Authorization means does he have access to a particular resource on the IIS website. A resource can be an ASP.NET web page, media files (MP4, GIF, JPEG etc), compressed file (ZIP, RAR) etc.
-Image 6: What are the types of Databinding?
-What are the types of Databinding?
-This classification is based on the number of bound values that can be displayed through a control of the window form.
-Two types of Databinding
-Simple Data Binding
-Complex Data Binding
-Simple Data Binding: It is the process of binding a control to a single data element.
-For Example: Binding a textbox or label with a single value.
-Complex Data Binding: It is the process of binding a component to display one data element or multiple data elements.
-For Example: GridView or Listbox control binding one data element or more than one records in a table.
-
-Image 1: What is tracing in .NET?
-What is tracing in .NET?
-Tracing will help to see the information of issues at the runtime of the application. By default Tracing is disabled.
-Tracing has the following important features:
-We can see the execution path of the page and application using the debug statement.
-We can access and manipulate trace messages programmatically.
-We can see the most recent tracing of the data.
-Tracing can be done with the following 2 types.
-Image 2: What are the major events in global.aspx?
-What are the major events in global.aspx?
-The Global.asax file, which is derived from the HttpApplication class, maintains a pool of HttpApplication objects, and assigns them to applications as needed. The Global.asax file contains the following events:
-Application_Init
-Application_Disposed
-Application_Error
-Application_Start
-Application_End
-Application_BeginReques
-Image 3: What is Databinding?
-What is Databinding?
-Databinding is the process of b
+- The ASP.NET MVC Framew

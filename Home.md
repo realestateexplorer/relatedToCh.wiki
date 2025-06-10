@@ -14,6 +14,505 @@
 
 [Design Patterns](https://en.wikipedia.org/wiki/Software_design_pattern)
 ***
+Of course. Here are detailed questions and answers for each of the topics you provided.
+
+---
+
+### **1. Develop cross-browser and cross-platform web applications using Angular 17, C#/.NET Framework, and Python.**
+**Q:** How would you architect a web application using Angular 17, C#/.NET, and Python to ensure it's cross-browser and cross-platform compatible?
+**A:** The key is a decoupled architecture.
+*   **Frontend (Angular 17):** I would build a Single Page Application (SPA) using Angular. Angular's CLI generates standard-compliant HTML, CSS, and TypeScript/JavaScript that runs in any modern browser, ensuring cross-browser compatibility.
+*   **Backend (C#/.NET and/or Python):** The backend would be a set of RESTful APIs. I would use C# with ASP.NET Core (which is cross-platform, running on Windows, macOS, and Linux) for core business logic and performance-intensive tasks. For data science, machine learning, or specific automation scripts, I would develop microservices using Python (e.g., with Flask or FastAPI).
+*   **Communication:** The Angular frontend communicates with the backend services via standard HTTP requests, making the entire system platform-agnostic. The user's browser only interacts with the Angular app, which in turn gets data from the .NET or Python APIs.
+
+---
+
+### **2. Utilize TypeScript with Eclipse, PyCharm, and Visual Studio Code for scalable and maintainable application development.**
+**Q:** What are the key advantages of using TypeScript for developing scalable applications, and how do IDEs like VS Code, Eclipse, and PyCharm specifically enhance this experience?
+**A:** TypeScript enhances JavaScript by adding static typing, which is crucial for scalability and maintainability. Its main advantages are:
+*   **Early Error Detection:** Type checking catches errors during development, not at runtime.
+*   **Improved Readability & Self-Documentation:** Type definitions make code easier to understand for new developers.
+*   **Enhanced Tooling & Refactoring:** Static types allow for more intelligent autocompletion, navigation, and safer refactoring.
+
+**IDE Enhancement:**
+*   **Visual Studio Code:** Offers best-in-class, native TypeScript support with its powerful IntelliSense, built-in debugger, and seamless integration with the TypeScript compiler.
+*   **Eclipse:** Through plugins like `wildwebdeveloper` or the older `TypeScript IDE`, Eclipse provides syntax highlighting, autocompletion, and error checking for TypeScript, integrating it into its Java-centric ecosystem.
+*   **PyCharm:** While primarily a Python IDE, PyCharm Professional has excellent web development features, including robust support for TypeScript, offering intelligent coding assistance, debugging, and framework-specific support for Angular.
+
+---
+
+### **3. Enhance backend capabilities using Java/J2EE and SQL and manage production deployments.**
+**Q:** Describe a typical workflow for enhancing a backend service built with Java/J2EE. How do you interact with an SQL database, and what are key considerations for managing its production deployment?
+**A:** The workflow is as follows:
+1.  **Development:** A new feature or enhancement is coded in Java, typically using a framework like Spring Boot (part of the modern J2EE ecosystem).
+2.  **Database Interaction:** I use JPA (Java Persistence API) with an ORM like Hibernate to map Java objects to SQL database tables. This allows me to write database-agnostic code and interact with the database using Java methods instead of raw SQL, though I use native SQL for complex or highly optimized queries.
+3.  **Packaging:** The application is packaged into a deployable artifact, such as a JAR (for Spring Boot) or a WAR file (for traditional application servers).
+4.  **Production Deployment Considerations:**
+    *   **Zero-Downtime:** Use blue-green deployments or rolling updates to deploy the new version without service interruption.
+    *   **Database Migrations:** Manage database schema changes using tools like Flyway or Liquibase to version control and apply changes automatically during deployment.
+    *   **Configuration Management:** Externalize environment-specific configurations (database URLs, API keys) from the application package.
+    *   **Monitoring:** Implement logging and monitoring to track application health, performance, and errors post-deployment.
+
+---
+
+### **4. Conduct distributed data processing using Hadoop, Apache Spark, and Hive.**
+**Q:** Explain the roles of Hadoop, Apache Spark, and Hive in a distributed data processing ecosystem. In what scenario would you choose Spark over traditional Hadoop MapReduce?
+**A:**
+*   **Hadoop:** It is a foundational framework consisting of two core components: HDFS (Hadoop Distributed File System) for fault-tolerant storage of massive datasets across a cluster, and YARN (Yet Another Resource Negotiator) for managing cluster resources. Its original processing model is MapReduce.
+*   **Hive:** It provides a SQL-like interface (HiveQL) to query data stored in HDFS. It translates these SQL queries into MapReduce or Spark jobs, making big data accessible to analysts familiar with SQL.
+*   **Apache Spark:** It is a fast, general-purpose cluster computing system. Unlike Hadoop's disk-based MapReduce, Spark performs in-memory computations, making it significantly faster for many applications.
+
+I would choose **Spark over Hadoop MapReduce** for iterative algorithms (like in machine learning), interactive queries, and real-time processing. Its in-memory caching of data allows it to outperform MapReduce by orders of magnitude in these scenarios where data is accessed repeatedly.
+
+---
+
+### **5. Employ Cypher queries for backend development and use Neo4j GraphDB and Vectorize for efficient data retrieval.**
+**Q:** How does the Cypher query language differ from SQL? Provide a simple example of how you might use a Cypher query in a Neo4j GraphDB, and explain the concept of using vectors for efficient data retrieval.
+**A:** **Cypher vs. SQL:** SQL is designed for querying data in relational tables (rows and columns). Cypher is a declarative query language for graph databases, designed to express graph patterns. It uses ASCII-art syntax to represent nodes `()` and relationships `-->`, making it intuitive to query complex connections.
+
+**Example Cypher Query:** To find all employees who report to a manager named "Sarah," you would write:
+```cypher
+MATCH (employee:Employee)-[:REPORTS_TO]->(manager:Manager {name: 'Sarah'})
+RETURN employee.name
+```
+
+**Vectorize for Efficient Retrieval:** Vectorization (or creating vector embeddings) is the process of converting data entities (like nodes or text) into numerical vectors. These vectors are designed so that similar items have vectors that are close to each other in a multi-dimensional space. In Neo4j, you can store these vectors and use vector indexes to perform incredibly fast similarity searches. For example, you could find "products similar to this one" or "articles with similar content" by finding the nearest neighbors in the vector space, which is far more efficient than traditional attribute-based filtering for complex similarity.
+
+---
+
+### **6. Optimize data storage costs and performance through Snowflake features like automatic clustering, data sharing and multi cluster warehousing.**
+**Q:** Explain how you would use Snowflake's automatic clustering, data sharing, and multi-cluster warehousing features to optimize both cost and performance for an enterprise analytics platform.
+**A:**
+*   **Automatic Clustering:** For large tables, I would define a clustering key based on columns frequently used in `WHERE` clauses (e.g., date, customer ID). Snowflake's automatic clustering service then physically reorganizes the data in the background to co-locate similar data. This drastically improves query performance by pruning massive amounts of data, reducing the I/O needed to scan tables. This saves on compute costs as queries run faster.
+*   **Data Sharing:** Instead of copying and moving data to business partners or other departments (which incurs storage and ETL costs), I would use Snowflake's Secure Data Sharing. This feature allows a provider to grant live, read-only access to their data to a consumer without any data movement. The consumer queries the data directly, and compute costs are billed to them. This eliminates data duplication and ETL pipelines, saving significant costs and providing real-time data access.
+*   **Multi-Cluster Warehousing:** To handle fluctuating workloads, I would configure a virtual warehouse in multi-cluster mode. For example, I'd set it to scale from 1 to 5 clusters. During peak hours (e.g., when BI dashboards are heavily used), the warehouse automatically scales out to handle concurrent queries without performance degradation. During off-hours, it scales back down to a single cluster or suspends, ensuring we only pay for the compute resources we actually use, perfectly balancing performance and cost.
+
+---
+
+### **7. Implement robust Kafka or Azure Event Hubs cluster architectures for high-throughput and real time data processing.**
+**Q:** You need to design a system to ingest millions of events per second from IoT devices. How would you architect a solution using either Kafka or Azure Event Hubs to ensure high-throughput and fault tolerance?
+**A:** I would design a partitioned, replicated architecture.
+*   **Topic and Partitions:** I would create a topic (e.g., `iot-sensor-data`) and divide it into a large number of partitions (e.g., 32 or 64). Partitioning is the key to parallelism and high throughput, as multiple consumers can read from different partitions simultaneously. I would use a partition key (like `deviceId`) to ensure all events from a single device go to the same partition, guaranteeing order for that device.
+*   **Replication:** For fault tolerance, I would set a replication factor of 3 for the topic. This means each partition's data is copied to three different brokers (in Kafka) or is inherently replicated across Azure's fault domains (in Event Hubs). If one broker/node fails, the system continues to operate seamlessly using one of the replicas.
+*   **Producers & Consumers:** Producers would be configured for high performance (e.g., using batching and asynchronous sends). I would deploy a group of consumers (a "consumer group") with more instances than partitions to handle the load. Each partition will be assigned to only one consumer in the group, enabling parallel processing of the event stream. If a consumer fails, the partition is automatically reassigned to another consumer in the group. This design ensures both massive scalability and high availability.
+
+---
+
+### **8. Manage continuous integration and deployment pipelines using Octopus, Flyway and Azure DevOps.**
+**Q:** Describe a CI/CD pipeline you would set up using Azure DevOps, Flyway, and Octopus Deploy to deploy a .NET web application and its corresponding SQL database.
+**A:**
+1.  **Source Control (Azure DevOps):** A developer commits code to a Git repository in Azure Repos.
+2.  **Continuous Integration (CI) in Azure Pipelines:**
+    *   A build pipeline is triggered on every commit to the `main` branch.
+    *   The pipeline restores NuGet packages, builds the .NET project, runs unit tests, and packages the web application into a NuGet package (`.nupkg`).
+    *   Crucially, it also packages the SQL migration scripts managed by **Flyway** into the same package or a separate versioned artifact.
+    *   The resulting versioned package is pushed to the artifact feed in Azure Artifacts or the built-in Octopus feed.
+3.  **Continuous Deployment (CD) with Octopus Deploy:**
+    *   A new release in Octopus is automatically triggered by the successful CI build.
+    *   **Deployment Step 1 (Database):** The Octopus deployment process first has a step that runs **Flyway**. It extracts the migration scripts and runs the `flyway migrate` command against the target environment's database (e.g., Dev, QA, Prod). Flyway checks the schema history table and only applies new, unapplied migrations, ensuring the database is at the correct version.
+    *   **Deployment Step 2 (Application):** The pipeline then deploys the .NET application package to the target server (e.g., an IIS server or Azure App Service), configures connection strings, and performs any other environment-specific configurations.
+4.  **Promotion:** Once tested in QA, the same release can be promoted to Production, guaranteeing that the exact same application bits and database scripts are deployed.
+
+---
+
+### **9. Develop reusable components and microservices with C#/.NET, Swagger, RESTful APIs, and Docker.**
+**Q:** How do you leverage C#/.NET, Swagger, and Docker together to create a truly reusable and portable microservice?
+**A:**
+1.  **Develop the Microservice:** I build a focused service using C# and ASP.NET Core, exposing its functionality via a **RESTful API**. This API adheres to REST principles (using HTTP verbs, status codes, and stateless communication) to ensure broad compatibility.
+2.  **Document with Swagger (OpenAPI):** I integrate the Swashbuckle library into the ASP.NET Core project. This automatically generates a **Swagger/OpenAPI** specification (`swagger.json`) from my C# controllers and models. This specification serves as a machine-readable contract for the API. It also provides interactive Swagger UI, allowing developers to explore and test the API directly from their browser, which drastically improves reusability and ease of integration.
+3.  **Containerize with Docker:** I create a `Dockerfile` for the microservice. This file defines all the steps needed to build a lightweight, portable container image that includes the .NET runtime and my compiled application.
+    *   `docker build` creates the image.
+    *   `docker push` stores the image in a container registry (like Docker Hub or Azure Container Registry).
+4.  **Reusability & Portability:** The result is a self-contained unit. Any developer or system can pull this Docker image and run it anywhere (on a laptop, a server, or a Kubernetes cluster) without worrying about dependencies. They can use the Swagger definition to automatically generate client code or understand how to interact with the service, making it highly reusable and portable.
+
+---
+
+### **10. Utilize Hangfire for queue management.**
+**Q:** Describe a scenario where you would use Hangfire in a .NET application. How does it help improve application performance and reliability?
+**A:** A perfect scenario is **processing an e-commerce order after checkout**. When a user clicks "Place Order," you don't want them to wait for multiple slow operations to complete.
+*   **Without Hangfire:** The user's request thread would have to: 1) process the payment, 2) update inventory, 3) send a confirmation email, and 4) notify the shipping department. If any of these steps are slow or fail, the user gets an error or a long wait time.
+*   **With Hangfire:** The request thread does only one thing: it enqueues a background job with the order details.
+    ```csharp
+    // In the controller
+    BackgroundJob.Enqueue<IOrderProcessor>(x => x.ProcessOrder(orderId));
+    return Ok("Order received!"); // Respond to user immediately
+    ```
+**How it Improves Performance & Reliability:**
+*   **Performance:** The user gets an immediate response because the time-consuming work (email, inventory) is offloaded to a background thread. This keeps the web application responsive and frees up web server threads to handle more users.
+*   **Reliability:** Hangfire jobs are persistent. If the application restarts or a transient error occurs (e.g., the email server is down), Hangfire will automatically retry the job based on its configured policy. This ensures that critical tasks like sending a confirmation email are not lost and will eventually complete.
+
+---
+
+### **11. Process and analyze large data volumes using Databricks RAG architecture and PySpark.**
+**Q:** What is a RAG (Retrieval-Augmented Generation) architecture, and how would you implement it on Databricks using PySpark to build a chatbot that answers questions based on a company's internal documents?
+**A:** **RAG (Retrieval-Augmented Generation)** is an AI architecture that enhances Large Language Models (LLMs) by providing them with relevant, factual information from an external knowledge base at query time. This prevents the LLM from "hallucinating" and allows it to answer questions based on specific, up-to-date data.
+
+**Implementation on Databricks with PySpark:**
+1.  **Data Ingestion & Chunking:** Use **PySpark** to read a large volume of internal documents (PDFs, DOCX, etc.) from a data lake (e.g., ADLS Gen2). Process and split these documents into smaller, manageable chunks of text.
+2.  **Vectorization:** Use an embedding model (like one from Hugging Face) within a PySpark UDF (User-Defined Function) to convert each text chunk into a numerical vector embedding.
+3.  **Indexing:** Store these vector embeddings in a specialized Vector Database or a Delta Lake table enabled with a vector index. This index allows for extremely fast similarity searches.
+4.  **Retrieval (The "R" in RAG):** When a user asks the chatbot a question, the application first converts the user's query into a vector. It then queries the vector index to retrieve the top 'k' most relevant document chunks (the "context").
+5.  **Augmentation & Generation (The "AG" in RAG):** The original user question and the retrieved context are combined into a single, augmented prompt. This prompt is then sent to an LLM (e.g., GPT-4 via Azure OpenAI). The prompt would look something like: `"Based on the following context, answer the user's question. Context: [retrieved chunks]. Question: [user's original question]."`.
+6.  **Response:** The LLM generates a response that is grounded in the provided factual context, which is then returned to the user. The entire pipeline, from data processing with PySpark to model serving, can be orchestrated and managed within the Databricks platform.
+
+---
+
+### **12. Build data pipelines with Azure Synapse, Azure Data Factory and AWS services.**
+**Q:** Design a data pipeline that moves customer data from an on-premise SQL Server and an AWS S3 bucket, combines it, and makes it available for analytics in Azure Synapse Analytics. Describe the roles of Azure Data Factory and Azure Synapse in this process.
+**A:**
+1.  **Data Ingestion (Azure Data Factory - ADF):**
+    *   I would create an ADF pipeline with two parallel `Copy Data` activities.
+    *   **Source 1 (On-Premise SQL Server):** A Self-Hosted Integration Runtime (SHIR) would be installed on-premise to securely connect ADF to the SQL Server. The first copy activity would use this SHIR to pull customer data and land it in a staging area in Azure Data Lake Storage (ADLS) Gen2 in a raw format (e.g., Parquet).
+    *   **Source 2 (AWS S3):** The second copy activity would use ADF's native S3 connector to pull additional customer data from the AWS S3 bucket and also land it in the ADLS staging area.
+2.  **Data Transformation and Loading (Azure Synapse Analytics):**
+    *   Once both datasets are in ADLS, a **Synapse Pipeline** (which is based on ADF technology) would be triggered.
+    *   I would use a **Synapse Spark Pool** or a **Mapping Data Flow** within the Synapse pipeline to read the raw data from ADLS.
+    *   The transformation logic would join the two datasets on a common key (e.g., `CustomerID`), clean the data (handle nulls, standardize formats), and perform any necessary aggregations.
+    *   The final, cleansed, and integrated dataset would be loaded into a **Dedicated SQL Pool** in Synapse Analytics. This pool is a massively parallel processing (MPP) data warehouse, optimized for high-performance BI queries and reporting.
+3.  **Analytics:** The data is now ready to be queried by tools like Power BI.
+
+**Roles:**
+*   **Azure Data Factory:** The primary data integration and orchestration tool, responsible for ingesting data from diverse sources (on-prem, other clouds) into the Azure ecosystem.
+*   **Azure Synapse Analytics:** An all-in-one analytics platform. We used its pipeline capabilities for orchestration within Azure, its Spark engine for large-scale data transformation, and its Dedicated SQL Pool for serving the final, analytics-ready data.
+
+---
+
+### **13. Leverage Elasticsearch, Azure Function App, Event Hub, Service Bus, and App Service for product identification, LangChain and LangSmith for LLMS and manage data with Data and Delta Lake; and utilize Custom GPT for analysis and automation.**
+**Q:** Architect a system for near-real-time product identification from customer reviews. The system should process reviews, identify products mentioned, update a search index, and use an LLM for sentiment analysis. Explain the role of each technology you listed.
+**A:**
+1.  **Ingestion:** Customer reviews are sent as messages to **Azure Event Hub** for high-throughput data ingestion.
+2.  **Initial Processing:** An **Azure Function App** (Consumption Plan) is triggered by new messages in the Event Hub. This lightweight function performs initial validation and places the review message onto an **Azure Service Bus** queue for reliable, decoupled processing.
+3.  **Product Identification & LLM Interaction:**
+    *   A more robust **Azure App Service** hosts a backend worker process that listens to the Service Bus queue.
+    *   This worker uses **LangChain**, a framework for developing applications powered by LLMs. The LangChain flow will:
+        *   Parse the review text.
+        *   Call a **Custom GPT** model (a fine-tuned model or one with specific instructions) to perform two tasks: 1) Named Entity Recognition (NER) to identify product names, and 2) Sentiment Analysis (Positive, Negative, Neutral).
+    *   **LangSmith** is used to trace, monitor, and debug the entire LangChain execution flow, ensuring the LLM interactions are behaving as expected.
+4.  **Data Storage and Indexing:**
+    *   The raw review and its extracted insights (product mentions, sentiment) are stored in a **Delta Lake** table in ADLS Gen2. Delta Lake provides ACID transactions and versioning (time travel) for our data lake.
+    *   For fast search and retrieval, the product name and review text are indexed in **Elasticsearch**. This allows users to quickly search for all reviews mentioning a specific product.
+5.  **Automation:** The **Custom GPT** can also be used for automation, such as generating weekly summary reports of product sentiment by querying the data stored in Delta Lake and presenting the analysis in a human-readable format.
+
+---
+
+### **14. Define and provision Azure infrastructure resources programmatically using Pulumi.**
+**Q:** Why might you choose Pulumi over ARM templates or Bicep for provisioning Azure infrastructure? Provide a simple example of how you would define an Azure Storage Account using Pulumi with TypeScript.
+**A:** I would choose Pulumi over ARM/Bicep when I want to leverage the power of a general-purpose programming language. The key advantages are:
+*   **Familiar Languages:** I can use languages I already know like TypeScript, Python, C#, or Go, instead of learning a domain-specific language (DSL) like Bicep or JSON syntax for ARM.
+*   **Logic and Abstraction:** I can use loops, functions, classes, and conditionals to create reusable components and dynamically generate infrastructure. For example, I can create 10 storage accounts with a simple `for` loop.
+*   **IDE Support & Testing:** I can use my favorite IDE with full autocompletion and error checking, and I can write unit tests for my infrastructure code.
+
+**Example (Pulumi with TypeScript):**
+```typescript
+import * as pulumi from "@pulumi/pulumi";
+import * as azure from "@pulumi/azure-native";
+
+// Create an Azure Resource Group
+const resourceGroup = new azure.resources.ResourceGroup("my-resource-group");
+
+// Create an Azure Storage Account
+const storageAccount = new azure.storage.StorageAccount("mystorageaccount", {
+    // Reference the resource group name from the object created above
+    resourceGroupName: resourceGroup.name,
+    sku: {
+        name: azure.storage.SkuName.Standard_LRS,
+    },
+    kind: azure.storage.Kind.StorageV2,
+});
+
+// Export the connection string for the storage account
+export const connectionString = storageAccount.primaryStorageConnectionString;
+```
+This code defines both a resource group and a storage account, and it programmatically exports the connection string of the created account for other applications to use.
+
+---
+
+### **15. Develop applications on the JVM using Kotlin, focusing on productivity and code quality.**
+**Q:** What features of Kotlin make it a more productive and safer choice than Java for JVM development? Provide an example of a Kotlin feature that improves code quality.
+**A:** Kotlin enhances productivity and safety on the JVM through several key features:
+*   **Conciseness:** Kotlin significantly reduces boilerplate code compared to Java. Data classes, properties, and type inference make code shorter and more readable.
+*   **Null Safety:** This is a cornerstone feature. The type system distinguishes between nullable (`String?`) and non-nullable (`String`) types. The compiler forces you to handle nulls explicitly, eliminating `NullPointerException` errors at compile time, which is a massive improvement in code quality and reliability.
+*   **Coroutines:** Kotlin provides built-in support for lightweight coroutines, which simplifies asynchronous programming dramatically compared to Java's threads or complex reactive libraries.
+*   **100% Interoperability:** Kotlin is fully interoperable with Java, so you can adopt it gradually in an existing Java project and use all existing Java libraries and frameworks like Spring.
+
+**Example of a Code Quality Feature (Null Safety):**
+In Java, this code can compile but will throw a `NullPointerException` at runtime:
+```java
+String name = null;
+System.out.println(name.length()); // Throws NullPointerException
+```
+In Kotlin, the equivalent code will not even compile:
+```kotlin
+var name: String? = null // Declared as nullable
+println(name.length) // COMPILE ERROR: Only safe (?.) or non-null asserted (!!.) calls are allowed
+```
+To fix it, you must perform a safe call, which gracefully handles the null case:
+```kotlin
+println(name?.length) // Prints "null" instead of crashing
+```
+This forces developers to write safer, more robust code from the start.
+
+---
+
+### **16. Oversee feature management through Split.io and architecture implementation, including integration with external services like Starburst.**
+**Q:** You need to roll out a new, high-risk "AI Summary" feature in your application. How would you use Split.io to manage this rollout safely? Additionally, how might Starburst be integrated into the architecture to power this feature?
+**A:**
+**Feature Management with Split.io:**
+1.  **Create a "Split":** I would create a feature flag in Split.io called `ai-summary-feature`. In the application code, the new feature's logic would be wrapped in a conditional statement: `if (splitClient.getTreatment("user-id", "ai-summary-feature") == "on") { ... }`.
+2.  **Internal Rollout (Dogfooding):** Initially, I would configure the targeting rules in Split.io to only enable the feature for internal users (e.g., based on a list of user IDs or an email domain like `@mycompany.com`). This allows the team to test it in production without affecting real customers.
+3.  **Percentage-Based Rollout:** After internal validation, I would change the targeting rules to a percentage-based rollout. I'd start by enabling it for 1% of users, then gradually increase to 5%, 20%, 50%, and finally 100%, while closely monitoring performance metrics and error rates.
+4.  **Kill Switch:** If any issues arise, I can immediately turn the feature "off" for everyone by changing the flag's state in the Split.io UI, without needing a new code deployment. This acts as a powerful safety "kill switch."
+
+**Integration with Starburst:**
+The "AI Summary" feature might need to query data from multiple disparate sources (e.g., a data warehouse in Snowflake, an operational database in PostgreSQL, and a data lake in S3). **Starburst** acts as a query federation engine.
+*   The backend service powering the AI feature would send a single SQL query to Starburst.
+*   Starburst would then intelligently query the underlying data sources (Snowflake, PostgreSQL, S3) in parallel, join the data on the fly, and return a single, unified result set.
+*   This simplifies the application architecture, as the service doesn't need to know how to connect to and query three different systems. It just talks to Starburst, which handles the complexity of federated queries.
+
+---
+
+### **17. Use Automic for workflow and process automation.**
+**Q:** Describe a business process you could automate using Automic Workload Automation. What are the key benefits of using a tool like Automic for this?
+**A:** A classic business process to automate with Automic is the **end-of-month financial reporting cycle**. This process often involves a complex sequence of tasks across multiple systems:
+1.  **Data Extraction:** An Automic job triggers ETL processes on a data warehouse to pull the latest transactional data.
+2.  **Data Processing:** Once the extraction is complete, a subsequent job runs financial calculations and aggregation scripts.
+3.  **Report Generation:** Automic then triggers a job on a BI server (like MicroStrategy or Power BI) to refresh and generate a series of P&L and balance sheet reports.
+4.  **File Transfer:** The generated reports (e.g., PDFs) are then securely transferred using an FTP job to a specific folder on a file server for auditors.
+5.  **Notification:** Finally, an email notification is sent to the finance team stakeholders to inform them that the reports are ready.
+
+**Key Benefits of using Automic:**
+*   **Centralized Orchestration:** Automic manages the entire end-to-end workflow from a single platform, even though the tasks run on different servers and applications (database, BI server, file server).
+*   **Event-Driven and Scheduled:** Workflows can be triggered on a schedule (e.g., 1st of every month at 2 AM) or by an event (e.g., the arrival of a file).
+*   **Dependency Management:** It understands the dependencies between tasks. The report generation job will not start until the data processing job has successfully completed.
+*   **Error Handling and Alerting:** It has robust error handling. If a step fails, it can automatically retry, run a remediation script, or alert the operations team, ensuring process reliability.
+
+---
+
+### **18. Architect using Miro, UI wireframes through Figma and AHA to enhance productivity, recommend scalable solutions, and optimize efficiency.**
+**Q:** Describe your process for taking a new product idea from concept to a developer-ready specification, using AHA!, Miro, and Figma.
+**A:**
+1.  **Strategy and Roadmapping (AHA!):** The process starts in AHA!. The product manager defines the high-level "Why" and "What." They create the initiative (e.g., "Enhance User Onboarding") and the specific features (e.g., "Interactive Product Tour"). This links the upcoming work to strategic business goals and places it on the product roadmap.
+2.  **Brainstorming and Architecture (Miro):** I then facilitate a collaborative workshop using Miro. This is where we figure out the "How."
+    *   **User Flow:** We map out the user journey and decision points.
+    *   **System Architecture:** As an architect, I would draw the technical architecture diagrams, showing the microservices, databases, API contracts, and interactions between different components.
+    *   Miro's infinite canvas allows product, engineering, and UX to brainstorm together in real-time, ensuring everyone is aligned.
+3.  **UI/UX Design and Prototyping (Figma):** With the user flow and technical feasibility established, the UX/UI designer moves to Figma.
+    *   **Wireframes:** They create low-fidelity wireframes to lay out the structure and content of the new screens.
+    *   **High-Fidelity Mockups:** They then build high-fidelity, visually complete mockups.
+    *   **Interactive Prototypes:** Finally, they link these screens together to create a clickable prototype. This allows stakeholders to experience the feature's flow before a single line of code is written, enabling early feedback and iteration.
+4.  **Developer Handoff:** The final developer-ready specification would consist of the AHA! feature card (with user stories), a link to the Miro board for the architecture, and a link to the Figma prototype for the pixel-perfect design and UI specifications (CSS attributes, spacing, assets). This structured process ensures clarity, alignment, and efficiency.
+
+---
+
+### **19. Write unit tests using Selenium, Jest, and Jasmine for TypeScript code and integration test using Cypress to support debugging and ensure data integrity and correctness.**
+**Q:** Differentiate between the testing tools you mentioned (Selenium, Jest/Jasmine, Cypress) and explain where you would use each one in a modern web application's testing strategy.
+**A:**
+*   **Jest and Jasmine (Unit Tests):**
+    *   **Purpose:** These are JavaScript/TypeScript testing frameworks used for **unit testing**. Their goal is to test the smallest "units" of code—individual functions or components—in isolation.
+    *   **Use Case:** I would use Jest (or Jasmine) to test a TypeScript function that calculates a shopping cart total or to test an individual Angular/React component to ensure it renders correctly given specific inputs (props). They are fast, run in Node.js, and are perfect for the bottom of the testing pyramid.
+
+*   **Cypress (Integration/E2E Tests):**
+    *   **Purpose:** Cypress is a modern, all-in-one testing framework primarily for **integration and end-to-end (E2E) testing**. It runs directly in the browser alongside your application.
+    *   **Use Case:** I would use Cypress to test a complete user flow. For example, a test would: 1) open the login page, 2) type in credentials, 3) click login, 4) navigate to the products page, 5) add an item to the cart, and 6) verify the cart total is correct. It's excellent for ensuring different parts of the application (frontend, backend API) work together correctly. Its interactive test runner is superb for debugging.
+
+*   **Selenium (E2E Tests / Cross-Browser):**
+    *   **Purpose:** Selenium is the industry standard for **cross-browser E2E testing**. It controls a web browser through a driver, allowing you to automate browser actions.
+    *   **Use Case:** While Cypress is often faster and easier for development, Selenium's key strength is its unparalleled cross-browser support. I would use a Selenium Grid to run my critical E2E tests across Chrome, Firefox, Safari, and Edge to guarantee that our application works for all users, regardless of their browser. It is essential for ensuring broad compatibility.
+
+---
+
+### **20. Use Insomnia or Postman for API testing and monitoring.**
+**Q:** How would you use a tool like Postman or Insomnia to create a robust testing suite for a new REST API endpoint that adds a user to a system?
+**A:** I would create a collection of requests to test the `POST /users` endpoint thoroughly:
+1.  **The "Happy Path" Test:**
+    *   Create a request with a valid JSON body containing all required fields (e.g., `name`, `email`, `password`).
+    *   Add tests in the "Tests" tab to assert that:
+        *   The HTTP status code is `201 Created`.
+        *   The response body contains the newly created user's ID.
+        *   The `Content-Type` header is `application/json`.
+2.  **Negative/Sad Path Tests:**
+    *   **Missing Required Field:** Create a request that omits a required field (e.g., `email`). Assert that the status code is `400 Bad Request` and the response body contains a specific error message.
+    *   **Invalid Data Format:** Send a request with an invalid email format. Assert a `400 Bad Request`.
+    *   **Duplicate User:** Send the "Happy Path" request twice. Assert that the second request fails with a `409 Conflict` status code.
+3.  **Security/Edge Case Tests:**
+    *   **Unauthorized Request:** Send the request without a required authentication token. Assert a `401 Unauthorized`.
+    *   **Forbidden Request:** Send the request with a token for a user who does not have permission to create other users. Assert a `403 Forbidden`.
+4.  **Automation with the Collection Runner:** I would save all these requests into a Postman/Insomnia Collection. I can then use the Collection Runner to execute all tests automatically. This suite can be integrated into a CI/CD pipeline to run every time the API code changes, preventing regressions.
+
+---
+
+### **21. Script with Python for automation and deployment.**
+**Q:** Provide an example of a deployment task that is well-suited for a Python script, which might be difficult or clumsy to do with standard CI/CD pipeline tasks.
+**A:** A great example is **dynamically managing cloud infrastructure based on the results of a previous deployment step**.
+
+**Scenario:** Imagine a CI/CD pipeline deploys a new version of a microservice. You now need to perform a "smoke test" by hitting its new health check endpoint. If the test passes, you need to update a security group in AWS to allow traffic and then notify a Slack channel with the new version and endpoint URL.
+
+**Python Script Approach:**
+A Python script, using libraries like `boto3` (for AWS), `requests` (for HTTP calls), and `slack_sdk`, can handle this complex logic elegantly:
+```python
+import boto3
+import requests
+import os
+
+# Get info from CI/CD environment variables
+new_service_url = os.environ.get('SERVICE_URL')
+security_group_id = os.environ.get('SG_ID')
+
+# 1. Perform Smoke Test
+response = requests.get(f"{new_service_url}/health")
+if response.status_code == 200:
+    # 2. Update Security Group if healthy
+    ec2 = boto3.client('ec2')
+    ec2.authorize_security_group_ingress(
+        GroupId=security_group_id,
+        IpPermissions=[{'IpProtocol': 'tcp', 'FromPort': 80, 'ToPort': 80, 'IpRanges': [{'CidrIp': '0.0.0.0/0'}]}]
+    )
+    # 3. Notify Slack
+    # ... slack_sdk code to send a success message ...
+else:
+    # ... slack_sdk code to send a failure alert ...
+    exit(1) # Fail the pipeline
+```
+This kind of conditional logic, API interaction with multiple external services (the app, AWS, Slack), and error handling is much cleaner and more powerful in a Python script than trying to chain together multiple, separate pipeline tasks with complex conditional execution rules.
+
+---
+
+### **22. Manage source code with Azure Git, maintaining robust version control and facilitating easy rollbacks.**
+**Q:** A bug was just discovered in production that was introduced by a recent merge to the `main` branch. Describe the steps you would take using Azure Git to quickly roll back the change and then fix it properly.
+**A:**
+**Immediate Action: Revert to Restore Production**
+The fastest and safest way to fix production is to revert the problematic merge.
+1.  **Identify the Bad Commit:** In Azure Repos, I would go to the commit history for the `main` branch and identify the merge commit that introduced the bug.
+2.  **Revert the Commit:** Using the Azure Repos UI (or the command line), I would select the "Revert" option for that commit. This creates a *new* commit that is the inverse of the bad commit. It undoes the changes without rewriting history.
+3.  **Push the Revert Commit:** I would push this new revert commit to the `main` branch. This triggers the CI/CD pipeline to deploy the now-fixed code to production, effectively rolling back the change. The key benefit is that this is a safe, forward-moving change that doesn't alter the branch's history.
+
+**Proper Fix: Fix-Forward Approach**
+Now that production is stable, I'll fix the bug properly.
+1.  **Create a New Branch:** I would create a new feature branch (e.g., `fix/bug-in-feature-x`) from the `main` branch.
+2.  **Fix the Bug:** On this new branch, I would correct the underlying issue in the code.
+3.  **Submit a Pull Request (PR):** I would submit a PR to merge my `fix/bug-in-feature-x` branch back into `main`. This PR will go through the standard review process, including automated builds and tests, to ensure the fix is correct and doesn't introduce new problems.
+4.  **Merge the Fix:** Once the PR is approved and all checks pass, I will merge it into `main`. This "fix-forward" approach maintains a clean, understandable commit history and ensures quality through the PR process.
+
+---
+
+### **23. Create interactive dashboards using Power BI, Custom visuals through D3, Tableau, MicroStrategy and R.**
+**Q:** You need to build a Power BI dashboard showing sales performance, but stakeholders have requested a specific, highly customized "sunburst" chart to visualize product category hierarchies, which is not a standard Power BI visual. How would you fulfill this requirement?
+**A:** I would address this by creating a custom visual. My approach would be:
+1.  **Initial Assessment:** First, I'd check the AppSource marketplace to see if a suitable pre-built custom visual already exists. If not, I'd proceed with creating a new one.
+2.  **Development with D3.js or R:**
+    *   **D3.js Approach (Most Common):** I would use the Power BI Visuals SDK and my knowledge of D3.js. D3 (Data-Driven Documents) is a powerful JavaScript library perfect for creating bespoke, interactive data visualizations. I would write the D3 code to render the sunburst chart inside the custom visual's container, mapping the data fields from Power BI (e.g., Category, Sub-Category, Sales) to the chart's segments and colors.
+    *   **R-powered Visual Approach:** Alternatively, if the visualization required complex statistical calculations, I could use an R-powered visual within Power BI. I would write an R script using a library like `ggplot2` or a specific sunburst library in R to generate the visual.
+3.  **Packaging and Importing:** I would package the custom visual (`.pbiviz` file) and import it into my Power BI report. It will then appear in the visualizations pane just like any other visual.
+4.  **Integration:** I would drag the necessary data fields onto the custom visual. The key benefit is that this D3 or R-based visual is now fully integrated into the Power BI ecosystem—it can be filtered by other slicers and visuals on the page and can cross-filter other visuals, providing a seamless, interactive experience for the user.
+
+---
+
+### **24. Utilize DAX and DAX Studio for advanced data analysis and optimize data models with Tabular Editor.**
+**Q:** A Power BI report is running slowly. Users complain that slicers take a long time to respond. How would you use DAX Studio and Tabular Editor to diagnose and fix the performance issue?
+**A:** My process would be methodical:
+1.  **Diagnose with DAX Studio:**
+    *   First, I would connect DAX Studio to the slow Power BI Desktop file or dataset.
+    *   I would turn on "All Queries" tracing and then interact with the slow slicers in the Power BI report.
+    *   DAX Studio will capture the exact DAX queries being generated by the visual. I would analyze these queries, looking for two key things: the **Storage Engine (SE)** time and the **Formula Engine (FE)** time.
+    *   High SE time suggests an inefficient data model (bad relationships, large cardinality). High FE time suggests a complex or poorly written DAX measure.
+2.  **Optimize the Data Model with Tabular Editor:**
+    *   Based on the DAX Studio analysis, I would connect Tabular Editor to the data model.
+    *   **Reduce Cardinality:** I'd look for high-cardinality columns (like a primary key or timestamp column) that are not needed for relationships or analysis and hide them from the client tools.
+    *   **Improve Relationships:** I'd ensure all relationships are on low-cardinality integer columns and are configured with the correct cross-filter direction.
+    *   **Check Data Types:** Ensure columns are using the most efficient data types (e.g., integers instead of strings where possible).
+    *   **Best Practice Analyzer:** I would run Tabular Editor's built-in Best Practice Analyzer, which automatically scans the model for common performance and maintenance issues and provides recommendations.
+3.  **Rewrite DAX Measures:**
+    *   If the DAX Studio analysis pointed to slow measures, I would rewrite them. For example, I might replace an iterative `FILTER(ALL(Table), ...)` pattern with a more efficient `KEEPFILTERS` or use variables to avoid recalculating the same expression multiple times within a single measure.
+
+After applying these changes, I would re-test with DAX Studio to confirm that the query times have significantly improved.
+
+---
+
+### **25. Promote code standards and mentor junior developers, sharing expertise to enhance team knowledge.**
+**Q:** As a senior developer, how do you approach mentoring a junior developer to improve their code quality and help them grow?
+**A:** My approach is multi-faceted, focusing on empowerment, not just instruction:
+1.  **Constructive Code Reviews:** I don't just point out what's wrong. In a Pull Request, I explain *why* a certain pattern is better. For example, instead of "Change this," I'll say, "This works, but have you considered using a dictionary here for O(1) lookup? It will perform much better with large datasets. Here's a link to learn more." I also make a point to praise what they did well to build their confidence.
+2.  **Pair Programming:** I schedule regular pair programming sessions. We'll tackle a problem together, letting them "drive" (write the code) while I navigate and offer suggestions. This is an incredibly effective way to transfer knowledge about debugging, architectural thinking, and keyboard shortcuts in real-time.
+3.  **Delegating with a Safety Net:** I give them ownership of a small, non-critical feature from start to finish. I make it clear that I'm available for questions and will help them if they get stuck. This builds their confidence and problem-solving skills in a low-risk environment.
+4.  **Promoting Code Standards:** I champion the creation of a team-wide coding standards document and linter configuration. This moves the conversation away from "my opinion vs. your opinion" and toward "our team's agreed-upon standard," making code reviews more objective and educational.
+
+---
+
+### **26. Manage application security with Checkmarx, escalate issues as needed, and mitigate bottlenecks.**
+**Q:** Your team's static code analysis (SAST) scan using Checkmarx has identified a "High" severity SQL Injection vulnerability in a new feature. Describe your process for handling this issue.
+**A:**
+1.  **Triage and Validate:** The first step is to confirm the finding is not a false positive. I would review the vulnerable code path identified by Checkmarx. I'd analyze how user input flows from the source (e.g., an HTTP request) to the sink (the SQL query execution) to determine if the vulnerability is exploitable.
+2.  **Immediate Escalation:** Because this is a "High" severity finding, I would immediately escalate it. This involves:
+    *   Notifying the project lead, the product manager, and the security team.
+    *   Creating a high-priority ticket in our work tracking system (e.g., Azure DevOps/Jira) and linking it to the Checkmarx finding.
+    *   Advising that the feature should not be deployed to production until this is fixed.
+3.  **Remediation:** I would work with the developer who wrote the code to fix it. For a SQL Injection vulnerability, the fix is to use parameterized queries (or prepared statements) instead of string concatenation to build the SQL query. I would ensure the developer understands *why* this is the correct fix.
+4.  **Verification:** After the fix is committed, the code must be re-scanned by Checkmarx to verify that the vulnerability is no longer present. I would also recommend adding a specific unit test that tries to exploit the old vulnerability to prevent future regressions.
+5.  **Mitigating Bottlenecks:** To prevent this from becoming a bottleneck in the future, I would advocate for integrating Checkmarx scans directly into our Pull Request process. This would block any PR that introduces new high-severity vulnerabilities, catching issues early before they are ever merged into the main branch.
+
+---
+
+### **27. Utilize a deep understanding of clinical and healthcare supply chain workflows to analyze and interpret data effectively within these domains.**
+**Q:** A hospital wants to reduce waste from expired medical supplies. Given data on supply orders, inventory levels, and procedural usage (e.g., which supplies were used in which surgeries), how would you approach analyzing this data to provide actionable recommendations?
+**A:** With my understanding of healthcare supply chain workflows, I would focus on connecting disparate data points to identify patterns of inefficiency.
+1.  **Data Integration and Modeling:** First, I'd integrate the three key datasets:
+    *   **Procurement Data:** `(OrderID, ItemID, OrderDate, Quantity, Cost)`
+    *   **Inventory Data:** `(ItemID, LotNumber, ExpirationDate, CurrentQuantity, StorageLocation)`
+    *   **Clinical Usage Data:** `(ProcedureID, ProcedureDate, PatientID, ItemID, QuantityUsed)`
+2.  **Analysis - Moving Beyond Simple Counts:** Instead of just looking at what expired, I'd analyze the "why."
+    *   **Preference Card Analysis:** Surgeons have "preference cards" listing supplies for specific procedures. I would analyze the variance between what's on the card, what was actually pulled for the procedure, and what was consumed. High variance suggests inaccurate preference cards, leading to over-stocking in operating rooms.
+    *   **"Just-in-Case" Inventory:** I would look for items that are consistently ordered and stocked but have very low usage rates. This often points to "just-in-case" inventory that physicians insist on having, which frequently expires. I can quantify the cost of this waste.
+    *   **Lead Time vs. Expiration:** I'd compare the supplier lead time for an item against its shelf life. If the hospital is ordering items with a short shelf life far in advance, they are setting themselves up for expirations.
+3.  **Actionable Recommendations:** My interpretation would lead to specific recommendations:
+    *   **"Update Dr. Smith's preference card for knee replacements.** He consistently uses Brand A, not Brand B, which is expiring."
+    *   **"Reduce PAR levels for item XYZ in OR 3.** Data shows it's used only once a month but is restocked weekly."
+    *   **"Establish a 'Just-in-Time' ordering policy for short-shelf-life biologics** to minimize waste."
+This domain-specific approach provides targeted, credible recommendations that clinicians and administrators can act upon.
+
+---
+
+### **28. Provide architectural guidance and design patterns to ensure high code quality and scalability.**
+**Q:** A team is building a new e-commerce platform and proposes putting the order processing, inventory management, and notification logic all within a single, monolithic "Order" microservice. As an architect, what guidance and design patterns would you recommend to improve this design for scalability and maintainability?
+**A:** While their initial approach is simple, it will create a bottleneck and a single point of failure. I would provide guidance to steer them towards a more scalable, event-driven architecture.
+**Architectural Guidance:**
+*   **Separate Concerns:** I'd explain that order processing, inventory, and notifications are distinct business capabilities. Coupling them means a failure or high load in notifications could bring down the entire ordering system. We should break them into separate microservices: `Order Service`, `Inventory Service`, and `Notification Service`.
+**Recommended Design Patterns:**
+1.  **Event-Driven Architecture (EDA) with a Message Broker:** Instead of direct, synchronous API calls between services, I would introduce a message broker like Kafka or Azure Service Bus.
+2.  **Saga Pattern for Distributed Transactions:** The process of placing an order is a transaction that now spans multiple services. I would recommend the **Saga pattern** to manage this.
+    *   When the `Order Service` receives a request, it creates an order in a `PENDING` state and publishes an `OrderCreated` event.
+    *   The `Inventory Service` subscribes to this event, attempts to reserve the inventory, and publishes an `InventoryReserved` or `InventoryOutOfStock` event.
+    *   The `Order Service` listens for these events and updates the order status to `CONFIRMED` or `FAILED`. If it fails, it can initiate compensating transactions (e.g., publish a `CancelOrder` event).
+    *   The `Notification Service` listens for the `OrderConfirmed` event to send the confirmation email.
+
+This design ensures the services are **loosely coupled**. The `Inventory Service` can go down for maintenance without stopping new orders from being accepted (they'll just be processed when it comes back online). Each service can be scaled independently, ensuring high scalability and resilience.
+
+---
+
+### **29. Drive process improvements, propose new technologies, and lead initiatives for enhancing development workflows.**
+**Q:** Your team's development cycle is slow. The time from a developer committing code to it being live in production is over a week, involving many manual handoffs. What kind of initiative would you lead to improve this?
+**A:** I would lead an initiative to implement a **fully automated, high-velocity CI/CD (Continuous Integration/Continuous Deployment) workflow**. My plan would be:
+1.  **Measure and Visualize:** The first step is to quantify the problem. I'd use tools like Azure DevOps' value stream mapping to visualize the current workflow, identifying the exact time spent in each stage (e.g., "Waiting for QA," "Manual Deployment," "Code Review"). This data makes the bottlenecks undeniable.
+2.  **Propose the New Process (The "To-Be" State):** I would design and propose a new, automated workflow:
+    *   **Automated Testing:** On every Pull Request, a pipeline automatically runs unit, integration, and security (SAST) tests. Merging is blocked if tests fail.
+    *   **Automated Environments:** The PR merge to the `develop` branch automatically deploys to a shared `Dev` environment.
+    *   **One-Click Promotion:** A merge to the `main` branch automatically deploys to a `QA` environment. From there, a deployment to `Production` can be triggered with a single approval click in a tool like Azure DevOps or Octopus Deploy.
+3.  **Propose New Technologies to Enable the Process:**
+    *   **Infrastructure as Code (IaC):** Propose using **Pulumi** or **Bicep** to automate the creation of testing environments, eliminating manual setup.
+    *   **Feature Flags:** Propose using **Split.io** to allow us to merge and deploy incomplete features to production safely, hidden behind a flag. This decouples deployment from feature release, a key tenet of CI/CD.
+4.  **Lead by Doing (Pilot Project):** I would volunteer to pilot this new workflow on a single, low-risk microservice. I would work with the team to build the new pipelines and demonstrate the a new feature going from commit to production-ready in under an hour. The success of this pilot would create buy-in to roll out the process improvements to the rest of the team's services.
+
+---
+
+### **30. Take accountability for the technical success and long-term maintainability of complex features or components.**
+**Q:** You were the lead architect for a critical new "Real-Time Pricing" component that was successfully launched six months ago. What does "taking accountability for its long-term maintainability" mean to you now?
+**A:** Taking accountability for long-term maintainability goes far beyond the initial launch. For me, it means:
+1.  **Proactive Monitoring and Ownership of Metrics:** I am still accountable for its performance and health. I would regularly monitor its dashboards, looking at metrics like latency, error rate, and cloud cost. If I see a gradual increase in response time, I would proactively create a tech debt story to investigate and fix it *before* it becomes a production issue.
+2.  **Ensuring Documentation Stays Current:** As the system evolves and new developers make changes, I would champion keeping its architectural diagrams (in Miro) and runbooks up-to-date. If a junior developer is working on it, I'll review their PR to ensure they've also updated the relevant documentation.
+3.  **Guiding Future Evolution:** When new features are proposed that will interact with or modify the pricing component, I will act as the subject matter expert. I'll provide architectural guidance to ensure the changes are implemented in a way that doesn't compromise the original design principles of scalability and resilience. This prevents architectural drift.
+4.  **Planning for Obsolescence and Upgrades:** I would keep an eye on the component's core dependencies (e.g., the .NET version, library versions). I would be the one to plan and advocate for the work needed to upgrade to .NET 9 or to replace a library that is nearing its end-of-life. This ensures the component remains secure, supportable, and doesn't become a legacy burden.
+
+In essence, accountability means treating the component as a living product, not a "fire-and-forget" project. It's a continuous commitment to its health, performance, and ability to evolve gracefully over time.
+***
 Okay, this is a comprehensive list of requirements, pointing to a very senior Full-Stack/Data Architect/Lead Engineer role. Here's a set of interview questions and ideal answers, categorized for clarity.
 
 **I. Frontend Development (Angular, TypeScript, Cross-Browser)**
@@ -5009,1480 +5508,4 @@ Okay, here are some interview questions and answers covering multithreading conc
         *   **Thread:** The basic unit of execution within a process. A process can have multiple threads. All threads within the same process share the same memory space (heap, static fields), making data sharing easier but also introducing the need for synchronization to prevent conflicts. Each thread has its own stack for local variables and method calls.
 
 3.  **Q: What is the .NET Thread Pool? What are its advantages and disadvantages compared to creating `Thread` objects directly?**
-    *   **A:** The .NET Thread Pool is a managed collection of background worker threads maintained by the CLR.
-    *   **Advantages:**
-        *   **Efficiency:** Reduces the overhead of creating and destroying threads frequently, as threads are reused.
-        *   **Resource Management:** Limits the total number of active threads, preventing resource exhaustion if too many threads were created manually.
-        *   **Optimized Scheduling:** The pool manages thread scheduling and injection/retirement based on workload.
-    *   **Disadvantages:**
-        *   **Less Control:** You have less direct control over thread priority, state (e.g., cannot easily Abort), or naming compared to a dedicated `Thread`.
-        *   **Potential Starvation:** If all pool threads are busy with long-running tasks, short, quick tasks might be delayed. Not ideal for tasks that need dedicated, immediate execution or specific priorities.
-        *   **Background Threads:** Threads from the pool are background threads by default (they don't keep the application alive if all foreground threads finish).
-    *   **When to Use:** Generally preferred for short-lived or intermittent background tasks. Use dedicated `Thread` objects for long-running tasks, tasks requiring specific priorities, or tasks needing foreground thread behavior. `Task.Run` typically uses the Thread Pool.
-
-**II. Synchronization Primitives**
-
-4.  **Q: What is synchronization in the context of multithreading? Why is it necessary?**
-    *   **A:** Synchronization refers to mechanisms used to control access to shared resources by multiple threads. It's necessary to prevent **race conditions**, where the outcome of computations depends unpredictably on the timing or interleaving of thread execution when accessing shared data. Synchronization ensures data integrity, consistency, and predictable program behavior in concurrent environments.
-
-5.  **Q: Explain the `lock` keyword (or `Monitor` class) in C#. How does it work?**
-    *   **A:** The `lock` keyword provides a simple mechanism for ensuring **mutual exclusion** – only one thread can enter a specific block of code (the critical section) at a time.
-        *   It's syntactic sugar for using the `System.Threading.Monitor` class (`Monitor.Enter` in a try block and `Monitor.Exit` in a finally block).
-        *   It requires a reference type object instance to act as the synchronization "key" or "token". Threads wanting to enter the `lock` block attempt to acquire an exclusive lock on this object.
-        *   If the lock is already held by another thread, the requesting thread blocks (waits) until the lock is released.
-        *   **Best Practice:** Lock on a dedicated, private (often `readonly`) `object` instance, not `this`, `typeof(MyClass)`, or public objects, to avoid accidental deadlocks or external interference.
-
-6.  **Q: What is a `Mutex`? How does it differ from `lock`/`Monitor`?**
-    *   **A:** A `Mutex` (Mutual Exclusion) is another synchronization primitive that grants exclusive access to a shared resource.
-    *   **Differences from `lock`/`Monitor`:**
-        *   **System-Wide:** `Mutex` can be *named* and used for synchronization *across different processes* on the same machine, not just threads within the same process. `lock`/`Monitor` is process-local.
-        *   **Overhead:** `Mutex` is a heavier OS kernel object, involving significantly more overhead than the typically lighter-weight `lock`/`Monitor`.
-        *   **Ownership:** A thread must release a `Mutex` it acquired. `lock` handles this implicitly with its block structure.
-    *   **Use When:** Primarily for cross-process synchronization or when you need its specific features like `WaitOne` with timeouts. For intra-process locking, `lock`/`Monitor` is generally preferred due to better performance.
-
-7.  **Q: Explain `Semaphore` and `SemaphoreSlim`. When would you use them?**
-    *   **A:** A Semaphore limits the number of threads that can access a specific resource or pool of resources concurrently. It maintains a count.
-        *   `WaitOne()` (or `Wait()`) decrements the count. If the count is zero, the thread blocks.
-        *   `Release()` increments the count, potentially unblocking a waiting thread.
-    *   **`SemaphoreSlim`:** A lighter-weight, faster version intended for intra-process synchronization only. Offers async waiting (`WaitAsync`). Generally preferred over `Semaphore` unless cross-process synchronization is needed.
-    *   **Use When:** Controlling access to a limited pool of resources (e.g., database connections, limited API slots), throttling concurrent operations.
-
-8.  **Q: Explain `AutoResetEvent` and `ManualResetEvent` (or `ManualResetEventSlim`). What's the key difference?**
-    *   **A:** These are event wait handles used for signaling between threads. One thread waits (`WaitOne()`) until another thread signals (`Set()`).
-        *   **`AutoResetEvent`:** Automatically resets to a non-signaled state immediately after releasing *a single* waiting thread. If multiple threads are waiting, only one is released per `Set()`. Think of it like a turnstile.
-        *   **`ManualResetEvent`:** Stays in the signaled state after `Set()` is called until `Reset()` is explicitly called. It can release *any number* of waiting threads while it remains signaled. Think of it like a gate that stays open until manually closed.
-    *   **`ManualResetEventSlim`:** A lighter-weight, faster version of `ManualResetEvent` for intra-process use, offering spinning and `WaitAsync`.
-    *   **Use When:** Coordinating activities between threads, where one thread needs to notify one (`Auto`) or potentially many (`Manual`) other threads that an event has occurred or a condition is met.
-
-9.  **Q: What is `ReaderWriterLockSlim`? When is it more beneficial than a simple `lock`?**
-    *   **A:** `ReaderWriterLockSlim` is designed for scenarios where a shared resource is read frequently but written to infrequently. It allows multiple concurrent readers *or* a single exclusive writer.
-    *   **Benefit over `lock`:** Improves concurrency and performance in read-heavy scenarios. A simple `lock` blocks all other threads (readers or writers) whenever any thread (reader or writer) holds the lock. `ReaderWriterLockSlim` allows multiple readers simultaneously, only blocking readers when a writer needs access, and blocking everyone when a writer holds the lock.
-    *   **Use When:** Optimizing access to data structures (like caches) that are read much more often than they are modified.
-
-**III. Common Problems & Thread Safety**
-
-10. **Q: What is a race condition? Give a simple C# example.**
-    *   **A:** A race condition occurs when multiple threads access shared data concurrently, and the final result depends on the unpredictable timing of their execution. At least one thread is modifying the data.
-    *   **Example:**
-        ```csharp
-        private int _counter = 0;
-
-        public void IncrementCounterMultipleTimes() {
-            // Imagine multiple threads calling this method concurrently
-            for (int i = 0; i < 100000; i++) {
-                _counter++; // Race condition: Read, increment, write is not atomic!
-            }
-        }
-        // Without locking, the final _counter value will likely be less than expected
-        // because threads might read the same value, increment it, and overwrite
-        // each other's results.
-        // Fix: lock(_lockObject) { _counter++; } or use Interlocked.Increment(ref _counter);
-        ```
-
-11. **Q: What is a deadlock? How can it occur?**
-    *   **A:** A deadlock is a situation where two or more threads are blocked indefinitely, each waiting for a resource held by another thread in the cycle.
-    *   **How it Occurs:** Typically involves multiple locks. Thread A locks Resource 1 and tries to lock Resource 2. Thread B locks Resource 2 and tries to lock Resource 1. Neither can proceed.
-    *   **Example:**
-        ```csharp
-        object lockA = new object();
-        object lockB = new object();
-
-        Thread t1 = new Thread(() => {
-            lock (lockA) {
-                Console.WriteLine("T1 acquired lockA");
-                Thread.Sleep(100); // Simulate work
-                lock (lockB) { // Tries to acquire lockB
-                    Console.WriteLine("T1 acquired lockB");
-                }
-            }
-        });
-
-        Thread t2 = new Thread(() => {
-            lock (lockB) { // <-- Different lock order
-                Console.WriteLine("T2 acquired lockB");
-                Thread.Sleep(100); // Simulate work
-                lock (lockA) { // Tries to acquire lockA
-                    Console.WriteLine("T2 acquired lockA");
-                }
-            }
-        });
-        // If T1 gets lockA and T2 gets lockB around the same time, they deadlock.
-        ```
-    *   **Prevention:** Ensure locks are always acquired in the same consistent order across all threads, use timeouts when acquiring locks (`Monitor.TryEnter`), or use higher-level constructs that manage locking implicitly.
-
-12. **Q: What does it mean for code to be "thread-safe"? How do you achieve thread safety?**
-    *   **A:** Thread-safe code functions correctly even when accessed by multiple threads concurrently, without causing race conditions, deadlocks, or data corruption.
-    *   **Achieving Thread Safety:**
-        *   **Immutability:** Design objects whose state cannot be changed after creation. Immutable objects are inherently thread-safe.
-        *   **Synchronization:** Use locking mechanisms (`lock`, `Mutex`, `Semaphore`, etc.) to protect access to mutable shared state.
-        *   **Statelessness:** Write methods or classes that don't rely on shared mutable state.
-        *   **Atomic Operations:** Use classes like `System.Threading.Interlocked` for simple atomic operations (increment, compare-and-swap) on primitive types.
-        *   **Concurrent Collections:** Use collections from `System.Collections.Concurrent` (e.g., `ConcurrentDictionary`, `ConcurrentQueue`) which are designed for safe concurrent access.
-        *   **Thread-Local Storage:** Use mechanisms like `ThreadLocal<T>` if each thread needs its own independent copy of some data.
-
-**IV. Advanced & Related Concepts**
-
-13. **Q: What is the `volatile` keyword used for in C#? Is it sufficient for thread safety?**
-     *  **A:** `volatile` tells the compiler and CPU that the value of a variable might be modified by another thread unexpectedly. It ensures that every read/write to that variable comes directly from/goes directly to main memory, bypassing certain CPU cache optimizations and preventing instruction reordering related *to that specific variable*.
-     *  **Is it sufficient?** No, rarely. `volatile` only guarantees read/write freshness (visibility). It does *not* guarantee atomicity for compound operations like incrementing (`++`). Using `volatile` alone is usually incorrect for ensuring thread safety beyond simple read/write visibility scenarios. Locks or `Interlocked` operations are typically needed for compound operations or coordinating multiple variables.
-
-14. **Q: What is the `System.Threading.Interlocked` class? When is it useful?**
-     *  **A:** The `Interlocked` class provides static methods for performing simple operations (like increment, decrement, add, exchange, compare-and-swap) on primitive types as a single, **atomic** operation.
-     *  **Use When:** You need to perform these specific simple operations on shared integer or object variables without the overhead of a full lock. It's much more efficient than `lock` for these specific cases (e.g., incrementing a shared counter). `Interlocked.Increment(ref _counter);` is the thread-safe way to do `_counter++`.
-
-15. **Q: Briefly, how does the Task Parallel Library (TPL) relate to multithreading?**
-     *  **A:** TPL (`System.Threading.Tasks`) is a higher-level abstraction over threads and the thread pool. It simplifies parallel programming and asynchronous operations.
-        *   `Task` and `Task<TResult>` represent units of work that may run asynchronously, often utilizing the thread pool.
-        *   Classes like `Parallel` (`Parallel.For`, `Parallel.ForEach`) provide easy ways to parallelize CPU-bound loop operations across multiple cores.
-        *   PLINQ (Parallel LINQ) allows parallelizing LINQ queries.
-     *   TPL often manages thread creation, pooling, and scheduling implicitly, making concurrent programming easier and less error-prone than direct `Thread` manipulation.
-
-These questions cover a good range of C# multithreading topics. An interviewer might also ask you to write simple code demonstrating these concepts or to debug a problematic multithreaded snippet.
-***
-Okay, here are some common interview questions and answers focusing on `async`/`await` in C#, ranging from fundamental concepts to more nuanced details and best practices.
-
-**I. Fundamentals**
-
-1.  **Q: What is the primary purpose of using `async` and `await` in C#? What problems do they solve?**
-    *   **A:** The primary purpose is to enable **asynchronous programming** easily, solving two main problems:
-        *   **UI Responsiveness:** In client applications (WPF, WinForms, MAUI, Xamarin, etc.), long-running operations (like network requests or disk I/O) can freeze the UI thread, making the application unresponsive. `async`/`await` allows these operations to run without blocking the UI thread, keeping the application responsive.
-        *   **Server Scalability:** In server applications (ASP.NET Core), threads are a limited resource. When a thread handling a request blocks on I/O (waiting for a database query or an external API call), it cannot handle other requests. `async`/`await` allows the thread to be released back to the thread pool while waiting for the I/O operation to complete. This allows the server to handle significantly more concurrent requests with fewer threads, improving scalability and throughput.
-
-2.  **Q: Explain what the `async` keyword does to a method signature.**
-    *   **A:** The `async` keyword enables the use of the `await` keyword *within* that method. It modifies how the compiler treats the method:
-        *   It allows the method to return `Task`, `Task<TResult>`, `ValueTask`, `ValueTask<TResult>`, or `void` (though `async void` should generally be avoided).
-        *   It signals to the compiler to transform the method into a **state machine**. This state machine manages the suspension and resumption of the method's execution around `await` points.
-        *   **Crucially, `async` itself does *not* run the method on a background thread.** It merely enables the `await` mechanism.
-
-3.  **Q: Explain what the `await` keyword does.**
-    *   **A:** The `await` keyword is used to asynchronously wait for an "awaitable" operation (typically a `Task` or `Task<TResult>`) to complete.
-        *   When execution reaches `await task;`, it first checks if `task` has already completed.
-        *   If the task is *not* complete, `await` typically **suspends the execution of the current `async` method** and **returns control to the caller** of the `async` method. The thread that was executing the method is often released (especially important in server scenarios).
-        *   It registers a continuation (the code after the `await`) to be executed when the awaited task completes.
-        *   When the task completes, the continuation is scheduled to run (often back on the original context, unless `ConfigureAwait(false)` is used).
-        *   If the awaited task was a `Task<TResult>`, `await` unwraps the result (e.g., `int result = await GetNumberAsync();`).
-        *   If the awaited task faulted (threw an exception), `await` re-throws that exception in the context of the `async` method.
-
-4.  **Q: What are `Task` and `Task<TResult>`? What do they represent?**
-    *   **A:** `Task` and `Task<TResult>` (found in `System.Threading.Tasks`) represent the **promise of a future result** from an asynchronous operation.
-        *   `Task`: Represents an asynchronous operation that does *not* return a value.
-        *   `Task<TResult>`: Represents an asynchronous operation that *will* return a value of type `TResult` upon completion.
-        *   They provide properties to check if the operation is completed (`IsCompleted`), if it faulted (`IsFaulted`), if it was cancelled (`IsCanceled`), and to access the result (`Result` property for `Task<T>`, though usually accessed via `await`) or any exceptions (`Exception` property). You typically interact with them using `await`.
-
-**II. Context and Threading**
-
-5.  **Q: Does `async` create a new thread? Does `await` switch threads?**
-    *   **A:**
-        *   `async` itself **does not** create a new thread. It's a compiler transformation marker.
-        *   `await` **does not necessarily** switch threads, but it *can*. When an `async` method resumes after an `await`, the runtime tries to resume on the original "context" (like the UI thread's `SynchronizationContext` or an ASP.NET Core request context).
-        *   If the original context is available, it might resume on the *same* thread (e.g., UI thread).
-        *   If there's no specific context or if `ConfigureAwait(false)` was used, it may resume on *any available thread pool thread*.
-        *   The key is that `await` yields control, potentially freeing up the current thread.
-
-6.  **Q: What is `SynchronizationContext` and how does `await` interact with it by default?**
-    *   **A:** `SynchronizationContext` represents a way to queue work onto a specific logical thread or context.
-        *   UI frameworks (WPF, WinForms, MAUI, etc.) have a `SynchronizationContext` tied to the main UI thread. ASP.NET Core (prior to some optimizations in later versions) also had a context associated with the request. Console apps typically have no default `SynchronizationContext` (uses the thread pool context).
-        *   By default, when an `async` method resumes after `await`ing a task that wasn't already complete, it **captures the current `SynchronizationContext`** (if one exists). When the awaited task finishes, the continuation (the rest of the method) is posted *back* to that captured context.
-        *   This is crucial for UI apps, as it ensures UI updates happen safely on the UI thread. However, it can cause deadlocks in certain library code scenarios and adds overhead.
-
-7.  **Q: What does `ConfigureAwait(false)` do, and when/why should you use it?**
-    *   **A:** `ConfigureAwait(false)` tells the `await` operation **not** to attempt to capture and resume on the original `SynchronizationContext` or `TaskScheduler`. Instead, it allows the continuation to run on any available thread pool thread.
-    *   **When/Why to use it:**
-        *   **Primarily in library code (non-UI specific):** If your code doesn't need to interact with the UI or a specific request context (like ASP.NET Core's `HttpContext`), using `ConfigureAwait(false)` improves performance slightly by avoiding the context switch overhead.
-        *   **Preventing Deadlocks:** It helps prevent potential deadlocks in libraries when blocking code (e.g., `.Result`, `.Wait()`) is incorrectly used higher up the call stack on the captured context (especially the UI thread).
-    *   **When NOT to use it:**
-        *   In UI event handlers or code that directly updates UI controls.
-        *   In ASP.NET Core action methods or code that directly accesses `HttpContext` *after* an `await` (though accessing `HttpContext` after `await` is often discouraged anyway).
-
-**III. Pitfalls and Best Practices**
-
-8.  **Q: Why should you generally avoid `async void`? When is it acceptable?**
-    *   **A:** `async void` methods have different error-handling and composition behavior compared to `async Task`/`async Task<T>`:
-        *   **Error Handling:** Exceptions thrown directly out of an `async void` method cannot be caught with a standard `try...catch` around the call site. They typically crash the process (or are posted to the `SynchronizationContext` if one exists, potentially leading to unhandled exceptions).
-        *   **Composition/Testing:** You cannot `await` an `async void` method, making it difficult to know when it has completed or to coordinate it with other async operations. This also makes unit testing harder.
-    *   **Acceptable Use Cases (limited):**
-        *   **Top-level event handlers:** UI event handlers (like button clicks) are often the *only* acceptable place, as the framework is designed to handle their lifecycle and potential exceptions thrown on the `SynchronizationContext`.
-        *   (Rarely) Fire-and-forget work where completion/failure notification isn't required, *and* you implement robust exception handling *inside* the `async void` method itself.
-
-9.  **Q: What is the "async all the way" principle?**
-    *   **A:** It means that if you call an `async` method, you should generally `await` it, and the calling method should also be `async` and return a `Task` or `Task<TResult>`. This pattern should continue up the call stack.
-    *   **Why?** Mixing blocking calls (like `.Result` or `.Wait()`) on Tasks with `async` code is a common source of **deadlocks**, especially when a `SynchronizationContext` is involved (like UI threads or older ASP.NET). It also negates the scalability benefits of async on servers. Following "async all the way" ensures non-blocking execution flow.
-
-10. **Q: What's a common cause of deadlocks involving `async`/`await`, especially in UI or older ASP.NET applications? How can `ConfigureAwait(false)` help?**
-    *   **A:** A common deadlock occurs when:
-        1.  Code running on a context thread (like the UI thread) calls an `async` method.
-        2.  Inside the `async` method, `await` is used without `ConfigureAwait(false)`. It captures the context.
-        3.  The `async` method starts waiting for an operation. The context thread is now free *but is still needed later*.
-        4.  The *original calling code* (still on the context thread) synchronously blocks waiting for the `async` method to complete (e.g., using `myAsyncTask.Result` or `myAsyncTask.Wait()`).
-        5.  The awaited operation inside the `async` method completes. It now needs to re-enter the captured context (the UI thread) to finish executing the rest of the `async` method.
-        6.  **DEADLOCK:** The context thread is blocked waiting for the task to complete (step 4), but the task cannot complete because it's waiting for the context thread to become available (step 5).
-    *   **How `ConfigureAwait(false)` helps:** If the `await` inside the library/`async` method used `ConfigureAwait(false)`, it wouldn't need to resume on the original context thread (step 5). It could resume on any thread pool thread, complete its work, finish the Task, and allow the blocking call (step 4) to eventually return, thus avoiding the deadlock. (The *real* fix is usually to avoid the blocking call in step 4 and use `await` instead - "async all the way").
-
-11. **Q: How should you handle cancellation in `async` methods?**
-     *  **A:** Use the `CancellationToken` pattern:
-        1.  Accept a `CancellationToken` as a parameter in your `async` method.
-        2.  Pass the `CancellationToken` down to any other cancellable `async` methods you call (many BCL methods like `HttpClient.GetAsync`, `Stream.ReadAsync` accept one).
-        3.  Periodically check `cancellationToken.IsCancellationRequested` in long-running compute-bound loops within your `async` method and throw an `OperationCanceledException` if cancellation is requested (`cancellationToken.ThrowIfCancellationRequested()` is a handy shortcut).
-        4.  The caller creates a `CancellationTokenSource`, passes its `Token` to the `async` method, and calls `Cancel()` on the source when cancellation is needed.
-
-**IV. Advanced/Related**
-
-12. **Q: What is `ValueTask`/`ValueTask<TResult>` and when might you use it instead of `Task`/`Task<TResult>`?**
-     *  **A:** `ValueTask<TResult>` (and `ValueTask`) are struct-based alternatives to the class-based `Task<TResult>` (and `Task`).
-     *   **Benefit:** They can help reduce memory allocations in scenarios where an asynchronous method is likely to complete *synchronously* very often (e.g., returning cached data). If the result is available immediately, a `ValueTask<T>` can wrap the result directly without allocating a `Task` object on the heap. If it does need to run asynchronously, it typically wraps an underlying `Task`.
-     *   **Use When:** In performance-critical, low-level code or libraries where you profile and determine that `Task` allocations are a bottleneck due to frequent synchronous completions.
-     *   **Caveats:** `ValueTask` has usage limitations – primarily, you should only `await` it *once*. You shouldn't block on it (`.Result`/`.Wait()`) or access it multiple times unless you know it has completed. `Task` is generally easier and safer to work with unless you have a specific performance need for `ValueTask`.
-
-13. **Q: When would you use `Task.Run` in conjunction with `async`/`await`?**
-     *  **A:** `Task.Run` explicitly queues work to run on a background thread pool thread. You use it when you have **CPU-bound work** (intensive calculations, complex data manipulation) that you need to offload from a specific thread (like the UI thread) to prevent blocking it.
-     *   You typically `await Task.Run(() => { /* CPU-bound code here */ });`.
-     *   You should **not** use `Task.Run` to wrap naturally asynchronous I/O operations (like `HttpClient.GetStringAsync` or `Stream.ReadAsync`). Those operations are already designed to be non-blocking; wrapping them in `Task.Run` just adds unnecessary thread pool overhead. Use `await` directly on the I/O methods.
-
-These questions cover the core aspects an interviewer would likely probe regarding `async`/`await` proficiency in C#. Remember that understanding the "why" behind the patterns is just as important as knowing the syntax.
-***
-Okay, here are some potential interview questions and answers specifically for Azure Functions in .NET, ranging from fundamental to more advanced topics.
-
-**I. Fundamentals & Core Concepts**
-
-1.  **Q: What are Azure Functions, and what are the primary benefits of using them in a .NET context?**
-    *   **A:** Azure Functions is a serverless compute service that allows you to run event-triggered code without having to explicitly provision or manage infrastructure. For .NET developers, benefits include:
-        *   **Event-Driven:** Easily react to events from Azure services (Blob Storage, Service Bus, Event Grid) or external HTTP requests.
-        *   **Abstraction:** Focus on writing .NET business logic (in C#, F#, etc.) rather than managing servers, OS updates, or scaling infrastructure.
-        *   **Scalability:** Functions automatically scale based on demand (especially in the Consumption plan).
-        *   **Cost-Effective:** Pay-per-execution model (Consumption plan) can be very cheap for workloads with variable traffic.
-        *   **Integrated Tooling:** Excellent integration with Visual Studio, VS Code, and Azure DevOps/GitHub Actions for development, debugging, and deployment.
-        *   **Choice of Hosting:** Consumption, Premium, and App Service plans offer different scaling, performance, and networking features.
-
-2.  **Q: Explain the core components of an Azure Function App.**
-    *   **A:**
-        *   **Function App:** The logical container and management unit for one or more Functions. It shares common configuration, hosting plan, and deployment settings.
-        *   **Function:** A specific piece of .NET code (typically a method decorated with attributes) that is executed in response to a trigger.
-        *   **Trigger:** Defines *what* causes the function to run (e.g., an HTTP request, a new message on a queue, a timer). Each function must have exactly one trigger.
-        *   **Bindings:** Declarative way to connect to data *from* (Input Bindings) and *to* (Output Bindings) your function. They simplify interaction with other Azure services (e.g., Cosmos DB, Storage Queues, Service Bus) by handling connection management and data serialization/deserialization, reducing boilerplate code.
-        *   **`host.json`:** Configuration file for the Function App runtime (host), controlling behaviors like logging, function timeouts, and extension settings.
-        *   **`local.settings.json`:** Used for local development to store app settings, connection strings, and trigger-specific settings (NOT deployed to Azure).
-
-3.  **Q: What's the difference between a Trigger and an Input/Output Binding?**
-    *   **A:**
-        *   **Trigger:** *Causes* the function to execute. It's the event source. A function has only one trigger. Example: `[HttpTrigger(...)]`, `[QueueTrigger(...)]`, `[TimerTrigger(...)]`.
-        *   **Input Binding:** Provides data *to* the function *when it runs*, without the function needing to manually fetch it. Example: `[BlobInput(...)]` reading a blob specified by the trigger, `[CosmosDB(...)]` fetching a specific document.
-        *   **Output Binding:** Allows the function to easily send data *out* to another service. The function returns data or uses an `IAsyncCollector<T>` or decorated `out` parameter, and the binding handles sending it. Example: `[Queue(...)]` adding a message to a queue, `[BlobOutput(...)]` writing data to a blob.
-
-4.  **Q: Describe the different Azure Functions Hosting Plans and when you might choose each.**
-    *   **A:**
-        *   **Consumption Plan:**
-            *   *Scaling:* Scales automatically based on load, potentially down to zero instances.
-            *   *Billing:* Pay per execution (GB-seconds) and number of executions. Free grant included.
-            *   *Cold Starts:* Can experience delays when scaling from zero or after periods of inactivity.
-            *   *Choose when:* Cost-sensitive applications, event-driven workloads with variable traffic, stateless functions, development/testing.
-        *   **Premium Plan:**
-            *   *Scaling:* Automatic scaling like Consumption, but keeps instances "warm" (pre-warmed instances) to avoid cold starts. More control over instance sizes.
-            *   *Billing:* Pay per vCPU-second and GB-second for the pre-warmed and active instances. More expensive than Consumption.
-            *   *Features:* VNet integration, longer run durations, more memory/CPU options.
-            *   *Choose when:* Need to eliminate cold starts, require VNet connectivity, need longer execution times than Consumption allows, require more powerful instances.
-        *   **Dedicated (App Service) Plan:**
-            *   *Scaling:* Runs on dedicated VMs defined by an App Service Plan tier (Basic, Standard, Premium V2/V3). Manual or auto-scaling rules need configuration.
-            *   *Billing:* Pay for the App Service Plan VMs regardless of function executions.
-            *   *Features:* Predictable cost, use existing App Service plans, VNet integration, potentially underutilized if function load is low.
-            *   *Choose when:* Running on existing, underutilized App Service Plans, need predictable costs, require specific VM sizes/features not in Premium, fine-grained control over the environment.
-
-**II. Development & Deployment (.NET Specific)**
-
-5.  **Q: What are the main differences between the .NET In-process model and the .NET Isolated Worker model for Azure Functions?**
-    *   **A:**
-        *   **In-process Model (Older, .NET 6 LTS, ending support Nov 2026 for .NET 7):**
-            *   Runs directly within the Azure Functions host process.
-            *   Uses `Microsoft.NET.Sdk.Functions` SDK.
-            *   Tighter integration with host features, bindings often use concrete types directly (e.g., `CloudBlockBlob`).
-            *   Limited to .NET versions supported by the host (e.g., .NET 6, .NET 7).
-            *   Configuration often via `Startup.cs`.
-        *   **Isolated Worker Model (Current & Recommended, supports .NET 6, 7, 8+):**
-            *   Runs as a separate .NET worker process, communicating with the host via RPC.
-            *   Uses `Microsoft.Azure.Functions.Worker.Sdk` SDK.
-            *   Provides more control over the process (e.g., middleware pipeline).
-            *   Allows using any .NET version supported by .NET itself (including newer previews) independent of the host runtime version.
-            *   Bindings often use more primitive types (strings, byte arrays, POCOs).
-            *   Configuration typically done in `Program.cs` using `HostBuilder`.
-            *   **Choose Isolated:** For all new development, needing newer .NET versions, wanting more control over middleware, migrating from ASP.NET Core patterns.
-
-6.  **Q: How do you manage application settings and connection strings securely in Azure Functions for different environments (local, dev, prod)?**
-    *   **A:**
-        *   **Local Development:** Use `local.settings.json`. This file is *not* checked into source control (should be in `.gitignore`). It holds connection strings and settings.
-        *   **Azure Deployment:**
-            *   **Application Settings:** Configure settings directly in the Function App's "Configuration" -> "Application settings" blade in the Azure portal, or via ARM templates, Azure CLI, or Terraform. These override `local.settings.json`.
-            *   **Azure Key Vault:** The most secure method. Store secrets (connection strings, API keys) in Azure Key Vault. Use Managed Identity for the Function App to authenticate to Key Vault without needing any secrets in App Settings. Reference Key Vault secrets in Application Settings using the `@Microsoft.KeyVault(...)` syntax.
-
-7.  **Q: How is Dependency Injection implemented in .NET Azure Functions, and why is it important?**
-    *   **A:** DI is crucial for writing testable, maintainable, and loosely coupled code.
-        *   **In-process:** Uses the `Microsoft.Azure.Functions.Extensions` NuGet package. Create a `Startup.cs` class inheriting from `FunctionsStartup`. Override the `Configure` method, which provides an `IFunctionsHostBuilder` whose `Services` property (an `IServiceCollection`) is used to register dependencies (similar to ASP.NET Core). Services are then injected via constructor injection into function classes.
-        *   **Isolated Worker:** DI is configured in `Program.cs` using the standard `HostBuilder` pattern familiar from ASP.NET Core. Call `ConfigureServices` on the `IHostBuilder` to register services in the `IServiceCollection`. Services are injected via constructor injection.
-        *   **Importance:** Allows managing object lifetimes (Singleton, Scoped, Transient), facilitates unit testing by allowing mocking of dependencies, and promotes better code organization.
-
-8.  **Q: How would you implement logging and monitoring for a .NET Azure Function?**
-    *   **A:**
-        *   **`ILogger`:** Use the standard `ILogger` or `ILogger<T>` interface injected into your function's constructor or method signature (in-process). Log messages using methods like `LogInformation`, `LogWarning`, `LogError`.
-        *   **Application Insights:** The primary monitoring solution. It's deeply integrated. When enabled (usually by default or by setting `APPINSIGHTS_INSTRUMENTATIONKEY`), the Functions runtime automatically captures execution counts, durations, exceptions, and dependencies. Custom telemetry (events, metrics, traces) can be logged using the `TelemetryClient` obtained via DI or directly from `ILogger`. It provides live metrics, failure analysis, performance monitoring, and distributed tracing.
-        *   **Azure Monitor:** Application Insights data flows into Azure Monitor logs (Log Analytics workspace). You can write Kusto Query Language (KQL) queries for advanced analysis and create alerts based on logs or metrics.
-
-**III. State Management & Durable Functions**
-
-9.  **Q: Azure Functions are typically stateless. How can you manage state or orchestrate complex workflows?**
-    *   **A:** By using **Durable Functions**. It's an extension that allows you to write stateful functions in a serverless environment. It manages state, checkpoints, and restarts behind the scenes, allowing you to define workflows in code.
-
-10. **Q: What are the main application patterns provided by Durable Functions? Give a brief example of when you'd use each.**
-    *   **A:**
-        *   **Function Chaining:** Executing a sequence of functions in order. The output of one function is passed as input to the next. *Use Case:* An order processing workflow where steps must happen sequentially (Validate Order -> Charge Payment -> Update Inventory -> Send Confirmation).
-        *   **Fan-out/Fan-in:** Executing multiple functions concurrently and then aggregating the results before continuing. *Use Case:* Fetching data from multiple APIs simultaneously, then combining the results; processing individual items in a large batch in parallel.
-        *   **Async HTTP APIs:** For long-running operations triggered by an HTTP request. The trigger function starts an orchestration and immediately returns a response with status check URLs. The client polls these URLs to get the final result when the orchestration completes. *Use Case:* Kicking off a video encoding process or a complex report generation via an API call.
-        *   **Monitor:** Recurring process in a workflow, often waiting for external events or conditions to be met. *Use Case:* Periodically checking the status of a submitted job until it's completed or fails.
-        *   **Human Interaction:** Pausing an orchestration and waiting for an external event (like an approval notification) before resuming. *Use Case:* An expense approval workflow that waits for a manager to approve via email or a notification system.
-
-11. **Q: What are the core components of a Durable Functions orchestration?**
-    *   **A:**
-        *   **Orchestrator Function (`[OrchestrationTrigger]`)**: Defines the workflow logic in code. It calls Activity functions and other orchestrations. Code must be deterministic (no I/O, random numbers, current date/time directly). Manages state via checkpointing.
-        *   **Activity Function (`[ActivityTrigger]`)**: Performs the actual work (I/O operations, CPU-intensive tasks). Called by the orchestrator. Can be scaled out independently.
-        *   **Client Function (`[DurableClient]`)**: An entry point (often an HTTP or Queue trigger) that uses the `IDurableOrchestrationClient` binding to start new orchestrations, query their status, raise events, or terminate them.
-        *   **Entity Function (`[EntityTrigger]`)**: (Durable Entities) Represents fine-grained stateful actors that can be called from orchestrators or clients to read/update small pieces of state.
-
-**IV. Performance & Best Practices**
-
-12. **Q: What is a "cold start" in Azure Functions, and how can you mitigate it?**
-    *   **A:** A cold start is the latency experienced when a function runs after a period of inactivity (in the Consumption plan) or during scale-out events. The platform needs to allocate infrastructure, load the runtime, and load your function code.
-    *   **Mitigation:**
-        *   **Premium Plan:** Use the Premium plan with pre-warmed instances configured. This is the most effective way to eliminate cold starts.
-        *   **Keep Functions Warm (Consumption - less reliable):** Use techniques like a Timer trigger that pings HTTP-triggered functions periodically (can be unreliable and has cost implications).
-        *   **Optimize Code:** Reduce dependencies, minimize initialization logic, optimize assembly loading.
-        *   **Choose Appropriate Language/Runtime:** Sometimes lighter runtimes have faster cold starts (though .NET performance is generally excellent once warm).
-        *   **Dedicated Plan:** No cold starts as instances are always running, but you pay for them continuously.
-
-13. **Q: What are some best practices for writing efficient and reliable .NET Azure Functions?**
-    *   **A:**
-        *   **Statelessness:** Design functions to be stateless whenever possible. Rely on bindings or external stores for state. Use Durable Functions for explicit state management.
-        *   **Idempotency:** Design functions (especially those triggered by queues/events) to be idempotent – safely runnable multiple times with the same input without adverse effects. This handles retries gracefully.
-        *   **Dependency Injection:** Use DI for testability and managing dependencies like `HttpClient`.
-        *   **Reuse Clients:** Use `IHttpClientFactory` (via DI) for managing `HttpClient` instances correctly. Don't create `new HttpClient()` per request. Reuse other clients (Cosmos DB, Service Bus) where appropriate by registering them as singletons in DI.
-        *   **Async Everywhere:** Use `async` and `await` properly for all I/O operations to avoid blocking threads.
-        *   **Error Handling & Retries:** Implement robust error handling. Use Polly (often integrated with `IHttpClientFactory`) for transient fault handling. Leverage built-in retry mechanisms of triggers (like QueueTrigger) where applicable.
-        *   **Optimize Bindings:** Avoid fetching large amounts of data via input bindings if only a small part is needed. Use output bindings efficiently (`IAsyncCollector<T>` for multiple outputs).
-        *   **Keep Functions Focused:** Each function should ideally do one thing well. Break down complex logic into smaller, reusable functions (potentially orchestrated by Durable Functions).
-
-**V. Security**
-
-14. **Q: How can you secure an HTTP-triggered Azure Function?**
-    *   **A:**
-        *   **Authorization Levels (Function Keys):** `Anonymous` (no key), `Function` (requires a function-specific or master key), `Admin` (requires the master key). Keys are managed in Azure and passed via header (`x-functions-key`) or query string (`code=`). Good for simple scenarios, but keys can be leaked.
-        *   **Azure AD Authentication/Authorization:** Integrate with Azure Active Directory (using App Service Authentication/Authorization, also known as "Easy Auth"). Configure the Function App to require authentication, validate tokens, and authorize based on roles or user claims. This is the standard for securing internal or B2B APIs.
-        *   **API Management (APIM):** Place Azure API Management in front of the Function App. APIM handles authentication (keys, JWT validation, OAuth), rate limiting, caching, request/response transformation, and provides a developer portal. Functions can then be secured just for APIM access (e.g., using function keys or private networking).
-        *   **Network Restrictions:** Use Private Endpoints or App Service Environment (ASE) along with VNet integration (Premium/Dedicated plans) to restrict access to the function from specific virtual networks. Use Access Restrictions to filter by IP address.
-
-**Interviewer Tips:**
-
-*   Listen for keywords: Triggers, Bindings, `host.json`, `local.settings.json`, Consumption/Premium/Dedicated, Cold Start, Durable Functions, `ILogger`, Application Insights, DI, `IHttpClientFactory`, Idempotency, Managed Identity, Key Vault.
-*   Assess understanding of trade-offs: When to use Consumption vs. Premium? Why choose Isolated over In-process? When is Durable Functions appropriate?
-*   Probe for practical experience: Ask follow-up questions like "Have you encountered issues with cold starts?", "Can you describe a workflow you built with Durable Functions?", "How did you handle secrets management in your last project?".
-*   Look for awareness of best practices: Does the candidate mention reusing clients, async/await, idempotency?
-*   Evaluate problem-solving: Present a hypothetical scenario and ask how they would design the Functions solution.
-***
-**Common Categories (Based on the "Gang of Four" book, the foundational text on design patterns):**
-
-1.  **Creational Patterns:** Deal with object creation mechanisms, trying to create objects in a manner suitable to the situation.
-    *   *Examples:* Singleton (ensures a class has only one instance), Factory Method (defines an interface for creating an object, but lets subclasses decide which class to instantiate), Abstract Factory (creates families of related objects).
-
-2.  **Structural Patterns:** Deal with the composition of classes and objects. How are classes and objects organized and combined to form larger structures?
-    *   *Examples:* Adapter (allows objects with incompatible interfaces to collaborate), Decorator (attaches additional responsibilities to an object dynamically), Facade (provides a simplified interface to a complex subsystem).
-
-3.  **Behavioral Patterns:** Deal with algorithms and the assignment of responsibilities between objects. How do objects communicate and interact?
-    *   *Examples:* Observer (defines a one-to-many dependency between objects so that when one object changes state, all its dependents are notified automatically), Strategy (defines a family of algorithms, encapsulates each one, and makes them interchangeable), Iterator (provides a way to access the elements of an aggregate object sequentially without exposing its underlying representation).
-
-**Potential Drawbacks:**
-
-*   **Overhead:** Applying a pattern where one isn't needed can sometimes make the code more complex than a simpler solution.
-*   **Learning Curve:** Understanding and correctly applying patterns requires study and experience.
-*   **Not a Silver Bullet:** Patterns are not a substitute for good fundamental design principles and understanding the specific problem you're solving.
-
-Okay, let's look at some common design patterns implemented in C#. We'll cover examples from the main GoF categories: Creational, Structural, and Behavioral.
-
-These examples are simplified to focus on the pattern's structure. Real-world implementations might be more complex.
-
----
-
-**1. Singleton Pattern (Creational)**
-
-*   **Intent:** Ensure a class only has one instance and provide a global point of access to it.
-*   **Use Case:** Logging classes, configuration managers, hardware interface accessors where only one instance should exist.
-*   **C# Implementation (Thread-Safe using `Lazy<T>`):**
-
-```csharp
-using System;
-using System.Threading;
-
-public sealed class Singleton
-{
-    // Private static instance initialized lazily and thread-safely.
-    // Lazy<T> makes lazy initialization simple and handles thread safety.
-    private static readonly Lazy<Singleton> lazyInstance =
-        new Lazy<Singleton>(() => new Singleton());
-
-    // Public static property to get the instance.
-    public static Singleton Instance => lazyInstance.Value;
-
-    // Private constructor prevents instantiation from outside.
-    private Singleton()
-    {
-        // Initialization code, e.g., loading configuration
-        Console.WriteLine("Singleton instance created.");
-    }
-
-    // Example method of the singleton
-    public void LogMessage(string message)
-    {
-        Console.WriteLine($"Logging (Singleton Instance {this.GetHashCode()}): {message}");
-    }
-}
-
-// --- Usage Example ---
-public class SingletonDemo
-{
-    public static void Main_Singleton(string[] args)
-    {
-        Console.WriteLine("Trying to get Singleton instance 1...");
-        Singleton instance1 = Singleton.Instance;
-        instance1.LogMessage("First message.");
-
-        Console.WriteLine("\nTrying to get Singleton instance 2...");
-        Singleton instance2 = Singleton.Instance;
-        instance2.LogMessage("Second message.");
-
-        // Verify they are the same instance
-        Console.WriteLine($"\nAre instances the same? {object.ReferenceEquals(instance1, instance2)}");
-
-        // Keep console open
-        // Console.ReadKey(); // Uncomment if running directly
-    }
-}
-```
-
----
-
-**2. Factory Method Pattern (Creational)**
-
-*   **Intent:** Define an interface for creating an object, but let subclasses decide which class to instantiate. Lets a class defer instantiation to subclasses.
-*   **Use Case:** When a class can't anticipate the class of objects it must create, or when a class wants its subclasses to specify the objects it creates.
-*   **C# Implementation:**
-
-```csharp
-using System;
-
-// --- Product Interface ---
-public interface IProduct
-{
-    string Operation();
-}
-
-// --- Concrete Products ---
-public class ConcreteProductA : IProduct
-{
-    public string Operation() => "Result of ConcreteProductA";
-}
-
-public class ConcreteProductB : IProduct
-{
-    public string Operation() => "Result of ConcreteProductB";
-}
-
-// --- Creator Abstract Class ---
-public abstract class Creator
-{
-    // The Factory Method - abstract, subclasses must implement
-    public abstract IProduct FactoryMethod();
-
-    // Core logic that uses the product.
-    // The creator doesn't know which concrete product it will get.
-    public string SomeOperation()
-    {
-        // Call the factory method to create a Product object.
-        var product = FactoryMethod();
-        // Now, use the product.
-        var result = "Creator: The same creator's code has just worked with "
-            + product.Operation();
-        return result;
-    }
-}
-
-// --- Concrete Creators ---
-public class ConcreteCreatorA : Creator
-{
-    // Override the factory method to return a specific product
-    public override IProduct FactoryMethod()
-    {
-        return new ConcreteProductA();
-    }
-}
-
-public class ConcreteCreatorB : Creator
-{
-    // Override the factory method to return a different product
-    public override IProduct FactoryMethod()
-    {
-        return new ConcreteProductB();
-    }
-}
-
-// --- Usage Example ---
-public class FactoryMethodDemo
-{
-    public static void Main_FactoryMethod(string[] args)
-    {
-        Console.WriteLine("App: Launched with the ConcreteCreatorA.");
-        ClientCode(new ConcreteCreatorA());
-
-        Console.WriteLine("");
-
-        Console.WriteLine("App: Launched with the ConcreteCreatorB.");
-        ClientCode(new ConcreteCreatorB());
-
-        // Keep console open
-        // Console.ReadKey(); // Uncomment if running directly
-    }
-
-    // The client code works with an instance of a concrete creator,
-    // albeit through its base abstract class.
-    public static void ClientCode(Creator creator)
-    {
-        Console.WriteLine("Client: I'm not aware of the creator's class, but it still works.\n"
-            + creator.SomeOperation());
-    }
-}
-```
-
----
-
-**3. Adapter Pattern (Structural)**
-
-*   **Intent:** Convert the interface of a class into another interface clients expect. Adapter lets classes work together that couldn't otherwise because of incompatible interfaces.
-*   **Use Case:** Integrating existing classes (Adaptee) with new systems expecting a different interface (Target).
-*   **C# Implementation:**
-
-```csharp
-using System;
-
-// --- The Target Interface (what the client expects) ---
-public interface ITarget
-{
-    string GetRequest();
-}
-
-// --- The Adaptee Class (the existing class with an incompatible interface) ---
-public class Adaptee
-{
-    public string GetSpecificRequest()
-    {
-        return "Specific request.";
-    }
-}
-
-// --- The Adapter Class ---
-// Implements the Target interface and wraps the Adaptee
-public class Adapter : ITarget
-{
-    private readonly Adaptee _adaptee;
-
-    public Adapter(Adaptee adaptee)
-    {
-        _adaptee = adaptee;
-    }
-
-    // Translate the ITarget call to an Adaptee call
-    public string GetRequest()
-    {
-        return $"Adapter: Translating Adaptee's specific request -> '{_adaptee.GetSpecificRequest()}'";
-    }
-}
-
-// --- Usage Example ---
-public class AdapterDemo
-{
-    public static void Main_Adapter(string[] args)
-    {
-        Adaptee adaptee = new Adaptee();
-        ITarget target = new Adapter(adaptee); // Wrap the adaptee with the adapter
-
-        Console.WriteLine("Adaptee interface is incompatible with the client.");
-        Console.WriteLine("But with adapter client can call it:");
-
-        // Client interacts with the system using the ITarget interface
-        Console.WriteLine(target.GetRequest());
-
-        // Keep console open
-        // Console.ReadKey(); // Uncomment if running directly
-    }
-}
-```
-
----
-
-**4. Decorator Pattern (Structural)**
-
-*   **Intent:** Attach additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality.
-*   **Use Case:** Adding features like logging, caching, or validation to an object without modifying its original class.
-*   **C# Implementation:**
-
-```csharp
-using System;
-
-// --- Component Interface ---
-public interface IComponent
-{
-    string Operation();
-}
-
-// --- Concrete Component ---
-public class ConcreteComponent : IComponent
-{
-    public string Operation()
-    {
-        return "ConcreteComponent";
-    }
-}
-
-// --- Abstract Decorator Class ---
-// Implements the component interface and holds a reference to a component object
-public abstract class Decorator : IComponent
-{
-    protected IComponent _component;
-
-    public Decorator(IComponent component)
-    {
-        _component = component;
-    }
-
-    // Decorator delegates work to the wrapped component
-    public virtual string Operation()
-    {
-        if (_component != null)
-        {
-            return _component.Operation();
-        }
-        else
-        {
-            return string.Empty;
-        }
-    }
-}
-
-// --- Concrete Decorators ---
-// Add specific responsibilities
-public class ConcreteDecoratorA : Decorator
-{
-    public ConcreteDecoratorA(IComponent comp) : base(comp) { }
-
-    public override string Operation()
-    {
-        // Call wrapped component's operation first, then add own behavior
-        return $"ConcreteDecoratorA({base.Operation()})";
-    }
-}
-
-public class ConcreteDecoratorB : Decorator
-{
-    public ConcreteDecoratorB(IComponent comp) : base(comp) { }
-
-    public override string Operation()
-    {
-        // Add own behavior first, then call wrapped component's operation
-        return $"ConcreteDecoratorB({base.Operation()})";
-    }
-}
-
-// --- Usage Example ---
-public class DecoratorDemo
-{
-    public static void Main_Decorator(string[] args)
-    {
-        // Start with a simple component
-        ConcreteComponent simple = new ConcreteComponent();
-        Console.WriteLine("Client: I get a simple component:");
-        ClientCode(simple);
-        Console.WriteLine();
-
-        // Wrap it with Decorator A
-        ConcreteDecoratorA decoratorA = new ConcreteDecoratorA(simple);
-        Console.WriteLine("Client: Now I've got a decorated component with DecoratorA:");
-        ClientCode(decoratorA);
-        Console.WriteLine();
-
-        // Wrap it with Decorator B as well
-        ConcreteDecoratorB decoratorB = new ConcreteDecoratorB(decoratorA);
-        // Or: var decoratorB = new ConcreteDecoratorB(new ConcreteDecoratorA(simple));
-        Console.WriteLine("Client: Now I've got a component decorated with A and B:");
-        ClientCode(decoratorB);
-
-        // Keep console open
-        // Console.ReadKey(); // Uncomment if running directly
-    }
-
-    public static void ClientCode(IComponent component)
-    {
-        Console.WriteLine($"RESULT: {component.Operation()}");
-    }
-}
-```
-
----
-
-**5. Observer Pattern (Behavioral)**
-
-*   **Intent:** Define a one-to-many dependency between objects so that when one object (the subject) changes state, all its dependents (observers) are notified and updated automatically.
-*   **Use Case:** Event handling systems (like UI events), implementing distributed event-handling systems.
-*   **C# Implementation (Classic GoF Style):**
-    *   *Note:* C# has built-in language features (`event` and `delegate`) that are often preferred for implementing the Observer pattern more concisely. This example shows the conceptual structure.
-
-```csharp
-using System;
-using System.Collections.Generic;
-using System.Threading;
-
-// --- Subject Interface ---
-public interface ISubject
-{
-    void Attach(IObserver observer);
-    void Detach(IObserver observer);
-    void Notify();
-}
-
-// --- Observer Interface ---
-public interface IObserver
-{
-    void Update(ISubject subject);
-}
-
-// --- Concrete Subject ---
-public class ConcreteSubject : ISubject
-{
-    // Subject's state, important to observers
-    public int State { get; set; } = -0;
-
-    private List<IObserver> _observers = new List<IObserver>();
-
-    public void Attach(IObserver observer)
-    {
-        Console.WriteLine("Subject: Attached an observer.");
-        _observers.Add(observer);
-    }
-
-    public void Detach(IObserver observer)
-    {
-        _observers.Remove(observer);
-        Console.WriteLine("Subject: Detached an observer.");
-    }
-
-    // Trigger an update in each subscriber.
-    public void Notify()
-    {
-        Console.WriteLine("Subject: Notifying observers...");
-        foreach (var observer in _observers)
-        {
-            observer.Update(this);
-        }
-    }
-
-    // Business logic that might change state and notify observers
-    public void SomeBusinessLogic()
-    {
-        Console.WriteLine("\nSubject: I'm doing something important.");
-        this.State = new Random().Next(0, 10);
-
-        Thread.Sleep(15); // Simulate work
-
-        Console.WriteLine($"Subject: My state has just changed to: {this.State}");
-        this.Notify();
-    }
-}
-
-// --- Concrete Observers ---
-public class ConcreteObserverA : IObserver
-{
-    public void Update(ISubject subject)
-    {
-        if ((subject as ConcreteSubject).State < 3)
-        {
-            Console.WriteLine("ConcreteObserverA: Reacted to the event.");
-        }
-    }
-}
-
-public class ConcreteObserverB : IObserver
-{
-    public void Update(ISubject subject)
-    {
-        if ((subject as ConcreteSubject).State == 0 || (subject as ConcreteSubject).State >= 2)
-        {
-            Console.WriteLine("ConcreteObserverB: Reacted to the event.");
-        }
-    }
-}
-
-// --- Usage Example ---
-public class ObserverDemo
-{
-    public static void Main_Observer(string[] args)
-    {
-        var subject = new ConcreteSubject();
-        var observerA = new ConcreteObserverA();
-        subject.Attach(observerA);
-
-        var observerB = new ConcreteObserverB();
-        subject.Attach(observerB);
-
-        subject.SomeBusinessLogic();
-        subject.SomeBusinessLogic();
-
-        subject.Detach(observerB);
-
-        subject.SomeBusinessLogic();
-
-        // Keep console open
-        // Console.ReadKey(); // Uncomment if running directly
-    }
-}
-```
-
-**Using C# Events (More Idiomatic):**
-
-```csharp
-public class SubjectWithEvents
-{
-    // Define an event using a delegate (Action<int> takes an int argument)
-    public event Action<int> StateChanged;
-
-    private int _state;
-    public int State
-    {
-        get => _state;
-        set
-        {
-            if (_state != value)
-            {
-                _state = value;
-                // Raise the event if there are subscribers
-                OnStateChanged(_state);
-            }
-        }
-    }
-
-    protected virtual void OnStateChanged(int newState)
-    {
-        StateChanged?.Invoke(newState); // Safely invoke the event
-    }
-
-    public void DoWork() {
-        Console.WriteLine("Subject doing work...");
-        this.State = new Random().Next(0, 10);
-        Console.WriteLine($"Subject state changed to: {this.State}");
-    }
-}
-
-public class ObserverUsingEvents
-{
-    public string Name { get; }
-    public ObserverUsingEvents(string name) { Name = name; }
-
-    // Method to handle the event
-    public void HandleStateChange(int newState)
-    {
-        Console.WriteLine($"{Name}: Subject state changed to {newState}. Reacting!");
-    }
-}
-
-// Usage:
-// var subject = new SubjectWithEvents();
-// var obs1 = new ObserverUsingEvents("Observer 1");
-// var obs2 = new ObserverUsingEvents("Observer 2");
-// subject.StateChanged += obs1.HandleStateChange; // Subscribe
-// subject.StateChanged += obs2.HandleStateChange; // Subscribe
-// subject.DoWork();
-// subject.StateChanged -= obs1.HandleStateChange; // Unsubscribe
-// subject.DoWork();
-```
-
----
-
-**6. Strategy Pattern (Behavioral)**
-
-*   **Intent:** Define a family of algorithms, encapsulate each one, and make them interchangeable. Strategy lets the algorithm vary independently from clients that use it.
-*   **Use Case:** When you have multiple ways to perform a task (e.g., different sorting algorithms, different validation rules) and want to switch between them easily at runtime.
-*   **C# Implementation:**
-
-```csharp
-using System;
-using System.Collections.Generic;
-
-// --- Strategy Interface ---
-public interface IStrategy
-{
-    object DoAlgorithm(object data);
-}
-
-// --- Concrete Strategies ---
-public class ConcreteStrategyA : IStrategy
-{
-    public object DoAlgorithm(object data)
-    {
-        var list = data as List<string>;
-        list.Sort(); // Default sort
-        return list;
-    }
-}
-
-public class ConcreteStrategyB : IStrategy
-{
-    public object DoAlgorithm(object data)
-    {
-        var list = data as List<string>;
-        list.Sort();
-        list.Reverse(); // Reverse sort
-        return list;
-    }
-}
-
-// --- Context Class ---
-// Uses a strategy object
-public class Context
-{
-    private IStrategy _strategy;
-
-    public Context() { }
-
-    // Constructor to inject strategy (optional)
-    public Context(IStrategy strategy)
-    {
-        _strategy = strategy;
-    }
-
-    // Method to set the strategy at runtime
-    public void SetStrategy(IStrategy strategy)
-    {
-        _strategy = strategy;
-    }
-
-    // Context delegates some work to the Strategy object
-    public void DoSomeBusinessLogic()
-    {
-        Console.WriteLine("Context: Sorting data using the strategy (not sure how it'll do it)");
-        var dataToSort = new List<string> { "a", "e", "c", "b", "d" };
-        var result = _strategy.DoAlgorithm(dataToSort);
-
-        string resultStr = string.Join(",", result as List<string>);
-        Console.WriteLine(resultStr);
-    }
-}
-
-// --- Usage Example ---
-public class StrategyDemo
-{
-    public static void Main_Strategy(string[] args)
-    {
-        // The client code picks a concrete strategy and passes it to the context.
-        var context = new Context();
-
-        Console.WriteLine("Client: Strategy is set to normal sorting.");
-        context.SetStrategy(new ConcreteStrategyA());
-        context.DoSomeBusinessLogic();
-
-        Console.WriteLine();
-
-        Console.WriteLine("Client: Strategy is set to reverse sorting.");
-        context.SetStrategy(new ConcreteStrategyB());
-        context.DoSomeBusinessLogic();
-
-        // Keep console open
-        // Console.ReadKey(); // Uncomment if running directly
-    }
-}
-```
-
----
-
-Okay, let's look at how to implement `HttpClient` usage correctly in modern C# using `IHttpClientFactory`. This is the recommended approach in .NET Core and later versions, as it handles the lifetime management of `HttpMessageHandler` instances efficiently, preventing socket exhaustion and respecting DNS changes.
-
-`IHttpClientFactory` is typically used with Dependency Injection (DI).
-
-**Scenario:**
-
-We'll set up a simple Console Application using the Generic Host to demonstrate DI. We'll configure:
-
-1.  A **Default Client**: Obtained directly from the factory.
-2.  A **Named Client** ("GitHubClient"): Pre-configured to interact with the GitHub API (setting BaseAddress and User-Agent).
-3.  A **Typed Client** (`JsonPlaceholderService`): A service class that gets an `HttpClient` injected, pre-configured for the JSONPlaceholder API, potentially with added policies like retries (using Polly).
-
-**Prerequisites:**
-
-*   .NET SDK (6.0 or later recommended)
-*   Create a new Console App: `dotnet new console -n HttpClientFactoryDemo`
-*   Navigate to the project directory: `cd HttpClientFactoryDemo`
-*   Add necessary NuGet packages:
-    ```bash
-    dotnet add package Microsoft.Extensions.Hosting
-    dotnet add package Microsoft.Extensions.Http
-    dotnet add package Microsoft.Extensions.Http.Polly // Optional, for resilience policies
-    ```
-
-**1. Set up Dependency Injection and Configure Clients (`Program.cs`)**
-
-```csharp
-using System;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Http; // For Polly integration if used
-using Polly;
-using Polly.Extensions.Http; // For Http Polly extensions
-
-public class Program
-{
-    public static async Task Main(string[] args)
-    {
-        // Set up the Generic Host for Dependency Injection
-        var host = Host.CreateDefaultBuilder(args)
-            .ConfigureServices((context, services) =>
-            {
-                // --- Register IHttpClientFactory (implicitly done by AddHttpClient) ---
-
-                // --- Configure Named Clients ---
-                services.AddHttpClient("GitHubClient", client =>
-                {
-                    client.BaseAddress = new Uri("https://api.github.com/");
-                    // Add standard headers like User-Agent (GitHub requires it)
-                    client.DefaultRequestHeaders.UserAgent.Add(
-                        new ProductInfoHeaderValue("MyHttpClientFactoryDemoApp", "1.0"));
-                    client.DefaultRequestHeaders.Accept.Add(
-                         new MediaTypeWithQualityHeaderValue("application/vnd.github.v3+json"));
-                     Console.WriteLine("Configuring GitHubClient HttpClient instance.");
-                });
-
-                // --- Configure Typed Clients ---
-                // Register the service that will use the typed client
-                services.AddHttpClient<JsonPlaceholderService>(client =>
-                {
-                    client.BaseAddress = new Uri("https://jsonplaceholder.typicode.com/");
-                    client.DefaultRequestHeaders.Accept.Add(
-                        new MediaTypeWithQualityHeaderValue("application/json"));
-                    Console.WriteLine("Configuring HttpClient for JsonPlaceholderService.");
-                })
-                // Optional: Add resilience policies using Polly
-                .AddPolicyHandler(GetRetryPolicy()); // Example retry policy
-
-                // --- Register our service that consumes the factory/clients ---
-                services.AddTransient<ApiClientRunner>();
-
-            })
-            .Build();
-
-        Console.WriteLine("Host built. Running the API Client Runner...");
-        Console.WriteLine("-------------------------------------------\n");
-
-        // Get the service that will run the demos
-        var runner = host.Services.GetRequiredService<ApiClientRunner>();
-        await runner.RunDemosAsync();
-
-        Console.WriteLine("\n-------------------------------------------");
-        Console.WriteLine("Demos finished. Press Enter to exit.");
-        Console.ReadLine();
-    }
-
-    // --- Optional: Polly Retry Policy Definition ---
-    static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy()
-    {
-        // Retry 3 times with an exponential backoff (2, 4, 8 seconds)
-        // Only retry on transient HTTP errors (5xx, 408)
-        return HttpPolicyExtensions
-            .HandleTransientHttpError()
-            .OrResult(msg => msg.StatusCode == System.Net.HttpStatusCode.NotFound) // Also retry on 404 Not Found in this case
-            .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)),
-                onRetry: (outcome, timespan, retryAttempt, context) =>
-                {
-                    Console.WriteLine($"---> [Polly] Retrying request. Attempt {retryAttempt}. Delaying for {timespan.TotalSeconds}sec. Reason: {outcome.Exception?.Message ?? outcome.Result?.StatusCode.ToString()}");
-                });
-    }
-}
-```
-
-**2. Create the Typed Client Service (`JsonPlaceholderService.cs`)**
-
-This class gets an `HttpClient` injected, configured specifically for it.
-
-```csharp
-using System;
-using System.Net.Http;
-using System.Threading.Tasks;
-
-public class JsonPlaceholderService
-{
-    private readonly HttpClient _httpClient;
-
-    // HttpClient is injected by the factory, pre-configured
-    public JsonPlaceholderService(HttpClient httpClient)
-    {
-        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
-        // BaseAddress and default headers are already set via DI configuration
-        Console.WriteLine($"JsonPlaceholderService created with HttpClient. BaseAddress: {_httpClient.BaseAddress}");
-    }
-
-    public async Task<string> GetTodoItemAsync(int id)
-    {
-        try
-        {
-            Console.WriteLine($"JsonPlaceholderService: Getting todo item {id}...");
-            // Relative URL is used, BaseAddress is automatically prepended
-            HttpResponseMessage response = await _httpClient.GetAsync($"todos/{id}");
-
-            response.EnsureSuccessStatusCode(); // Throws if HTTP response status code is error
-
-            string content = await response.Content.ReadAsStringAsync();
-            Console.WriteLine($"JsonPlaceholderService: Received response for todo {id}.");
-            return content;
-        }
-        catch (HttpRequestException ex)
-        {
-            Console.WriteLine($"JsonPlaceholderService: Request failed - {ex.Message}");
-            return null; // Or re-throw, or handle more gracefully
-        }
-    }
-}
-```
-
-**3. Create a Service to Consume the Clients (`ApiClientRunner.cs`)**
-
-This class demonstrates how to get and use the different client types.
-
-```csharp
-using System;
-using System.Net.Http;
-using System.Threading.Tasks;
-
-public class ApiClientRunner
-{
-    private readonly IHttpClientFactory _httpClientFactory;
-    private readonly JsonPlaceholderService _jsonPlaceholderService; // Inject the Typed Client Service
-
-    public ApiClientRunner(IHttpClientFactory httpClientFactory, JsonPlaceholderService jsonPlaceholderService)
-    {
-        _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
-        _jsonPlaceholderService = jsonPlaceholderService ?? throw new ArgumentNullException(nameof(jsonPlaceholderService));
-    }
-
-    public async Task RunDemosAsync()
-    {
-        // --- Demo 1: Basic Usage (Default Client) ---
-        Console.WriteLine("--- Demo: Basic Client ---");
-        try
-        {
-            // Create a default client instance
-            var defaultClient = _httpClientFactory.CreateClient();
-            Console.WriteLine("Requesting google.com using default client...");
-            var response = await defaultClient.GetAsync("https://www.google.com");
-            response.EnsureSuccessStatusCode();
-            Console.WriteLine("Google.com request successful (default client).");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Default client request failed: {ex.Message}");
-        }
-        Console.WriteLine();
-
-
-        // --- Demo 2: Named Client Usage ---
-        Console.WriteLine("--- Demo: Named Client (GitHubClient) ---");
-        try
-        {
-            // Create an instance of the named client "GitHubClient"
-            var githubClient = _httpClientFactory.CreateClient("GitHubClient");
-            Console.WriteLine($"Requesting GitHub user 'octocat' using named client (Base: {githubClient.BaseAddress})...");
-            // Relative path is used
-            var response = await githubClient.GetAsync("users/octocat");
-            response.EnsureSuccessStatusCode();
-            var content = await response.Content.ReadAsStringAsync();
-            Console.WriteLine("GitHub request successful (named client).");
-            // Console.WriteLine($"Response: {content.Substring(0, Math.Min(content.Length, 200))}..."); // Optionally print response
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"GitHub client request failed: {ex.Message}");
-        }
-        Console.WriteLine();
-
-
-        // --- Demo 3: Typed Client Usage ---
-        Console.WriteLine("--- Demo: Typed Client (JsonPlaceholderService) ---");
-        try
-        {
-            // Use the injected service which internally uses its pre-configured HttpClient
-            var todoItem = await _jsonPlaceholderService.GetTodoItemAsync(1);
-            if (todoItem != null)
-            {
-                Console.WriteLine($"Successfully retrieved Todo Item 1: {todoItem}");
-            }
-            else
-            {
-                Console.WriteLine("Failed to retrieve Todo Item 1.");
-            }
-
-            // Example of triggering retry policy (requesting non-existent item)
-             Console.WriteLine("\nRequesting non-existent Todo Item 999 (expecting Polly retries)...");
-             await _jsonPlaceholderService.GetTodoItemAsync(999);
-
-        }
-        catch (Exception ex)
-        {
-             // Catch exceptions potentially thrown by the service itself
-            Console.WriteLine($"JsonPlaceholderService demo failed: {ex.Message}");
-        }
-    }
-}
-```
-
-**Explanation:**
-
-1.  **`Program.cs`:**
-    *   Sets up the Generic Host (`Host.CreateDefaultBuilder`) which provides DI.
-    *   `ConfigureServices` is where we register our services and configure `HttpClientFactory`.
-    *   `services.AddHttpClient("ClientName", ...)` registers a **named client**. The lambda configures the `HttpClient` instance when the factory creates one for this name.
-    *   `services.AddHttpClient<MyServiceType>(...)` registers a **typed client**. It associates the configured `HttpClient` specifically with `MyServiceType`. The service (`JsonPlaceholderService` here) can then inject `HttpClient` directly. This is often the preferred approach as it encapsulates API logic.
-    *   Optionally, `.AddPolicyHandler()` (from `Microsoft.Extensions.Http.Polly`) chains Polly resilience policies (like retry, circuit breaker) to the client's request pipeline.
-    *   We register `ApiClientRunner` so DI can create it and inject `IHttpClientFactory` and `JsonPlaceholderService`.
-
-2.  **`JsonPlaceholderService.cs`:**
-    *   This is a **Typed Client** service. It takes `HttpClient` in its constructor. DI provides the correct, pre-configured instance based on the registration in `Program.cs`.
-    *   It encapsulates the logic for interacting with the JSONPlaceholder API.
-
-3.  **`ApiClientRunner.cs`:**
-    *   Injects `IHttpClientFactory` to get default or named clients.
-    *   Injects `JsonPlaceholderService` to use the typed client.
-    *   `_httpClientFactory.CreateClient()` gets a default `HttpClient` instance.
-    *   `_httpClientFactory.CreateClient("GitHubClient")` gets the specifically configured named client.
-    *   Calling methods on `_jsonPlaceholderService` uses the typed client implicitly.
-
-**Benefits of `IHttpClientFactory`:**
-
-*   **Reuses `HttpMessageHandler` instances:** Prevents socket exhaustion under high load.
-*   **Manages handler lifetimes:** Handlers are rotated periodically to respect DNS changes.
-*   **Centralized Configuration:** Define base addresses, default headers, and policies in one place (DI setup).
-*   **Integration with Polly:** Easily add resilience patterns like retries and circuit breakers.
-*   **Testability:** Typed clients make mocking `HttpClient` interactions easier in unit tests (by mocking the service interface/class).
-
-***
-680. Valid Palindrome II
-Given a string s, return true if the s can be palindrome after deleting at most one character from it.
-
-Example 1:
-
-Input: s = "aba"
-Output: true
-Example 2:
-
-Input: s = "abca"
-Output: true
-Explanation: You could delete the character 'c'.
-Example 3:
-
-Input: s = "abc"
-Output: false
-***
-    public class Solution {
-        public bool ValidPalindrome(string s) {
-            var newStr = new string(s.Reverse().ToArray());
-            var res = newStr == s;
-            if (res) {
-                return  res;
-            }
-            else {
-                foreach (char c in s)
-                {
-                    var updStr = s.Replace(c, '');
-                    newStr = new string(updStr.Reverse().ToArray());
-                    var res = newStr == updStr;
-                    if (res == true) {
-                        return  true;
-                    }
-                }
-                    }
-                }
-                return false;
-            }
-        }
-    }
-***
-Okay, let's break down the difference between fields and properties in C#. While they might seem similar at first glance because they both hold data for an object, they serve different purposes and have different characteristics, especially concerning encapsulation and control.
-
-**Fields**
-
-1.  **Definition:** A field is a variable declared directly inside a class or struct. It's a direct representation of a piece of data associated with an object (instance field) or the type itself (static field).
-2.  **Purpose:** To store the internal state or data of an object.
-3.  **Access:** Accessed directly using the member access operator (`.`).
-4.  **Encapsulation:** By convention and best practice, fields are usually declared `private` or `protected` to encapsulate the internal state of the class. Making fields `public` is generally discouraged because it breaks encapsulation, allowing external code to directly modify the object's internal state without any validation or control.
-5.  **Logic:** Fields themselves don't contain logic. Reading or writing to a field is a direct memory access operation.
-6.  **Syntax:**
-    ```csharp
-    public class Example
-    {
-        // This is a private field (recommended)
-        private int _myField;
-
-        // This is a public field (generally discouraged)
-        public string AnotherField;
-
-        // Constructor to initialize the field
-        public Example(int initialValue)
-        {
-            _myField = initialValue;
-            AnotherField = "Initialized";
-        }
-
-        // Method using the private field
-        public int GetFieldValue()
-        {
-             return _myField;
-        }
-    }
-    ```
-
-**Properties**
-
-1.  **Definition:** A property is a member that provides controlled access to an object's state. It *looks* like a field from the outside (accessed with `.`), but it's actually implemented using special methods called **accessors** (`get` and `set`).
-2.  **Purpose:** To expose data publicly or protectedly while maintaining encapsulation and control over how the data is read or modified.
-3.  **Access:** Accessed using the member access operator (`.`), just like fields, but this access actually invokes the `get` or `set` accessor methods behind the scenes.
-4.  **Encapsulation:** Properties are the *preferred* way to expose data because they encapsulate the underlying storage mechanism (often a private field, known as a "backing field") and allow you to add logic.
-5.  **Logic:** Properties can contain logic within their `get` and `set` accessors.
-    *   `get` accessor: Executed when the property's value is read. Can be used for calculation, lazy loading, or simply returning a backing field.
-    *   `set` accessor: Executed when a value is assigned to the property. The assigned value is available via the implicit `value` keyword. Can be used for validation, raising events (like `PropertyChanged` for data binding), or updating related state.
-6.  **Syntax:**
-
-    *   **Full Property (with explicit backing field):**
-        ```csharp
-        public class Example
-        {
-            private int _myNumber; // Private backing field
-
-            public int MyNumber // Public property
-            {
-                get
-                {
-                    // Logic on read (e.g., logging, calculation)
-                    Console.WriteLine("Getting MyNumber");
-                    return _myNumber;
-                }
-                set
-                {
-                    // Logic on write (e.g., validation)
-                    if (value >= 0)
-                    {
-                         Console.WriteLine($"Setting MyNumber to {value}");
-                        _myNumber = value;
-                        // Could raise an event here
-                    }
-                    else
-                    {
-                        Console.WriteLine("Invalid value rejected.");
-                        // Optionally throw an exception
-                        // throw new ArgumentOutOfRangeException(nameof(value), "MyNumber cannot be negative.");
-                    }
-                }
-            }
-             public Example(int initialValue)
-             {
-                 // Usually initialize via the property to enforce validation logic
-                 MyNumber = initialValue;
-             }
-        }
-        ```
-    *   **Auto-Implemented Property (compiler generates hidden backing field):** Used when no extra logic is needed in the accessors (yet). It's concise and allows you to easily add logic later without changing the public interface.
-        ```csharp
-        public class SimpleExample
-        {
-            // Compiler creates a private anonymous backing field for this property
-            public string Name { get; set; }
-            public int Age { get; private set; } // Read-publicly, set-privately
-
-            public SimpleExample(string name, int age)
-            {
-                Name = name;
-                Age = age; // Can set Age only from within this class
-            }
-        }
-        ```
-
-**Key Differences Summarized**
-
-| Feature         | Field                                     | Property                                          |
-| :-------------- | :---------------------------------------- | :------------------------------------------------ |
-| **Nature**      | Direct variable/memory location           | Member providing controlled access (via methods)  |
-| **Purpose**     | Internal state storage                    | Encapsulated access to state                      |
-| **Encapsulation**| Usually `private` to achieve it         | **Is** the mechanism for encapsulation            |
-| **Logic**       | No logic on access                        | Can execute logic in `get`/`set` accessors        |
-| **Access**      | Direct                                    | Indirect (invokes `get`/`set` methods)            |
-| **Syntax**      | `type name;`                              | `type Name { get; set; }` (or with logic blocks) |
-| **Use Case**    | Internal implementation detail            | Public/protected interface of a class             |
-| **Data Binding**| Generally not supported (for public ones) | Widely supported by UI frameworks                 |
-| **Interfaces**  | Cannot be defined in interfaces           | Can be defined in interfaces                      |
-
-**When to Use Which**
-
-*   **Use private fields:** To store the internal data of your class that should not be directly accessed from outside.
-*   **Use public/protected properties:** To expose data to the outside world. Start with auto-implemented properties if no logic is needed initially. This provides flexibility to add validation, calculation, or notification logic later without breaking code that uses your class.
-*   **Avoid public fields:** They violate the principle of encapsulation.
-
-In short: **Fields are for implementation, properties are for the public interface.** Use properties whenever you need to expose data from a class, even if it's just simple getting and setting for now.
-***
-### I. .NET / C# Questions
-
-#### A. Multiple Choice Questions (MCQs)
-
-
-1.  **Concept:** OOP Principles
-    *   **Question:** Which OOP principle allows a class to have multiple methods with the same name but different parameters?
-    *   A) Encapsulation
-    *   B) Inheritance
-    *   C) Polymorphism (Method Overloading)
-    *   D) Abstraction
-    *   **Answer:** C) Polymorphism (Method Overloading)
-    *   **Explanation:** Method overloading is a form of compile-time polymorphism where multiple methods can share the same name as long as their parameter lists differ (in type or number of arguments).
-
-2.  **Concept:** Value vs. Reference Types
-    *   **Question:** In C#, `struct` is a \_\_\_\_\_\_ type, and `class` is a \_\_\_\_\_\_ type.
-    *   A) Reference, Value
-    *   B) Value, Reference
-    *   C) Primitive, Complex
-    *   D) Static, Dynamic
-    *   **Answer:** B) Value, Reference
-    *   **Explanation:** `struct`s are value types stored directly on the stack (or inline in containing objects), while `class`es are reference types stored on the heap, with a reference pointer on the stack.
-
-3.  **Concept:** LINQ
-    *   **Question:** Which LINQ method is used to filter a sequence based on a predicate?
-    *   A) `Select()`
-    *   B) `Where()`
-    *   C) `OrderBy()`
-    *   D) `GroupBy()`
-    *   **Answer:** B) `Where()`
-    *   **Explanation:** `Where()` filters elements based on a given condition (predicate) returning `true` or `false`.
-
-4.  **Concept:** Async/Await
-    *   **Question:** What is the primary benefit of using `async` and `await` in C#?
-    *   A) To make code run faster.
-    *   B) To improve application responsiveness by preventing UI thread blocking.
-    *   C) To simplify error handling.
-    *   D) To reduce memory usage.
-    *   **Answer:** B) To improve application responsiveness by preventing UI thread blocking.
-    *   **Explanation:** `async/await` allows long-running operations (like I/O) to be performed without blocking the calling thread, crucial for responsive UIs and scalable server applications.
-
-5.  **Concept:** Garbage Collection
-    *   **Question:** Which of the following is true about the .NET Garbage Collector (GC)?
-    *   A) It requires developers to explicitly deallocate memory.
-    *   B) It automatically reclaims memory occupied by unreachable objects.
-    *   C) It only runs when the application starts.
-    *   D) It prevents all memory leaks.
-    *   **Answer:** B) It automatically reclaims memory occupied by unreachable objects.
-    *   **Explanation:** The GC is an automatic memory management system in .NET. While it helps prevent many common memory leaks, leaks can still occur (e.g., through static references or unmanaged resources).
-
-6.  **Concept:** Dependency Injection (ASP.NET C
+    *   **A:** The .NET Thread Pool is a managed collection of background worker thread

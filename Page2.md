@@ -329,3 +329,140 @@ public class NotificationTests
 *   **Testing Framework:** Java's JUnit uses annotations (`@Test`). .NET testing frameworks like NUnit, MSTest, or xUnit use attributes (`[TestFixture]`, `[Test]`).
 *   **Assertions:** The assertion library syntax is different (e.g., NUnit's `Assert.IsTrue()` vs. JUnit's `assertTrue()`).
 *   **Interface Naming:** It is a very common (though not required) convention in C# to prefix interfaces with a capital `I` (e.g., `INotificationService`).
+
+Excellent. Here is a comprehensive set of interview questions and answers for Playwright, categorized from fundamental concepts to advanced architectural and debugging scenarios.
+
+For each question, I've provided a "Good Answer" (which demonstrates solid, functional knowledge) and a "Great Answer" (which demonstrates deep, strategic understanding and experience).
+
+---
+
+### **Category 1: Core Concepts & Fundamentals**
+
+These questions test the candidate's basic understanding of what Playwright is and why it's different.
+
+**Question 1: Why would a team choose Playwright over other automation tools like Selenium or Cypress?**
+
+*   **Good Answer:** "Playwright is more modern. It has features like auto-waits, so you don't need to write explicit waits as often. It's also faster because of its architecture and supports multiple languages like TypeScript, Python, and C#."
+
+*   **Great Answer:** "Playwright offers several key architectural advantages.
+    1.  **Speed & Reliability:** Unlike Selenium's JSON Wire Protocol which makes multiple HTTP requests, Playwright uses a single, persistent WebSocket connection to the browser. This dramatically reduces latency and flakiness. Its **auto-waiting** mechanism is also more intelligent; it waits for elements to be actionable (visible, stable, enabled), not just present, which eliminates a whole class of flaky tests.
+    2.  **Cross-Browser Power:** It tests against the *actual browser engines* (Chromium, WebKit, Firefox), not just branded browsers. Testing WebKit directly covers Safari without needing a Mac.
+    3.  **Test Capabilities:** It's not just a UI driver. It has built-in **API testing**, **network interception**, and **visual regression testing**, allowing us to create powerful hybrid tests within a single framework. This consolidation simplifies the tech stack.
+    4.  **Isolation:** The concept of a `BrowserContext` allows for perfect test isolation. Each test can run in what is essentially a fresh, incognito-like profile, preventing test pollution from cookies or local storage."
+
+**Question 2: Can you explain the hierarchy of `Browser`, `BrowserContext`, and `Page` in Playwright?**
+
+*   **Good Answer:** "A `Browser` is the browser instance itself, like Chromium. From that, you create a `BrowserContext`, which is like a new incognito window. And inside that context, you open one or more `Page` objects, which are the tabs you interact with."
+
+*   **Great Answer:** "This hierarchy is the foundation of Playwright's powerful test isolation.
+    *   `Browser`: Represents a single browser engine instance (e.g., `chromium.launch()`). You typically create this only once for a test suite. It's the heaviest object.
+    *   `BrowserContext`: This is the real star for test isolation. It's an isolated session within the browser instance, equivalent to a clean user profile. It has its own cookies, local storage, and cache. By creating a `newContext()` for each test file or even each test, you guarantee that tests cannot interfere with each other. This is also where you can set permissions, mock geolocation, or inject authentication state.
+    *   `Page`: Represents a single tab within a `BrowserContext`. All UI interactions like `click()`, `fill()`, and `locator()` happen at the `Page` level. A single context can have multiple pages, which is useful for testing scenarios that involve pop-ups or multiple tabs."
+
+---
+
+### **Category 2: Writing & Structuring Tests**
+
+These questions probe practical, hands-on knowledge of writing effective tests.
+
+**Question 3: A test needs to click a 'Submit' button, but the button is only enabled after the user fills out three form fields. How would you write this test reliably?**
+
+*   **Good Answer:** "I would use `page.fill()` for each of the three fields, and then I would use `page.click()` on the submit button. Playwright's auto-wait will automatically wait for the button to be clickable before it tries to click."
+
+*   **Great Answer:** "I would use **Locators** for a more robust approach. The key is that Playwright's auto-wait mechanism waits for an element to be **actionable**.
+    1.  First, I'd create locators for the input fields and the button for better readability and reuse.
+    ```typescript
+    const nameInput = page.locator('#name');
+    const emailInput = page.locator('#email');
+    const termsCheckbox = page.locator('#terms');
+    const submitButton = page.locator('button[type="submit"]');
+    ```
+    2.  Then, I'd perform the actions.
+    ```typescript
+    await nameInput.fill('John Doe');
+    await emailInput.fill('john.doe@example.com');
+    await termsCheckbox.check();
+    ```
+    3.  Finally, the click action.
+    ```typescript
+    await submitButton.click();
+    ```
+    The `await submitButton.click()` call is the critical part. Playwright will **not** proceed until the button element is visible, stable, receives events, and is **enabled**. There's no need for manual `waitForEnabled` or `waitForTimeout`. To make the test's intent even clearer, I might add an explicit assertion: `await expect(submitButton).toBeEnabled();` before the click."
+
+**Question 4: What is your preferred strategy for selecting elements? Why do you avoid XPath if possible?**
+
+*   **Good Answer:** "I try to use IDs or `data-testid` attributes because they are unique. If not, I use CSS selectors. I avoid XPath because it's brittle and can break easily if the page structure changes."
+
+*   **Great Answer:** "My selection strategy follows a specific priority list recommended by the Playwright team, as it ties directly to test resilience:
+    1.  **User-Facing Locators:** First priority is to locate elements as a user would. I use `page.getByRole()`, `page.getByLabel()`, `page.getByText()`. This makes tests incredibly resilient to DOM changes. For example, `page.getByRole('button', { name: 'Sign in' })` will find the button regardless of its `class` or `id`.
+    2.  **Test IDs:** If user-facing locators aren't practical, the next best is a dedicated test ID, like `data-testid="login-button"`. This creates a stable contract between developers and QA.
+    3.  **CSS Selectors:** These are my fallback for everything else.
+    4.  **XPath:** I use XPath only as a last resort. It's tightly coupled to the DOM structure, making it extremely brittle. A minor change by a developer, like wrapping a `div` around an element, can break an XPath selector, even if the user experience is unchanged. Relying on user-facing roles and test IDs keeps my tests focused on user functionality, not implementation details."
+
+**Question 5: How do you handle authentication in your tests? Logging in via the UI for every test is too slow.**
+
+*   **Good Answer:** "Playwright has a `globalSetup` feature. I can write a script that logs in once through the UI, saves the cookies and local storage to a file, and then each test can load that file to start in a logged-in state."
+
+*   **Great Answer:** "I use a multi-pronged strategy depending on the application, but the goal is always to **bypass the UI for authentication**.
+    1.  **Preferred Method: API Login & State Injection:** The most robust method is to use Playwright's API testing features. In a `global-setup.ts` file, I'll make a `POST` request to the application's `/login` endpoint. I'll get back a session token (JWT) from the response. Then, I save this token to a file (e.g., `storageState.json`).
+    2.  **Reusing State:** In my main `playwright.config.ts`, I set `use: { storageState: 'storageState.json' }`. Playwright will automatically load the cookies and local storage from this file into every `BrowserContext`. This means every test begins instantly authenticated. It's incredibly fast and reliable.
+    3.  **Code Example in `playwright.config.ts`:**
+    ```typescript
+    import { defineConfig } from '@playwright/test';
+
+    export default defineConfig({
+      globalSetup: require.resolve('./global-setup'),
+      use: {
+        // Tell all tests to load the state from the file created in global-setup
+        storageState: 'storageState.json',
+      },
+    });
+    ```
+    This approach cleanly separates the concern of 'authentication' from the 'functional testing' of the features."
+
+---
+
+### **Category 3: Advanced Features & Debugging**
+
+These questions separate candidates who just write scripts from those who can architect and maintain a robust framework.
+
+**Question 6: Your test for a data grid is flaky. Sometimes it passes, sometimes it fails with a timeout while looking for a specific row. What are your first steps to debug this?**
+
+*   **Good Answer:** "I would run the test with the UI showing (`--headed`) to watch what's happening. I might add some `console.log` statements or increase the timeout to see if that helps."
+
+*   **Great Answer:** "Flakiness in data grids is usually a timing or rendering issue. My debugging process would be systematic:
+    1.  **Isolate the Test:** I'd run only this single failing test using the `.only` flag (`test.only(...)`).
+    2.  **Use the Trace Viewer:** My first and most powerful tool is the Playwright Trace Viewer. I'd run the test with the `--trace on` flag. The generated trace file gives me a full DOM snapshot, console logs, network requests, and a timeline of every action for each step. I can scrub backwards and forwards to see exactly what the page looked like at the moment of failure. This usually reveals the root cause immediately—e.g., the data was still loading from an API call, or a spinner overlay was blocking the grid.
+    3.  **Use Debug Mode:** If the trace isn't enough, I'll use `await page.pause()` or run with `--debug`. This opens the Playwright Inspector, allowing me to step through each command and inspect locators live against the page state at that exact moment.
+    4.  **Review the Wait Strategy:** The root cause is often that the test is trying to interact with the grid before the data has been fully rendered. I would ensure my locator is waiting for the *final state*, not an intermediate one. For example, instead of just looking for a row, I might first wait for a loading spinner to disappear: `await expect(page.locator('.spinner')).toBeHidden();` before proceeding to find the row."
+
+**Question 7: Explain what network interception is in Playwright. Give a practical example of how you would use it.**
+
+*   **Good Answer:** "It lets you catch and modify network requests. You could use it to block certain requests, like for analytics, to speed up tests."
+
+*   **Great Answer:** "Network interception is a powerful feature that allows tests to intercept, inspect, modify, or even completely mock HTTP/S requests and responses. This is crucial for creating stable, fast, and comprehensive tests.
+    A perfect practical example is **mocking an API response to test a UI edge case**.
+    Imagine we want to test how our application's dashboard displays an error message when a critical API fails. Waiting for a real API failure is not a reliable test strategy.
+    Instead, I would use `page.route()`:
+    ```typescript
+    test('should display error message when user data API fails', async ({ page }) => {
+      // Intercept any GET request to the '/api/users' endpoint
+      await page.route('**/api/users', async route => {
+        // Respond with a 500 Server Error status and a mock JSON body
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ message: 'Internal Server Error' }),
+        });
+      });
+
+      // Navigate to the dashboard
+      await page.goto('/dashboard');
+
+      // Assert that the UI correctly handled the mocked error
+      const errorMessage = page.locator('.error-panel');
+      await expect(errorMessage).toBeVisible();
+      await expect(errorMessage).toHaveText('Failed to load user data. Please try again.');
+    });
+    ```
+    This test is **100% reliable and fast** because it doesn't depend on the real backend. We can test error states, empty states (`[]`), and weird data formats with perfect consistency."

@@ -15,10 +15,188 @@
 [Design Patterns](https://en.wikipedia.org/wiki/Software_design_pattern)
 
 ***
-End-to-End Automation: Architect and maintain robust Playwright (TypeScript) and Selenium frameworks, turning test suites into reusable, object-oriented libraries.
-Asynchronous & Server Bus Mastery: Design and optimize asynchronous communication patterns and server-bus architectures to power our distributed systems.
-API Excellence: Build and automate RESTful API tests within Playwright, ensuring every endpoint meets performance and reliability benchmarks.
-CI/CD Champion: Configure Azure DevOps pipelines, repositories, boards, and test plans—bringing continuous testing and delivery to life.
-Quality Gatekeeper: Review pull requests with an eye for clean code, solid architecture, and best practices; coach teammates through constructive feedback.
-Database Craftsman: Write complex SQL queries, troubleshoot data pipelines in SSMS, and ensure data integrity across the application.
-OOP (Object Oriented Programming): A Tester who understands OOP (Object Oriented Programming) and can code in Java or .Net.
+Of course. This is a fantastic set of skills for a modern, senior-level SDET (Software Development Engineer in Test) or Automation Architect. The questions below are designed to probe not just for textbook definitions but for deep, practical understanding and experience.
+
+I've structured the Q&A into sections based on your subjects, providing both "Good Answers" and "Great Answers" to help distinguish between a competent candidate and an exceptional one.
+
+---
+
+### **1. End-to-End Automation: Playwright (TypeScript) & Selenium**
+
+**Question 1: You're tasked with building a new E2E test automation framework from scratch for a large web application. Would you choose Playwright or Selenium? Walk me through your architectural design.**
+
+*   **Good Answer:** "I'd likely choose Playwright for a new project due to its modern architecture, auto-waits, and built-in features like network interception. My architecture would be based on the Page Object Model (POM). I'd have a `basePage` for common functions, then specific page classes for each page of the app. Tests would be written in a separate test directory, importing the page objects they need. I'd use a test runner like Jest or the built-in Playwright Test runner and configure it for reporting and parallel execution."
+
+*   **Great Answer:** "My choice depends on the team's skillset and project needs, but I'd strongly advocate for **Playwright with TypeScript**. Its architecture is superior for modern web apps—the WebSocket protocol connection is faster and less flaky than Selenium's JSON Wire Protocol.
+    My framework architecture would be multi-layered and object-oriented:
+    1.  **Core Layer:** Manages the Playwright browser instance, contexts, and pages. It would handle environment configuration (reading `.env` files for URLs, credentials) and browser setup.
+    2.  **Page Object/Component Layer:** This is an enhanced POM. I'd have base classes like `BasePage` and `BaseComponent`. A `HomePage` would inherit from `BasePage`, and a reusable `HeaderComponent` would inherit from `BaseComponent`. This makes the code highly reusable and DRY (Don't Repeat Yourself).
+    3.  **API Layer:** A set of helper classes to interact with the application's backend API using Playwright's `request` context. This is crucial for test setup (e.g., creating a user via API instead of UI) and teardown, making tests faster and more reliable.
+    4.  **Test Data Layer:** A strategy for managing test data, either through mock data libraries like Faker.js or by fetching data from a test database.
+    5.  **Test Layer:** The actual test files, written in a BDD style (e.g., using `describe` and `it` blocks). These tests should read like specifications and should only interact with the Page Object and API layers, never directly with Playwright's low-level commands.
+    This design turns the test suite into a **reusable, object-oriented library** that can be easily maintained and scaled."
+
+---
+
+### **2. Asynchronous & Server Bus Mastery**
+
+**Question 2: Imagine a feature where a user uploads a report, the system processes it asynchronously via a message queue (like RabbitMQ or Azure Service Bus), and then emails the user. How would you design an automated test for this entire flow?**
+
+*   **Good Answer:** "I'd use the UI framework to upload the file. Then, I'd have my test script poll a database table or an API endpoint every few seconds to check the status of the report. Once the status changes to 'Completed', I'd stop polling. It's hard to test the email part, so I might just check that the system *thinks* it sent one."
+
+*   **Great Answer:** "This requires a multi-faceted approach that goes beyond the UI. My test would be a hybrid test:
+    1.  **Setup:** Instead of creating a user via the UI, I'd use an API call to create a unique user for this test run. This isolates the test.
+    2.  **Action:** I'd use the Playwright UI test to log in as that user and upload the report file. I'd capture the `reportId` generated by the system.
+    3.  **Backend Verification (The Key Part):** The test would **not** blindly wait or poll the UI. It would transition to backend verification:
+        *   **Message Bus Check:** If the architecture permits, I'd have a test utility that can connect to the server bus. I would assert that a message with the correct `reportId` was successfully enqueued in the 'processing' queue.
+        *   **Database Check:** After a reasonable wait, I'd run a SQL query against the database to check that the `Reports` table shows the status for our `reportId` has changed from 'Processing' to 'Complete'.
+    4.  **Downstream Verification:** To test the email, I wouldn't check a real inbox. I'd use a tool like **MailHog** or **Mailtrap**, which can be set up in a test environment to catch all outgoing emails. My test would then use their API to fetch the email sent to my test user and assert that its content and subject are correct.
+    5.  **Teardown:** I'd use API calls to delete the user and any generated report data to ensure the environment is clean. This strategy tests the asynchronous handoff, the processing logic, and the final notification, making it a true end-to-end test of the distributed system."
+
+---
+
+### **3. API Excellence**
+
+**Question 3: Why would you use Playwright's built-in API request context for API testing instead of a dedicated tool like Postman? Describe how you would test a `DELETE /users/{id}` endpoint.**
+
+*   **Good Answer:** "Using Playwright is convenient because you have everything in one project. You can share code and utilities. To test a `DELETE` endpoint, I'd first need a user ID. I'd probably create one manually or find one in the database. Then I'd send a `DELETE` request with the correct authorization token and assert that I get a `204 No Content` or `200 OK` status back."
+
+*   **Great Answer:** "The power of using Playwright's API context lies in creating **hybrid tests** that seamlessly blend UI and API interactions. While Postman is great for exploratory testing, Playwright allows for fully integrated and stateful test scenarios.
+    Here’s my robust process for testing `DELETE /users/{id}`:
+    1.  **Pre-condition (Setup):** My test would *programmatically* create the resource it's about to delete. I'd use an API call (`POST /users`) to create a new user. I'd extract the `id` from the response body. This makes the test self-contained and not reliant on pre-existing data.
+    2.  **Action:** I'd use `request.delete()` to call `DELETE /users/{id}`, passing the `id` from the setup step. I would also ensure the request includes the necessary `Authorization` header with a valid token.
+    3.  **Assertions:** I would assert multiple things:
+        *   **Status Code:** Assert the response status is `204 No Content` (the most common for a successful DELETE).
+        *   **Performance:** Assert that the response time is within an acceptable benchmark (e.g., under 500ms).
+        *   **Idempotency:** I would immediately send the *exact same* `DELETE` request again. A properly implemented RESTful DELETE should be idempotent. The second call should return a `404 Not Found`, proving the resource is truly gone.
+    4.  **State Verification (The most important step):** I would then send a `GET /users/{id}` request for the same user. I must assert that this returns a `404 Not Found` status. This confirms the deletion from a data-integrity perspective, not just based on the `DELETE` response.
+    5.  **Negative Tests:** I would also automate tests for failure cases, like trying to delete a non-existent user (expecting a 404) or trying to delete without proper authentication (expecting a 401/403)."
+
+---
+
+### **4. CI/CD Champion**
+
+**Question 4: You've joined a team whose E2E tests are only run manually before a release. Walk me through the high-level steps you'd take in Azure DevOps to fully integrate these tests into a CI/CD pipeline.**
+
+*   **Good Answer:** "I'd start by creating a new build pipeline in Azure DevOps. I'd add tasks to install Node.js and our npm packages, and then a command-line task to run `npx playwright test`. I'd set it up to trigger on every pull request to the main branch."
+
+*   **Great Answer:** "My goal is to establish a robust continuous testing culture. I'd approach it in phases using Azure DevOps:
+    1.  **Repository & Branching Strategy:** First, ensure the test code is in an **Azure Repo**. I'd work with the team to enforce a branching strategy (e.g., GitFlow). I'd configure a **branch policy** on the `main` or `develop` branch.
+    2.  **CI Pipeline (Pull Request Validation):** I'd create a YAML pipeline named something like `pr-validation.yml`. This pipeline would:
+        *   **Trigger:** Automatically on any PR targeting the main branch.
+        *   **Jobs:** Have jobs for linting, unit tests, and a crucial job for running a *subset* of E2E tests. We don't want to run the full 2-hour suite on every PR, so we'd tag a small set of "smoke tests" to run here.
+        *   **Publish:** Publish test results using the `PublishTestResults@2` task so they appear directly in the PR view.
+        *   **Branch Policy Integration:** The branch policy would require this pipeline to pass before a PR can be merged. This is our primary quality gate.
+    3.  **Release Pipeline (Full Regression):** I'd create a multi-stage release pipeline that triggers after a successful merge to `main`.
+        *   **Stage 1: Build:** Builds the application artifact.
+        *   **Stage 2: Deploy to QA:** Deploys the build to a dedicated QA environment.
+        *   **Stage 3: Run Full E2E Suite:** This stage runs the *entire* test suite against the QA environment. This is where the long-running regression happens. It would also publish results to **Azure Test Plans**.
+    4.  **Azure Boards & Test Plans Integration:** I would configure the pipeline to link test runs to Test Plans for historical reporting and traceability. If a test fails, I'd show the team how to create a bug in **Azure Boards** directly from the failed test result, automatically linking the work item to the pipeline run. This creates a full feedback loop from code change -> test failure -> bug report."
+
+---
+
+### **5. Quality Gatekeeper**
+
+**Question 5: What are the top three things you look for when reviewing a pull request for a new automated test? How do you deliver constructive feedback if you find significant issues?**
+
+*   **Good Answer:** "I check if the test works, if it follows our coding style, and if it has any obvious bugs. If I find a problem, I'll leave a comment on the PR explaining what needs to be fixed."
+
+*   **Great Answer:** "My review process goes beyond just 'does it work'. I focus on long-term health of the test suite. My top three areas are:
+    1.  **Clarity and Intent:** Is the test's purpose immediately obvious? The test name, variable names, and structure should read like a specification. A future developer should understand what it's testing without having to debug the code. I'll ask, 'Can we rename this variable to be more explicit about what it represents?'
+    2.  **Robustness and Isolation:** Is the test flaky? Does it depend on pre-existing data? I look for hardcoded waits (`await page.waitForTimeout(5000)`) and push for dynamic waits. I ensure tests create their own data and clean up after themselves (using `beforeEach`/`afterEach` hooks).
+    3.  **Maintainability and Reusability:** Is the code DRY? If they've written a complex selector or a multi-step login process directly in the test, I'll suggest refactoring it into a reusable function in the appropriate Page Object. This keeps our test code clean and prevents duplication.
+
+    When giving feedback, my philosophy is **'comment with a question, not a command.'** Instead of saying 'Fix this,' I'll say, 'I see you're waiting for 5 seconds here. What do you think about using `page.waitForSelector()` instead to make the test faster and more resilient to timing issues?' This opens a dialogue, respects their work, and turns the review into a coaching opportunity, which is key to elevating the entire team's skills."
+
+---
+
+### **6. Database Craftsman**
+
+**Question 6: A user reports that their dashboard is missing data. You suspect an issue in the data aggregation nightly job. Using SQL Server Management Studio (SSMS), describe how you would write a query to find customers who have placed an order but for whom an invoice was NOT generated in the `Invoices` table.**
+
+*   **Good Answer:** "I'd probably get all the customer IDs from the `Orders` table and all the customer IDs from the `Invoices` table and then find the ones that are in the first list but not the second."
+
+*   **Great Answer:** "Absolutely. The most efficient and standard way to solve this is with a `LEFT JOIN` or a `NOT EXISTS` clause. My preferred method is `NOT EXISTS` as it's often more performant on large datasets and clearly states the intent. Here’s the query I would write in SSMS:
+
+    ```sql
+    SELECT
+        c.CustomerID,
+        c.CustomerName,
+        o.OrderID,
+        o.OrderDate
+    FROM
+        Customers c
+    JOIN
+        Orders o ON c.CustomerID = o.CustomerID
+    WHERE
+        -- Filter for recent orders to narrow the search
+        o.OrderDate >= DATEADD(day, -7, GETDATE())
+        -- And check for the non-existence of a corresponding invoice
+        AND NOT EXISTS (
+            SELECT 1
+            FROM Invoices i
+            WHERE i.OrderID = o.OrderID
+        );
+    ```
+    I'd explain my query:
+    *   I'm joining `Customers` and `Orders` to get customer details alongside the order.
+    *   The `WHERE NOT EXISTS` subquery is the crucial part. For each order, it checks if a matching record exists in the `Invoices` table. The `SELECT 1` is an optimization—we only care about existence, not the data itself.
+    *   If the subquery finds no matching invoice, the condition is true, and the customer/order is returned. This gives us an exact list of orders that are missing their corresponding invoice, which is the first step to debugging the data pipeline."
+
+---
+
+### **7. OOP (Object-Oriented Programming)**
+
+**Question 7: Explain the concept of Polymorphism in OOP. Provide a concrete example of how you would use it in a C# or Java test automation framework.**
+
+*   **Good Answer:** "Polymorphism means 'many forms'. It's when a method can do different things depending on the object that is calling it. For example, you could have a `shape.draw()` method, and it would draw a circle or a square depending on the shape object."
+
+*   **Great Answer:** "Polymorphism allows us to treat objects of different classes as if they were objects of a common base class. It's about defining a common interface and having different objects provide their specific implementation. This is incredibly powerful for making test frameworks flexible and extensible.
+
+    Here's a practical example in **Java** (the same concept applies to .NET/C#):
+    Imagine we have different ways to notify a user in our system: Email, SMS, or a Push Notification. In our test framework, we want to verify that a notification was sent, regardless of the method.
+
+    1.  **Define an Interface (The Contract):**
+        ```java
+        public interface INotificationService {
+            void send(String userId, String message);
+            boolean verify(String userId, String message);
+        }
+        ```
+    2.  **Create Concrete Implementations:**
+        ```java
+        // For testing against a mock email service like MailHog
+        public class EmailNotificationService implements INotificationService {
+            public void send(String userId, String message) { /* API call to send email */ }
+            public boolean verify(String userId, String message) {
+                // API call to MailHog to see if the email exists for the user
+                return true; // or false
+            }
+        }
+
+        // For testing against a mock SMS service
+        public class SmsNotificationService implements INotificationService {
+            public void send(String userId, String message) { /* API call to send SMS */ }
+            public boolean verify(String userId, String message) {
+                // Query a database or mock service to verify SMS was logged
+                return true; // or false
+            }
+        }
+        ```
+    3.  **Use Polymorphism in the Test:**
+        Now, our test doesn't need to know *how* the notification is sent. It just uses the interface. We can use a factory or dependency injection to provide the correct implementation based on the test environment or feature being tested.
+
+        ```java
+        @Test
+        public void testOrderConfirmationNotification() {
+            // The factory decides which implementation to give us
+            INotificationService notificationService = NotificationFactory.getNotifier("email");
+
+            // Test logic to place an order...
+
+            // The test code is clean and abstract. It doesn't care if it's email or SMS.
+            boolean isVerified = notificationService.verify("user123", "Your order has been confirmed!");
+            assertTrue(isVerified);
+        }
+        ```
+    This use of polymorphism means if we add a `PushNotificationService` tomorrow, we don't have to change any of our existing test logic. We just create a new class that implements `INotificationService` and update the factory. The framework is now open for extension but closed for modification—a core OOP principle."

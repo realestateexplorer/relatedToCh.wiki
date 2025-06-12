@@ -466,3 +466,490 @@ These questions separate candidates who just write scripts from those who can ar
     });
     ```
     This test is **100% reliable and fast** because it doesn't depend on the real backend. We can test error states, empty states (`[]`), and weird data formats with perfect consistency."
+***
+Of course! Here is a comprehensive list of Playwright interview questions, categorized from beginner to advanced, complete with detailed answers and code examples.
+
+### Table of Contents
+1.  **Beginner / Fundamental Questions**
+2.  **Intermediate / Core Concept Questions**
+3.  **Advanced / Architectural Questions**
+4.  **Practical / Scenario-Based Questions**
+
+---
+
+### 1. Beginner / Fundamental Questions
+
+These questions test basic knowledge and understanding of what Playwright is and its key features.
+
+#### Q1: What is Playwright?
+**Answer:**
+Playwright is a modern, open-source automation library for browser testing and web scraping, developed by Microsoft. It's designed to be reliable, fast, and capable, enabling cross-browser testing on Chromium (Chrome, Edge), Firefox, and WebKit (Safari) with a single API.
+
+#### Q2: What are the key advantages of Playwright over other tools like Selenium or Cypress?
+**Answer:**
+Playwright offers several key advantages:
+*   **Cross-Browser Support:** It supports Chromium, Firefox, and WebKit with the same code, which is a major advantage over Cypress (which has limitations with WebKit).
+*   **Auto-Waits:** Playwright automatically waits for elements to be "actionable" before interacting with them (e.g., visible, stable, enabled). This drastically reduces flaky tests and eliminates the need for manual waits (`sleep`).
+*   **Superior Architecture:** It communicates with the browser via the DevTools protocol, which is faster and more powerful than Selenium's WebDriver protocol. It also runs tests in isolated "Browser Contexts," making parallel execution fast and reliable.
+*   **Rich Tooling:** It comes with excellent tools out-of-the-box, such as the **Codegen** (to record tests), **Playwright Inspector** (to debug live), and the **Trace Viewer** (for post-mortem debugging).
+*   **Network Interception:** It provides powerful and easy-to-use APIs for mocking and modifying network requests.
+
+#### Q3: What programming languages does Playwright support?
+**Answer:**
+Playwright has official support for:
+*   **TypeScript / JavaScript** (via Node.js)
+*   **Python**
+*   **Java**
+*   **.NET (C#)**
+
+#### Q4: What is a "Locator" in Playwright and why is it recommended?
+**Answer:**
+A **Locator** is Playwright's way of representing how to find an element on a page. Unlike a simple selector string (e.g., `'#my-button'`), a locator is an object that knows how to find the element.
+
+It is recommended because:
+1.  **It's Declarative:** You define *what* you want to find, not *how* and *when*.
+2.  **It enables Auto-Waiting:** When you call an action on a locator (like `locator.click()`), Playwright automatically waits for the element to be ready before performing the action. This is the core of its reliability.
+3.  **It's Strict:** By default, if a locator resolves to multiple elements, Playwright will throw an error. This prevents you from accidentally interacting with the wrong element.
+
+**Example:**
+```javascript
+// Using a locator
+const buttonLocator = page.locator('#submit-button');
+await buttonLocator.click(); // Playwright waits for the button to be visible and enabled before clicking.
+
+// Anti-pattern (using querySelector)
+const buttonHandle = await page.$('#submit-button');
+await buttonHandle.click(); // This has no auto-wait and might be flaky.
+```
+
+#### Q5: What is the difference between `page.locator('button').first()` and `page.locator('button').nth(0)`?
+**Answer:**
+They both select the first element matching the selector, but they behave identically. `first()` is simply a more readable alias for `nth(0)`. Similarly, `last()` is an alias for `nth(-1)`.
+
+```javascript
+// These two lines do the same thing
+await page.locator('button').first().click();
+await page.locator('button').nth(0).click();
+```
+
+---
+
+### 2. Intermediate / Core Concept Questions
+
+These questions dive into the features that a regular Playwright user would interact with daily.
+
+#### Q6: Explain Playwright's auto-waiting mechanism. What does it wait for?
+**Answer:**
+Playwright's auto-waiting is a core feature that eliminates most flakiness. Before executing an action on a locator (e.g., `click`, `fill`, `check`), Playwright performs a series of "actionability checks" on the element.
+
+These checks include waiting for the element to be:
+*   **Attached** to the DOM.
+*   **Visible**.
+*   **Stable** (not animating or moving).
+*   **Enabled** (not disabled).
+*   **Editable** (for text input).
+*   **Receives events** (not obscured by another element).
+
+If these conditions aren't met within a given timeout, the action fails. This ensures interactions only happen when an element is truly ready for a user to interact with it.
+
+#### Q7: What is the Playwright Trace Viewer and why is it so powerful?
+**Answer:**
+The **Trace Viewer** is a post-mortem debugging tool that provides a complete, time-traveling view of your test execution. When you run tests with tracing enabled, Playwright generates a `trace.zip` file.
+
+Opening this file in the Trace Viewer gives you:
+*   **Action Timeline:** A list of every Playwright action performed.
+*   **DOM Snapshots:** A "before" and "after" snapshot of the DOM for each action, allowing you to see exactly what the page looked like.
+*   **Console Logs:** All console messages from the browser.
+*   **Network Requests:** A full log of all network activity.
+*   **Source Code:** The line of your test script corresponding to each action.
+
+It's powerful because you can debug a failed test (especially in a CI/CD environment) as if you were there, seeing exactly what went wrong without having to re-run the test.
+
+#### Q8: How do you handle authentication in Playwright tests? What is the best practice?
+**Answer:**
+The worst practice is logging in via the UI in every single test. This is slow and brittle.
+
+The **best practice** is to log in once, save the authentication state (cookies, local storage, etc.), and then reuse that state for all subsequent tests.
+
+Playwright makes this easy with the `storageState` option.
+1.  **Create a setup file** that logs in and saves the state to a JSON file.
+2.  **Configure your project** in `playwright.config.ts` to use this setup file and the saved state.
+
+**Example (`auth.setup.ts`):**
+```typescript
+import { test as setup, expect } from '@playwright/test';
+
+const authFile = 'playwright/.auth/user.json';
+
+setup('authenticate', async ({ page }) => {
+  // Perform login steps
+  await page.goto('https://example.com/login');
+  await page.locator('#username').fill('myuser');
+  await page.locator('#password').fill('mypassword');
+  await page.locator('#login-button').click();
+
+  // Wait for the page to be logged in
+  await expect(page.locator('#user-profile-menu')).toBeVisible();
+
+  // Save the authentication state to a file
+  await page.context().storageState({ path: authFile });
+});
+```
+**Example (`playwright.config.ts`):**
+```typescript
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    // This project runs the setup file first
+    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+
+    {
+      name: 'chromium',
+      use: {
+        // Use the saved authentication state
+        storageState: 'playwright/.auth/user.json',
+      },
+      dependencies: ['setup'], // Depends on the setup project
+    },
+  ],
+});
+```
+
+#### Q9: What is the Page Object Model (POM) and how would you implement it in Playwright?
+**Answer:**
+The **Page Object Model (POM)** is a design pattern used in test automation to create a separation between the test script logic and the UI interaction logic. In POM, each page of the application is represented by a corresponding class. This class contains all the locators and methods to interact with the elements on that page.
+
+**Benefits:**
+*   **Reusability:** You can reuse page objects across multiple tests.
+*   **Maintainability:** If the UI changes, you only need to update the locators in one place (the page object class), not in every test script.
+*   **Readability:** Test scripts become cleaner and easier to understand.
+
+**Example Implementation:**
+
+**`LoginPage.ts` (The Page Object)**
+```typescript
+import { type Page, type Locator } from '@playwright/test';
+
+export class LoginPage {
+  // It's good practice to make properties readonly
+  readonly page: Page;
+  readonly usernameInput: Locator;
+  readonly passwordInput: Locator;
+  readonly loginButton: Locator;
+
+  constructor(page: Page) {
+    this.page = page;
+    this.usernameInput = page.locator('#username');
+    this.passwordInput = page.locator('#password');
+    this.loginButton = page.locator('button[type="submit"]');
+  }
+
+  async goto() {
+    await this.page.goto('/login');
+  }
+
+  async login(username: string, password: string) {
+    await this.usernameInput.fill(username);
+    await this.passwordInput.fill(password);
+    await this.loginButton.click();
+  }
+}
+```
+
+**`login.spec.ts` (The Test Script)**
+```typescript
+import { test, expect } from '@playwright/test';
+import { LoginPage } from './LoginPage';
+
+test('should allow a user to log in successfully', async ({ page }) => {
+  const loginPage = new LoginPage(page);
+
+  await loginPage.goto();
+  await loginPage.login('testuser', 'password123');
+
+  await expect(page.locator('#dashboard')).toBeVisible();
+});
+```
+
+#### Q10: What are "fixtures" in `@playwright/test`?
+**Answer:**
+**Fixtures** are a core concept in the `@playwright/test` runner. They are functions that are executed before a test to set up a specific environment or state that the test depends on. After the test runs, fixtures can also be used to tear down that environment.
+
+The most common built-in fixtures are `page` and `context`, which provide a fresh, isolated browser page and context for each test. You can also create your own custom fixtures to provide things like an authenticated page, a database connection, or an API client.
+
+**Example (Custom Fixture):**
+```typescript
+// my-fixtures.ts
+import { test as base } from '@playwright/test';
+import { TodoPage } from './TodoPage';
+
+// Extend the base test to create our custom fixture
+type MyFixtures = {
+  todoPage: TodoPage;
+};
+
+export const test = base.extend<MyFixtures>({
+  // 'todoPage' is now a fixture
+  todoPage: async ({ page }, use) => {
+    const todoPage = new TodoPage(page);
+    await todoPage.goto();
+    // Provide the fixture value to the test
+    await use(todoPage);
+    // Teardown logic can go here after 'use'
+    await todoPage.removeAllTodos();
+  },
+});
+
+export { expect } from '@playwright/test';
+
+// a-test.spec.ts
+import { test, expect } from './my-fixtures';
+
+// The 'todoPage' fixture is automatically available here
+test('should add a new todo item', async ({ todoPage }) => {
+  await todoPage.addTodo('Write Playwright tests');
+  await expect(todoPage.todoList).toHaveText('Write Playwright tests');
+});
+```
+
+---
+
+### 3. Advanced / Architectural Questions
+
+These questions target a candidate's deeper understanding of Playwright's architecture, performance, and integration capabilities.
+
+#### Q11: What is a "Browser Context" and why is it useful?
+**Answer:**
+A **Browser Context** is an isolated, "incognito-like" session within a browser instance. Each context has its own cookies, local storage, and cache.
+
+They are incredibly useful for test automation because:
+1.  **Test Isolation:** Running each test in a new browser context ensures that tests do not share state (like cookies or logged-in sessions) and cannot interfere with each other. This is fundamental to reliable testing.
+2.  **Parallelism:** Playwright achieves parallelism by launching multiple browser contexts simultaneously within a single browser instance (or across multiple instances). This is more resource-efficient than launching a completely new browser for every parallel worker.
+3.  **Multi-user Scenarios:** You can create multiple contexts in a single test to simulate scenarios with multiple users interacting with each other (e.g., a chat application).
+
+```javascript
+// Example of multi-user scenario
+test('chat between two users', async ({ browser }) => {
+  // User 1's context and page
+  const user1Context = await browser.newContext();
+  const user1Page = await user1Context.newPage();
+
+  // User 2's context and page
+  const user2Context = await browser.newContext();
+  const user2Page = await user2Context.newPage();
+
+  // Now you can orchestrate actions between user1Page and user2Page
+});
+```
+
+#### Q12: How would you mock API requests in Playwright?
+**Answer:**
+Playwright provides the `page.route()` method to intercept and handle network requests. This is extremely useful for isolating frontend tests from backend dependencies, testing edge cases, or speeding up tests.
+
+You can use `route.fulfill()` to provide a mock response, or `route.abort()` to block the request.
+
+**Example (Mocking a user data API):**
+```javascript
+test('should display mocked user data', async ({ page }) => {
+  // Intercept the API call to /api/user
+  await page.route('**/api/user', async (route) => {
+    // Fulfill the request with a mock JSON response
+    const mockUserData = {
+      id: '123',
+      name: 'John Doe',
+      email: 'john.doe@example.com',
+    };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      json: mockUserData,
+    });
+  });
+
+  // Navigate to the page that makes the API call
+  await page.goto('/profile');
+
+  // Assert that the mocked data is displayed on the page
+  await expect(page.locator('h1')).toHaveText('John Doe');
+  await expect(page.locator('.email')).toHaveText('john.doe@example.com');
+});
+```
+
+#### Q13: How does Playwright run tests in parallel, and how do you configure it?
+**Answer:**
+Playwright runs tests in parallel using **workers**. By default, it will use up to half of the available CPU cores. Each worker process runs a test file in its own isolated environment, using its own browser context.
+
+You can configure parallelism in `playwright.config.ts`:
+*   **`workers`:** Set a specific number of worker processes.
+*   **`fullyParallel: true`:** Allows tests within the *same file* to be run in parallel by different workers. By default, all tests in one file run sequentially on a single worker.
+
+**Configuration in `playwright.config.ts`:**
+```typescript
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  // Run all tests in parallel
+  fullyParallel: true,
+
+  // Set the number of workers. Default is half of CPU cores.
+  // On CI, you might set it to 1 to manage resources.
+  workers: process.env.CI ? 1 : undefined,
+
+  // Reporter to use
+  reporter: 'html',
+
+  use: {
+    // ...
+  },
+});
+```
+
+#### Q14: How would you integrate Playwright tests into a CI/CD pipeline like GitHub Actions?
+**Answer:**
+Integrating Playwright into a CI/CD pipeline is straightforward. The key steps are:
+1.  **Checkout Code:** Get the source code of your repository.
+2.  **Setup Node.js:** Set up the required Node.js version.
+3.  **Install Dependencies:** Run `npm ci` to install project dependencies.
+4.  **Install Playwright Browsers:** Run `npx playwright install --with-deps` to download the browser binaries required for testing.
+5.  **Run Tests:** Execute the test command, e.g., `npx playwright test`.
+6.  **Upload Report:** Upload the generated HTML report as a build artifact so you can review it later.
+
+**Example (`.github/workflows/playwright.yml`):**
+```yaml
+name: Playwright Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 18
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps
+
+    - name: Run Playwright tests
+      run: npx playwright test
+
+    - uses: actions/upload-artifact@v4
+      if: always() # Run this step even if tests fail
+      with:
+        name: playwright-report
+        path: playwright-report/
+        retention-days: 30
+```
+
+#### Q15: How do you handle visual regression testing with Playwright?
+**Answer:**
+Playwright has built-in support for visual regression testing using `expect(page).toHaveScreenshot()`.
+
+The workflow is:
+1.  **First Run:** The first time you run a test with `toHaveScreenshot()`, it will take a screenshot and save it as a "golden" or "snapshot" file. The test will pass.
+2.  **Subsequent Runs:** On future runs, it will take a new screenshot and compare it pixel-by-pixel with the saved snapshot.
+    *   If they match, the test passes.
+    *   If they don't match, the test fails, and Playwright generates a diff image highlighting the differences.
+
+You can update the golden snapshots by running the tests with the `--update-snapshots` flag.
+
+**Example:**
+```typescript
+import { test, expect } from '@playwright/test';
+
+test('example test', async ({ page }) => {
+  await page.goto('https://playwright.dev');
+  // Asserts the whole page matches the saved screenshot 'landing.png'
+  await expect(page).toHaveScreenshot('landing.png');
+});
+
+test('element screenshot', async ({ page }) => {
+  await page.goto('https://playwright.dev');
+  const heroElement = page.locator('.hero__title');
+  // Asserts a specific element matches the saved screenshot
+  await expect(heroElement).toHaveScreenshot('hero-title.png', {
+    maxDiffPixels: 100 // Allow for minor differences
+  });
+});
+```
+
+---
+
+### 4. Practical / Scenario-Based Questions
+
+These questions test problem-solving skills and the application of Playwright knowledge to real-world challenges.
+
+#### Q16: A test is flaky: it sometimes passes and sometimes fails. What are your steps to debug and fix it?
+**Answer:**
+This is a common and important scenario. My debugging process would be:
+1.  **Analyze the Failure:** First, I check the error message. Is it a timeout? An assertion failure? A locator resolving to multiple elements?
+2.  **Run with Trace Viewer:** I would immediately re-run the test with tracing enabled (`npx playwright test --trace on`). I'll analyze the generated trace file. The Trace Viewer is the best tool for this, as it lets me see the DOM state, console logs, and network requests at the exact moment of failure.
+3.  **Check the Locator:** Often, the locator is the problem. Is it specific enough? Is it targeting an element that is dynamically generated or has changing attributes? I'll use the "Pick Locator" feature in Codegen or the Inspector to find a more robust locator.
+4.  **Look for Race Conditions:** The flakiness might be due to a race condition. For example, the test might be clicking a button before a necessary API call has finished. In this case, I would add an explicit wait for the expected outcome (e.g., `await expect(page.locator('.success-message')).toBeVisible();`) rather than waiting for a fixed time. Playwright's auto-waits handle most cases, but application-specific logic sometimes requires explicit assertion waits.
+5.  **Run in Debug Mode:** If the trace isn't enough, I'll run the test in headed debug mode (`npx playwright test --debug`). This opens the Playwright Inspector and allows me to step through each action, inspect the page live, and experiment with different locators in the console.
+
+#### Q17: How would you test a file upload functionality?
+**Answer:**
+You don't need to simulate a click on the "Choose File" button and interact with the OS file dialog. Playwright provides a direct way to set the files for an `<input type="file">` element using the `locator.setInputFiles()` method.
+
+**Example:**
+```typescript
+import { test, expect } from '@playwright/test';
+import path from 'path';
+
+test('should upload a file', async ({ page }) => {
+  await page.goto('/upload');
+
+  // Find the file input locator
+  const fileInput = page.locator('input[type="file"]');
+
+  // Set the file(s) to upload. Can be a single file or an array.
+  const filePath = path.join(__dirname, 'files/my-test-file.txt');
+  await fileInput.setInputFiles(filePath);
+
+  // Click the submit button
+  await page.locator('#submit-upload').click();
+
+  // Assert that the upload was successful
+  await expect(page.locator('.upload-success-message')).toHaveText('File my-test-file.txt uploaded successfully.');
+});
+```
+
+#### Q18: Your application opens a new tab when a link is clicked. How do you test the content of that new tab?
+**Answer:**
+You need to handle the `popup` event on the browser context or the page. The recommended approach is to start waiting for the new page *before* you click the link that opens it.
+
+**Example:**
+```typescript
+test('should handle new tab', async ({ page, context }) => {
+  await page.goto('https://example.com');
+
+  // Start waiting for the new page before the action that opens it
+  const pagePromise = context.waitForEvent('page');
+
+  // Click the link that opens in a new tab
+  await page.locator('a[target="_blank"]').click();
+
+  // Wait for the new page to open and get a reference to it
+  const newPage = await pagePromise;
+
+  // Now you can interact with and assert on the new page
+  await newPage.waitForLoadState();
+  await expect(newPage).toHaveTitle(/New Tab Title/);
+  await expect(newPage.locator('h1')).toHaveText('Welcome to the new page');
+
+  // You can also close the new page if needed
+  await newPage.close();
+});
+```

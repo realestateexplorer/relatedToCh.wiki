@@ -14,6 +14,484 @@
 
 [Design Patterns](https://en.wikipedia.org/wiki/Software_design_pattern)
 ***
+Of course! Here is a comprehensive set of interview questions and answers for the SOLID principles, specifically tailored for a C# developer. The answers include clear definitions, the "why" behind the principle, and practical C# code examples demonstrating violations and adherence.
+
+---
+
+### General Question
+
+#### Q: What are the SOLID principles, and why are they important in software development?
+
+**Answer:**
+SOLID is an acronym for five design principles intended to make software designs more understandable, flexible, and maintainable. They were promoted by Robert C. Martin ("Uncle Bob").
+
+The five principles are:
+*   **S** - **Single Responsibility Principle (SRP)**
+*   **O** - **Open/Closed Principle (OCP)**
+*   **L** - **Liskov Substitution Principle (LSP)**
+*   **I** - **Interface Segregation Principle (ISP)**
+*   **D** - **Dependency Inversion Principle (DIP)**
+
+They are important because they guide developers in creating high-quality software by reducing tight coupling and promoting high cohesion. Following these principles leads to code that is:
+*   **Easier to maintain:** Changes in one part of the system are less likely to break other parts.
+*   **More reusable:** Components are self-contained and not tied to specific implementations.
+*   **Easier to test:** Dependencies can be easily mocked or stubbed.
+*   **More scalable and understandable.**
+
+---
+
+### 1. Single Responsibility Principle (SRP)
+
+#### Q: What is the Single Responsibility Principle? Can you provide a C# example?
+
+**Answer:**
+The Single Responsibility Principle states that **a class should have only one reason to change.**
+
+This means a class should be responsible for only one part of the functionality provided by the software. It shouldn't be a "God object" that does everything.
+
+**Why it's important:**
+*   **Reduces complexity:** Smaller, focused classes are easier to understand.
+*   **Improves maintainability:** A change related to one responsibility won't risk breaking functionality related to another.
+*   **Increases cohesion:** All members of the class work together towards a single goal.
+
+**C# Example:**
+
+**Violation of SRP:**
+Imagine a `UserService` that both handles user registration and sends a welcome email. This class has two responsibilities: user persistence and notification. A change in the email logic (e.g., switching from SMTP to an API) would require modifying the `UserService` class, which also contains critical user registration logic.
+
+```csharp
+// BAD: This class has two responsibilities.
+public class UserService
+{
+    public void RegisterUser(string username, string password)
+    {
+        // 1. Responsibility: User Persistence
+        Console.WriteLine("Saving user to the database...");
+        // ... database logic ...
+
+        // 2. Responsibility: Notification
+        Console.WriteLine("Sending welcome email via SMTP...");
+        // ... SMTP client logic ...
+    }
+}
+```
+
+**Adherence to SRP:**
+We refactor this by splitting the responsibilities into separate classes. The `UserService` orchestrates the process but delegates the specific tasks.
+
+```csharp
+// GOOD: Each class has a single responsibility.
+
+public interface IEmailService
+{
+    void SendWelcomeEmail(string emailAddress);
+}
+
+public class EmailService : IEmailService
+{
+    public void SendWelcomeEmail(string emailAddress)
+    {
+        Console.WriteLine($"Sending welcome email to {emailAddress}...");
+        // ... SMTP or API logic ...
+    }
+}
+
+public class UserRepository
+{
+    public void SaveUser(string username, string password)
+    {
+        Console.WriteLine("Saving user to the database...");
+        // ... database logic ...
+    }
+}
+
+public class UserService
+{
+    private readonly UserRepository _userRepository;
+    private readonly IEmailService _emailService;
+
+    public UserService(UserRepository userRepository, IEmailService emailService)
+    {
+        _userRepository = userRepository;
+        _emailService = emailService;
+    }
+
+    public void RegisterUser(string username, string password)
+    {
+        // The UserService now only orchestrates the process.
+        _userRepository.SaveUser(username, password);
+        _emailService.SendWelcomeEmail($"{username}@example.com");
+    }
+}
+```
+
+---
+
+### 2. Open/Closed Principle (OCP)
+
+#### Q: What is the Open/Closed Principle? Can you provide a C# example?
+
+**Answer:**
+The Open/Closed Principle states that **software entities (classes, modules, functions) should be open for extension, but closed for modification.**
+
+This means you should be able to add new functionality without changing existing, tested code. This is typically achieved using interfaces, abstract classes, and polymorphism.
+
+**Why it's important:**
+*   **Reduces risk:** Modifying existing code can introduce bugs. Adding new code is safer.
+*   **Improves stability:** The core, tested code remains unchanged.
+*   **Promotes maintainability:** Prevents long, complex `if/else` or `switch` statements that need to be changed for every new type.
+
+**C# Example:**
+
+**Violation of OCP:**
+Imagine a `ReportGenerator` class that generates different report types. If we need to add a new report type (e.g., PDF), we have to modify the `Generate` method, which violates the principle.
+
+```csharp
+// BAD: This class must be modified for every new report type.
+public class ReportGenerator
+{
+    public void Generate(string reportType)
+    {
+        if (reportType == "CSV")
+        {
+            Console.WriteLine("Generating CSV report...");
+        }
+        else if (reportType == "Excel")
+        {
+            Console.WriteLine("Generating Excel report...");
+        }
+        // To add a PDF report, we MUST modify this method.
+    }
+}
+```
+
+**Adherence to OCP:**
+We can use an abstraction (interface) and create separate classes for each report type. The `ReportGenerator` now works with any class that implements the interface, so we can add new report types without changing it.
+
+```csharp
+// GOOD: We can add new report types without changing existing code.
+
+public interface IReportGenerator
+{
+    void Generate();
+}
+
+public class CsvReportGenerator : IReportGenerator
+{
+    public void Generate() => Console.WriteLine("Generating CSV report...");
+}
+
+public class ExcelReportGenerator : IReportGenerator
+{
+    public void Generate() => Console.WriteLine("Generating Excel report...");
+}
+
+// New functionality is added by creating a new class.
+public class PdfReportGenerator : IReportGenerator
+{
+    public void Generate() => Console.WriteLine("Generating PDF report...");
+}
+
+// The client code that uses these generators is now "closed for modification".
+public class ReportService
+{
+    public void GenerateReport(IReportGenerator reportGenerator)
+    {
+        reportGenerator.Generate();
+    }
+}
+```
+
+---
+
+### 3. Liskov Substitution Principle (LSP)
+
+#### Q: What is the Liskov Substitution Principle? Why is the classic Rectangle/Square example a violation?
+
+**Answer:**
+The Liskov Substitution Principle states that **subtypes must be substitutable for their base types without altering the correctness of the program.**
+
+In simpler terms, if a method takes an object of a base class `T`, it should be able to operate correctly with an object of a subclass `S` of `T` without knowing it's a subclass. The subclass should not break the assumptions or "contract" of the base class.
+
+**Why it's important:**
+*   **Ensures reliability:** Guarantees that inheritance hierarchies are semantically correct.
+*   **Upholds Polymorphism:** Allows you to confidently use base class references to work with any derived objects.
+
+**C# Example: The Classic Rectangle/Square Violation**
+
+A square "is-a" rectangle, so it seems logical for `Square` to inherit from `Rectangle`. However, this breaks the LSP. A rectangle's contract implies that its width and height can be changed independently. A square's contract requires them to be the same.
+
+**Violation of LSP:**
+A client method that works perfectly with a `Rectangle` will break when given a `Square`.
+
+```csharp
+// BAD: The Square subclass breaks the Rectangle's contract.
+public class Rectangle
+{
+    public virtual int Width { get; set; }
+    public virtual int Height { get; set; }
+
+    public int Area => Width * Height;
+}
+
+public class Square : Rectangle
+{
+    public override int Width
+    {
+        get => base.Width;
+        set { base.Width = base.Height = value; }
+    }
+
+    public override int Height
+    {
+        get => base.Height;
+        set { base.Width = base.Height = value; }
+    }
+}
+
+// A client method that demonstrates the problem.
+public static class AreaCalculator
+{
+    public static void CalculateAndPrintArea(Rectangle r)
+    {
+        r.Width = 5;
+        r.Height = 10;
+        // Assumption: Area should be 5 * 10 = 50.
+        Console.WriteLine($"Expected Area: 50, Actual Area: {r.Area}");
+        // This will print "Actual Area: 100" if a Square is passed, breaking the client's logic.
+    }
+}
+// Calling code:
+// var rect = new Rectangle();
+// AreaCalculator.CalculateAndPrintArea(rect); // Prints "Actual Area: 50" -> Correct!
+// var sq = new Square();
+// AreaCalculator.CalculateAndPrintArea(sq); // Prints "Actual Area: 100" -> INCORRECT!
+```
+
+**Adherence to LSP:**
+The solution is to recognize that `Square` and `Rectangle` are not substitutable in this way. A better design would be to have a common interface or abstract class that doesn't enforce a mutable width and height contract.
+
+```csharp
+// GOOD: A shared interface that doesn't create a faulty substitution.
+public interface IShape
+{
+    int Area { get; }
+}
+
+public class Rectangle : IShape
+{
+    public int Width { get; }
+    public int Height { get; }
+
+    public Rectangle(int width, int height)
+    {
+        Width = width;
+        Height = height;
+    }
+
+    public int Area => Width * Height;
+}
+
+public class Square : IShape
+{
+    public int Side { get; }
+
+    public Square(int side)
+    {
+        Side = side;
+    }
+
+    public int Area => Side * Side;
+}
+```
+
+---
+
+### 4. Interface Segregation Principle (ISP)
+
+#### Q: What is the Interface Segregation Principle? Can you provide a C# example?
+
+**Answer:**
+The Interface Segregation Principle states that **no client should be forced to depend on methods it does not use.**
+
+This means it's better to have many small, specific interfaces ("role interfaces") than one large, general-purpose "fat" interface.
+
+**Why it's important:**
+*   **Reduces coupling:** Classes only depend on the methods they actually need.
+*   **Improves cohesion:** Interfaces are more focused and have a clear purpose.
+*   **Avoids "polluted" implementations:** Prevents classes from having to implement methods with empty bodies or by throwing `NotImplementedException`.
+
+**C# Example:**
+
+**Violation of ISP:**
+Imagine a "fat" `IWorker` interface that includes methods for working, eating, and sleeping. A `HumanWorker` can do all three, but a `RobotWorker` cannot eat or sleep. The `RobotWorker` is forced to implement methods it doesn't need.
+
+```csharp
+// BAD: Fat interface forces RobotWorker to implement methods it doesn't use.
+public interface IWorker
+{
+    void Work();
+    void Eat();
+    void Sleep();
+}
+
+public class HumanWorker : IWorker
+{
+    public void Work() => Console.WriteLine("Human working...");
+    public void Eat() => Console.WriteLine("Human eating...");
+    public void Sleep() => Console.WriteLine("Human sleeping...");
+}
+
+public class RobotWorker : IWorker
+{
+    public void Work() => Console.WriteLine("Robot working...");
+
+    // This is a sign of an ISP violation.
+    public void Eat() => throw new NotImplementedException("Robots don't eat!");
+    public void Sleep() => throw new NotImplementedException("Robots don't sleep!");
+}
+```
+
+**Adherence to ISP:**
+We segregate the fat interface into smaller, more focused role interfaces. Classes can now implement only the interfaces relevant to them.
+
+```csharp
+// GOOD: Segregated interfaces allow classes to only implement what they need.
+public interface IWorkable
+{
+    void Work();
+}
+
+public interface IEatable
+{
+    void Eat();
+}
+
+public interface ISleepable
+{
+    void Sleep();
+}
+
+public class HumanWorker : IWorkable, IEatable, ISleepable
+{
+    public void Work() => Console.WriteLine("Human working...");
+    public void Eat() => Console.WriteLine("Human eating...");
+    public void Sleep() => Console.WriteLine("Human sleeping...");
+}
+
+// The RobotWorker now only depends on the interface it can fully implement.
+public class RobotWorker : IWorkable
+{
+    public void Work() => Console.WriteLine("Robot working...");
+}
+```
+
+---
+
+### 5. Dependency Inversion Principle (DIP)
+
+#### Q: What is the Dependency Inversion Principle? How does it relate to Dependency Injection?
+
+**Answer:**
+The Dependency Inversion Principle consists of two parts:
+1.  **High-level modules should not depend on low-level modules. Both should depend on abstractions (e.g., interfaces).**
+2.  **Abstractions should not depend on details. Details (concrete implementations) should depend on abstractions.**
+
+Essentially, it "inverts" the traditional flow of dependency. Instead of a high-level class creating and controlling its low-level dependencies, it depends on an abstraction, and the concrete dependency is provided from the outside.
+
+**Relationship to Dependency Injection (DI):**
+DIP is the *principle*. Dependency Injection is a common *pattern* used to implement the principle. DI is the process of "injecting" the concrete dependencies (the details) into a class from an external source, often via a constructor, method, or property.
+
+**Why it's important:**
+*   **Decouples code:** High-level modules are not tied to specific implementations of low-level modules.
+*   **Improves testability:** You can easily inject mock implementations of dependencies for unit testing.
+*   **Increases flexibility:** You can swap out implementations without changing the high-level module (e.g., switch from a SQL database to a NoSQL database).
+
+**C# Example:**
+
+**Violation of DIP:**
+A `Notification` service directly creates an instance of an `EmailService`. This high-level module depends directly on a low-level concrete module.
+
+```csharp
+// BAD: High-level Notification class depends directly on the low-level EmailService class.
+public class EmailService
+{
+    public void SendEmail(string message)
+    {
+        Console.WriteLine($"Sending email: {message}");
+    }
+}
+
+public class Notification
+{
+    private readonly EmailService _emailService;
+
+    public Notification()
+    {
+        // The dependency is hard-coded. This is a tight coupling.
+        _emailService = new EmailService();
+    }
+
+    public void Send(string message)
+    {
+        _emailService.SendEmail(message);
+    }
+}
+```
+
+**Adherence to DIP:**
+We introduce an abstraction (`IMessageService`) that the high-level module depends on. The concrete implementation is then "injected" via the constructor.
+
+```csharp
+// GOOD: Both modules now depend on the abstraction.
+
+// 1. The Abstraction
+public interface IMessageService
+{
+    void SendMessage(string message);
+}
+
+// 2. The Details (Low-level modules)
+public class EmailService : IMessageService
+{
+    public void SendMessage(string message)
+    {
+        Console.WriteLine($"Sending email: {message}");
+    }
+}
+
+public class SmsService : IMessageService
+{
+    public void SendMessage(string message)
+    {
+        Console.WriteLine($"Sending SMS: {message}");
+    }
+}
+
+// 3. The High-level module
+public class Notification
+{
+    // Depends on the abstraction, not the concrete class.
+    private readonly IMessageService _messageService;
+
+    // The dependency is "injected" via the constructor (Dependency Injection).
+    public Notification(IMessageService messageService)
+    {
+        _messageService = messageService;
+    }
+
+    public void Send(string message)
+    {
+        _messageService.SendMessage(message);
+    }
+}
+
+// Client code that wires it all up:
+// IMessageService emailService = new EmailService();
+// var notification = new Notification(emailService);
+// notification.Send("Hello World!");
+```
+***
 Of course! Here is a comprehensive list of Playwright interview questions, categorized from beginner to advanced, complete with detailed answers and code examples.
 
 ### Table of Contents

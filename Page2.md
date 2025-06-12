@@ -200,3 +200,132 @@ I've structured the Q&A into sections based on your subjects, providing both "Go
         }
         ```
     This use of polymorphism means if we add a `PushNotificationService` tomorrow, we don't have to change any of our existing test logic. We just create a new class that implements `INotificationService` and update the factory. The framework is now open for extension but closed for modification—a core OOP principle."
+
+Of course. Here is the C#/.NET equivalent of the Java OOP example, structured for clarity and using common C# conventions.
+
+This code demonstrates the exact same polymorphic principle, but with C# syntax and idioms. It assumes the use of a popular .NET testing framework like **NUnit**.
+
+---
+
+### **Polymorphism Example in C# / .NET**
+
+The goal is the same: create a flexible test framework where we can verify different types of user notifications (Email, SMS, etc.) without changing the core test logic.
+
+#### **1. Define an Interface (The Contract)**
+
+In C#, interfaces are defined using the `interface` keyword, just like in Java. It's a common convention to prefix interface names with an `I`. Method names use `PascalCase`.
+
+```csharp
+// The contract that all notification services must follow.
+public interface INotificationService
+{
+    // C# uses PascalCase for method names
+    void Send(string userId, string message);
+    bool Verify(string userId, string message);
+}
+```
+
+#### **2. Create Concrete Implementations**
+
+Classes implement interfaces using a colon (`:`). The implementation details would involve using .NET libraries like `HttpClient` to call external services.
+
+```csharp
+using System;
+
+// Implementation 1: For testing against a mock email service like MailHog
+public class EmailNotificationService : INotificationService
+{
+    public void Send(string userId, string message)
+    {
+        // In a real scenario, this would use an HttpClient or a library like SendGrid
+        // to call an email service API.
+        Console.WriteLine($"Simulating sending EMAIL to {userId} with message: {message}");
+    }
+
+    public bool Verify(string userId, string message)
+    {
+        // This would call the API of a test tool like MailHog to check if the email was received.
+        Console.WriteLine($"Simulating verification of EMAIL for {userId}...");
+        return true; // Return true if found in MailHog
+    }
+}
+
+// Implementation 2: For testing against a mock SMS service
+public class SmsNotificationService : INotificationService
+{
+    public void Send(string userId, string message)
+    {
+        // This would use a library like Twilio's .NET SDK to send an SMS.
+        Console.WriteLine($"Simulating sending SMS to {userId} with message: {message}");
+    }
+
+    public bool Verify(string userId, string message)
+    {
+        // This could query a database or a mock service's log to verify the SMS was logged.
+        Console.WriteLine($"Simulating verification of SMS for {userId}...");
+        return true; // Return true if found
+    }
+}
+```
+
+#### **3. Use Polymorphism in the Test (with NUnit)**
+
+The test class uses attributes like `[TestFixture]` and `[Test]` instead of Java's annotations. The assertion syntax is also specific to the testing framework.
+
+```csharp
+// Assumes a testing framework like NUnit is being used.
+using NUnit.Framework;
+
+// A simple factory to provide the correct notifier implementation.
+public static class NotificationFactory
+{
+    public static INotificationService GetNotifier(string type)
+    {
+        switch (type.ToLower())
+        {
+            case "email":
+                return new EmailNotificationService();
+            case "sms":
+                return new SmsNotificationService();
+            default:
+                throw new ArgumentException($"Invalid notifier type: {type}", nameof(type));
+        }
+    }
+}
+
+
+[TestFixture]
+public class NotificationTests
+{
+    [Test]
+    public void TestOrderConfirmationNotification_PolymorphicBehavior()
+    {
+        // The factory decides which implementation to give us.
+        // The rest of the test code doesn't need to know the concrete type.
+        INotificationService notificationService = NotificationFactory.GetNotifier("email");
+
+        // Test logic to place an order would go here...
+        // ...
+
+        // The test's verification step is abstract and clean.
+        // It calls the Verify method on the INotificationService interface.
+        bool isVerified = notificationService.Verify("user123", "Your order has been confirmed!");
+
+        // Using an assertion from the NUnit framework.
+        Assert.IsTrue(isVerified, "The notification should have been verified successfully.");
+
+        // We could easily swap the implementation and the test logic remains identical:
+        // INotificationService smsService = NotificationFactory.GetNotifier("sms");
+        // Assert.IsTrue(smsService.Verify("user123", "Your order has been confirmed!"));
+    }
+}
+```
+
+### **Key C#/.NET Differences from the Java Version**
+
+*   **Implementation Syntax:** C# uses a colon (`:`) for interface implementation (`public class EmailNotificationService : INotificationService`), whereas Java uses the `implements` keyword.
+*   **Case Convention:** C# and .NET idioms strongly favor `PascalCase` for public methods, properties, and class names (`Send`, `Verify`, `EmailNotificationService`).
+*   **Data Types:** Java's `boolean` is `bool` in C#, and `String` is `string`.
+*   **Testing Framework:** Java's JUnit uses annotations (`@Test`). .NET testing frameworks like NUnit, MSTest, or xUnit use attributes (`[TestFixture]`, `[Test]`).
+*   **Assertions:** The assertion library syntax is different (e.g., NUnit's `Assert.IsTrue()` vs. JUnit's `assertTrue()`).
+*   **Interface Naming:** It is a very common (though not required) convention in C# to prefix interfaces with a capital `I` (e.g., `INotificationService`).

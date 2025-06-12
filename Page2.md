@@ -14,6 +14,216 @@
 
 [Design Patterns](https://en.wikipedia.org/wiki/Software_design_pattern)
 ***
+Of course. Here is a comprehensive set of interview questions and answers for Playwright with C#, designed for a test automation role.
+
+The questions progress from fundamental concepts to advanced features and framework design, helping to distinguish between a novice and an experienced Playwright user.
+
+---
+
+### **Section 1: Core Concepts & Architecture**
+
+**Question 1: What is Playwright, and how does its architecture differ from Selenium WebDriver?**
+
+**Sample Answer:**
+"Playwright is a modern, open-source automation library developed by Microsoft for browser automation and end-to-end testing.
+
+Its architecture is fundamentally different from Selenium WebDriver. Selenium works over the **WebDriver Protocol**, which is a W3C standard acting as a middleman. Your C# code sends JSON commands over HTTP to a browser driver (like `chromedriver.exe`), which then translates those commands into the browser's native automation protocol.
+
+Playwright, on the other hand, communicates directly with the browser using the **DevTools Protocol** (for Chromium/Edge) or by using patched versions of browsers (for Firefox/WebKit). This direct communication over a WebSocket connection eliminates the extra HTTP hop and translation layer, which results in several key advantages:
+*   **Speed:** It's generally faster due to the direct, persistent connection.
+*   **Reliability:** It has more control over the browser, leading to fewer flaky tests.
+*   **Capabilities:** It can do things Selenium can't, like intercepting network requests, mocking APIs, and getting detailed performance traces out of the box."
+
+---
+
+**Question 2: Explain the main objects in the Playwright object model: `Playwright`, `Browser`, `BrowserContext`, and `Page`.**
+
+**Sample Answer:**
+"The Playwright object model is hierarchical and designed for test isolation.
+
+1.  **`IPlaywright` (Playwright):** This is the entry point to the Playwright API. You create a single instance of this at the beginning of your test run. Its main job is to launch browser instances.
+
+2.  **`IBrowser` (Browser):** This represents an instance of a browser (Chromium, Firefox, or WebKit). You launch it from the `IPlaywright` instance. It's a resource-intensive object, so you typically launch it once per test suite or fixture.
+
+3.  **`IBrowserContext` (BrowserContext):** This is the most important object for test isolation. A BrowserContext is an isolated "incognito-like" session within a browser instance. Each context has its own cookies, local storage, and cache. Creating a new context for each test is extremely fast and ensures that tests do not share state and interfere with each other.
+
+4.  **`IPage` (Page):** This represents a single tab or popup window within a `BrowserContext`. This is the primary object you interact with to automate actions like clicking, typing, and navigating. Each test typically gets its own `IPage` created from a fresh `IBrowserContext`.
+
+**The flow is:**
+`Playwright` -> launches `Browser` -> creates `BrowserContext` -> creates `Page`."
+
+---
+
+### **Section 2: Locators and Auto-Waits**
+
+**Question 3: Explain Playwright's auto-waiting mechanism. Why does it largely eliminate the need for explicit waits?**
+
+**Sample Answer:**
+"Playwright's auto-waiting is one of its most powerful features and a major reason for its reliability. Before performing any action on an element (like a click or fill), Playwright automatically runs a series of **actionability checks**.
+
+For example, before `await page.ClickAsync("#submit")`, Playwright will automatically wait for the element to:
+*   Be **attached** to the DOM.
+*   Be **visible**.
+*   Be **stable** (not animating).
+*   Be **enabled**.
+*   Be able to **receive events** (not obscured by another element).
+
+It waits for all these conditions to be met for a configurable timeout period. This single mechanism replaces the multiple, explicit wait conditions you'd need in Selenium (`WaitForElementToBeVisible`, `WaitForElementToBeClickable`, etc.). Because these checks are built-in, you rarely need to write your own waits, which makes the test code much cleaner, simpler, and far less flaky."
+
+---
+
+**Question 4: What are Playwright's recommended locator strategies? Why does it favor user-facing locators?**
+
+**Sample Answer:**
+"Playwright strongly recommends using user-facing locators because they are more resilient to changes in the DOM structure. Instead of relying on brittle CSS or XPath selectors tied to implementation details, you locate elements the way a user would.
+
+The recommended order of locators is:
+1.  **`GetByRoleAsync`**: This is the top recommendation. It locates elements by their ARIA role, name, and properties. It's how assistive technology (like screen readers) sees the page. For example: `Page.GetByRole(AriaRole.Button, new() { Name = "Sign in" })`.
+2.  **`GetByText`**: Locates an element by the text content it contains.
+3.  **`GetByLabel`**: Locates a form control by its associated `<label>` text. This is great for forms.
+4.  **`GetByPlaceholder`**: Locates an input by its placeholder text.
+5.  **`GetByTestId`**: As a last resort, for elements that have no clear user-facing role or text, you use a dedicated `data-testid` attribute. This decouples the test from production attributes like `id` or `class`.
+
+Using these locators makes tests more maintainable because they are less likely to break when a developer refactors the CSS or restructures the HTML."
+
+---
+
+### **Section 3: Tooling and Debugging**
+
+**Question 5: What is the Playwright Codegen tool, and how would you use it?**
+
+**Sample Answer:**
+"Playwright Codegen is a fantastic tool that watches you interact with a web page and automatically generates the C# code to replicate those actions.
+
+You launch it from the command line:
+`pwsh bin/Debug/netX/playwright.ps1 codegen https://your-website.com`
+
+I use it in two main ways:
+1.  **Learning and Prototyping:** It's the best way to quickly write a new test script for a page you're unfamiliar with. You can perform the user flow manually, and Codegen will generate a solid starting point for your test, including the recommended locators.
+2.  **Debugging and Selector Exploration:** If I'm struggling to find a stable selector for a complex element, I'll launch Codegen. As I hover over elements on the page, it highlights them and suggests the best Playwright locator, which I can then copy directly into my code."
+
+---
+
+**Question 6: Describe the Playwright Trace Viewer. What problems does it help you solve?**
+
+**Sample Answer:**
+"The Playwright Trace Viewer is a powerful post-mortem debugging tool that solves the problem of "Why did my test fail in the CI/CD pipeline?".
+
+When you run tests with tracing enabled, Playwright captures a detailed trace of the entire test execution. If a test fails, you get a `trace.zip` file. You can then open this file with a simple command:
+`pwsh bin/Debug/netX/playwright.ps1 show-trace trace.zip`
+
+This opens a rich, interactive report that shows you:
+*   **Action Timeline:** A step-by-step list of every action your script took.
+*   **DOM Snapshots:** A full "time-traveling" DOM snapshot for before and after each action. You can see exactly what the page looked like at the moment of failure.
+*   **Network Requests:** A log of all network calls, which is invaluable for debugging API-related issues.
+*   **Console Logs:** Any messages or errors from the browser's console.
+*   **Source Code:** The line of your test code corresponding to each action.
+
+It's a game-changer for debugging flaky tests because it gives you a complete, self-contained record of a failed run, eliminating guesswork."
+
+---
+
+### **Section 4: Advanced Features**
+
+**Question 7: How would you use Playwright to mock an API response in a test? Why is this useful?**
+
+**Sample Answer:**
+"Playwright's network interception capabilities are one of its most advanced features. You can use the `page.RouteAsync()` method to intercept network requests that match a specific URL pattern and then decide how to handle them.
+
+To mock an API response, you would use `route.FulfillAsync()` to provide a custom response without hitting the actual server.
+
+**Why it's useful:**
+*   **Isolating the Frontend:** You can test the frontend application's behavior in complete isolation from the backend. This is great if the backend API isn't ready yet or is unstable.
+*   **Testing Edge Cases:** You can easily simulate error states (like a `500 Internal Server Error`), empty responses, or malformed data to see how your UI gracefully handles them—scenarios that can be difficult to set up with a real backend.
+*   **Speed:** Fulfilling a request locally is instantaneous, making tests much faster.
+
+**C# Example:**
+```csharp
+[Test]
+public async Task Dashboard_ShouldDisplayErrorMessage_WhenApiFails()
+{
+    // Intercept API calls to '/api/data'
+    await Page.RouteAsync("**/api/data", async route =>
+    {
+        // Fulfill the request with a custom 500 error response
+        await route.FulfillAsync(new()
+        {
+            Status = 500,
+            ContentType = "application/json",
+            Body = "{\"error\":\"Failed to load data\"}"
+        });
+    });
+
+    // Navigate to the page that makes the API call
+    await Page.GotoAsync("/dashboard");
+
+    // Assert that the UI correctly displays the error message
+    var errorMessage = Page.GetByText("Error: Failed to load data");
+    await Assertions.Expect(errorMessage).ToBeVisibleAsync();
+}
+```
+
+---
+
+### **Section 5: Framework Design & Best Practices**
+
+**Question 8: How would you implement the Page Object Model (POM) in a Playwright C# project?**
+
+**Sample Answer:**
+"The Page Object Model is still a best practice in Playwright to keep tests maintainable and readable. The implementation is similar to Selenium but can be enhanced by Playwright's features.
+
+A Playwright-style Page Object would:
+*   Have a private `IPage` field, initialized in the constructor.
+*   Expose `ILocator` objects as properties. This is a key difference. Instead of storing selectors as strings, you store the `ILocator` object itself. This is more efficient as Playwright knows how to re-query the element.
+*   Contain public `async` methods that represent user actions on the page and return the next relevant Page Object.
+
+**C# Example:**
+
+**LoginPage.cs:**
+```csharp
+using Microsoft.Playwright;
+
+public class LoginPage
+{
+    private readonly IPage _page;
+
+    // Store ILocator objects, not strings
+    public ILocator UsernameInput { get; }
+    public ILocator PasswordInput { get; }
+    public ILocator LoginButton { get; }
+
+    public LoginPage(IPage page)
+    {
+        _page = page;
+        // Initialize locators once in the constructor
+        UsernameInput = _page.GetByLabel("Username");
+        PasswordInput = _page.GetByLabel("Password");
+        LoginButton = _page.GetByRole(AriaRole.Button, new() { Name = "Log in" });
+    }
+
+    // High-level action methods
+    public async Task LoginAsync(string username, string password)
+    {
+        await UsernameInput.FillAsync(username);
+        await PasswordInput.FillAsync(password);
+        await LoginButton.ClickAsync();
+    }
+}
+```
+
+**LoginTest.cs:**
+```csharp
+[Test]
+public async Task ValidLogin_ShouldSucceed()
+{
+    var loginPage = new LoginPage(Page); // Assuming 'Page' is provided by a base test class
+    await loginPage.LoginAsync("validUser", "validPass");
+
+    // Assert that we landed on the dashboard
+    await Assertions.Expect(Page).ToHaveURLAsync(new Regex(".*/dashboard"));
+}
+```
+***
 Of course. Assuming "NTest" is a typo for **NUnit**, the most popular unit testing framework for C#, here is a comprehensive set of interview questions and answers.
 
 These questions are tailored for a test automation engineer role and progress from fundamental concepts to more advanced, framework-level topics.

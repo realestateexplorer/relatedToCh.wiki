@@ -593,3 +593,166 @@ public class StringSegmenter
 *   **Time Complexity: O(n * m)** where `n` is the length of the input string and `m` is the average length of the words being checked (due to the `Substring` operation). The nested loops might make you think it's O(n²), but it's more accurately described as O(n²) when substring is O(1). However, in C# `Substring` is O(m), so the more precise complexity is closer to O(n³). Despite this, it's vastly more efficient than the exponential complexity of a naive recursive solution.
 *   **Space Complexity: O(n + d)** where `n` is the length of the input string (for the `dp` array) and `d` is the total size of all words in the dictionary (for the `HashSet`).
 ***
+write c# code to find the missing number in an array from range 0 to n.
+***
+Of course! This is a classic programming puzzle that has several elegant solutions. The goal is to find the single missing number in an array that contains `n` distinct numbers taken from the range `0, 1, 2, ..., n`.
+
+I'll provide three excellent C# solutions, from the most clever and efficient to more straightforward approaches.
+
+1.  **Using Gauss's Summation Formula (O(n) Time, O(1) Space)** - Very efficient and readable.
+2.  **Using Bitwise XOR (O(n) Time, O(1) Space)** - Also very efficient, a great bit manipulation trick.
+3.  **Using a HashSet (O(n) Time, O(n) Space)** - Simple to understand, but uses more memory.
+
+---
+
+### C# Code Implementation
+
+Here is a complete, runnable C# program that includes all three methods and a `Main` method to test them.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public class MissingNumberFinder
+{
+    /// <summary>
+    /// Approach 1: Using Gauss's Summation Formula.
+    /// The logic is to calculate the expected sum of the full range (0 to n)
+    /// and subtract the actual sum of the numbers in the given array.
+    /// The difference will be the missing number.
+    /// Time Complexity: O(n)
+    /// Space Complexity: O(1)
+    /// </summary>
+    public static int FindMissingNumber_Summation(int[] nums)
+    {
+        int n = nums.Length;
+        
+        // Calculate the expected sum of numbers from 0 to n
+        // The formula for the sum of the first k integers is k * (k + 1) / 2
+        int expectedSum = n * (n + 1) / 2;
+
+        // Calculate the actual sum of the elements in the array
+        int actualSum = 0;
+        foreach (int num in nums)
+        {
+            actualSum += num;
+        }
+        // LINQ equivalent (slightly less performant due to overhead):
+        // int actualSum = nums.Sum();
+
+        return expectedSum - actualSum;
+    }
+
+    /// <summary>
+    /// Approach 2: Using Bitwise XOR.
+    /// The XOR property (a ^ a = 0 and a ^ 0 = a) allows us to cancel out
+    /// all the numbers that are present in both the full range and the array.
+    /// What remains is the missing number.
+    /// Time Complexity: O(n)
+    /// Space Complexity: O(1)
+    /// </summary>
+    public static int FindMissingNumber_XOR(int[] nums)
+    {
+        // Start with n, because the range [0...n] includes n, but the array's indices only go up to n-1.
+        int missingNumber = nums.Length;
+
+        for (int i = 0; i < nums.Length; i++)
+        {
+            // XOR with the index (from the full range) and the number in the array.
+            // Every number that exists will be XORed twice, canceling itself out.
+            // Example: nums = [0, 1, 3], n = 3.
+            // missingNumber starts as 3.
+            // i=0: missing = 3 ^ 0 ^ nums[0](0) = 3
+            // i=1: missing = 3 ^ 1 ^ nums[1](1) = 3
+            // i=2: missing = 3 ^ 2 ^ nums[2](3) = 2
+            missingNumber = missingNumber ^ i ^ nums[i];
+        }
+
+        return missingNumber;
+    }
+
+    /// <summary>
+    /// Approach 3: Using a HashSet for fast lookups.
+    /// Store all numbers from the array in a HashSet, then iterate
+    /// through the full expected range and return the first number not in the set.
+    /// Time Complexity: O(n)
+    /// Space Complexity: O(n)
+    /// </summary>
+    public static int FindMissingNumber_HashSet(int[] nums)
+    {
+        var numberSet = new HashSet<int>(nums);
+
+        int n = nums.Length;
+        for (int i = 0; i <= n; i++)
+        {
+            if (!numberSet.Contains(i))
+            {
+                return i;
+            }
+        }
+        
+        // This line should technically be unreachable if the problem constraints are met.
+        // It's good practice to have a return path.
+        throw new InvalidOperationException("No missing number found. The input might be invalid.");
+    }
+
+    public static void Main(string[] args)
+    {
+        int[] inputArray1 = { 3, 0, 1 }; // Range 0-3, missing 2
+        int[] inputArray2 = { 9, 6, 4, 2, 3, 5, 7, 0, 1 }; // Range 0-9, missing 8
+        int[] inputArray3 = { 0 }; // Range 0-1, missing 1
+        
+        Console.WriteLine($"Input: [{string.Join(", ", inputArray1)}]");
+        Console.WriteLine($"Missing (Summation): {FindMissingNumber_Summation(inputArray1)}");
+        Console.WriteLine($"Missing (XOR)      : {FindMissingNumber_XOR(inputArray1)}");
+        Console.WriteLine($"Missing (HashSet)  : {FindMissingNumber_HashSet(inputArray1)}");
+        Console.WriteLine("-----------");
+        
+        Console.WriteLine($"Input: [{string.Join(", ", inputArray2)}]");
+        Console.WriteLine($"Missing (Summation): {FindMissingNumber_Summation(inputArray2)}");
+        Console.WriteLine($"Missing (XOR)      : {FindMissingNumber_XOR(inputArray2)}");
+        Console.WriteLine($"Missing (HashSet)  : {FindMissingNumber_HashSet(inputArray2)}");
+        Console.WriteLine("-----------");
+
+        Console.WriteLine($"Input: [{string.Join(", ", inputArray3)}]");
+        Console.WriteLine($"Missing (Summation): {FindMissingNumber_Summation(inputArray3)}");
+        Console.WriteLine($"Missing (XOR)      : {FindMissingNumber_XOR(inputArray3)}");
+        Console.WriteLine($"Missing (HashSet)  : {FindMissingNumber_HashSet(inputArray3)}");
+        Console.WriteLine("-----------");
+    }
+}
+```
+
+### Output of the Program
+
+```
+Input: [3, 0, 1]
+Missing (Summation): 2
+Missing (XOR)      : 2
+Missing (HashSet)  : 2
+-----------
+Input: [9, 6, 4, 2, 3, 5, 7, 0, 1]
+Missing (Summation): 8
+Missing (XOR)      : 8
+Missing (HashSet)  : 8
+-----------
+Input: [0]
+Missing (Summation): 1
+Missing (XOR)      : 1
+Missing (HashSet)  : 1
+-----------
+```
+
+### Which Method Should You Use?
+
+| Feature | Summation Method | XOR Method | HashSet Method |
+| :--- | :--- | :--- | :--- |
+| **Time Complexity** | **O(n)** | **O(n)** | O(n) |
+| **Space Complexity**| **O(1)** | **O(1)** | O(n) |
+| **Readability** | **Excellent** | Good (but requires knowledge of XOR) | Very Good |
+| **Risk** | Potential for integer overflow on `expectedSum` if `n` is very large. | No overflow risk. | Memory usage could be an issue for huge arrays. |
+
+*   **For an interview:** The **Summation** and **XOR** methods are the most impressive as they solve the problem in linear time and constant space. The Summation method is often more intuitive and easier to explain.
+*   **For production code:** The **Summation method** is often the best choice due to its high readability and performance, as long as the array size `n` is not so large that the sum would overflow a `long`. If overflow is a concern, the **XOR method** is a perfect, equally performant alternative. The **HashSet method** is also a fine, readable choice if the extra memory usage is not a problem.
+***

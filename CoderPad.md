@@ -1,3 +1,5 @@
+write c# code to make the largest possible numbers using all the numbers available in the matrix. For example, if the array is [1,61,9,0], the largest number formed will be 96110
+***
 Of course! This is a classic and interesting programming problem. The key insight is that a simple numerical sort (e.g., `9, 61, 1, 0`) is not correct. We need a custom comparison logic.
 
 ### The Core Logic

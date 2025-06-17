@@ -456,3 +456,140 @@ This is a very important distinction.
 
 **Summary:** Think of a **tuple as a quick, anonymous grouping of data**, whereas a **class/struct is a formal, named, and reusable entity** in your domain.
 ***
+write c# code to solve the following problem - check a string for string segmentation using a given dictionary
+***
+Of course. This is a classic dynamic programming problem, often called "Word Break." I'll provide a C# solution using the most optimal approach and explain how it works, as well as mentioning other possible solutions.
+
+The best way to solve this is with **Dynamic Programming** to avoid re-computing results for the same substrings, which would be very inefficient in a purely recursive approach.
+
+### The Logic (Dynamic Programming)
+
+1.  **Optimize the Dictionary:** First, convert the list of dictionary words into a `HashSet`. This is a crucial performance optimization, as checking if a word exists in a `HashSet` is an O(1) operation on average, while for a `List`, it's O(n).
+
+2.  **Create a DP Array:** We'll create a boolean array, let's call it `dp`, of size `inputString.Length + 1`. `dp[i]` will be `true` if the substring of the input from the beginning up to the `i`-th character can be segmented.
+
+3.  **Establish a Base Case:** `dp[0]` will be `true`. This represents an empty string, which can be thought of as a valid "segmentation" of zero words. This base case is essential for the algorithm to build upon.
+
+4.  **Iterate and Build the Solution:** We will iterate through the input string from the first character to the last (from `i = 1` to `inputString.Length`). For each position `i`, we will check all possible split points `j` before it (from `j = 0` to `i - 1`).
+
+5.  **The DP Condition:** At each position `i`, we will set `dp[i]` to `true` if we can find a split point `j` such that:
+    *   `dp[j]` is `true` (meaning the substring `inputString[0...j-1]` is already known to be segmentable).
+    *   AND the substring from `j` to `i` (i.e., `inputString.Substring(j, i - j)`) exists in our dictionary `HashSet`.
+
+6.  **Final Result:** If we find such a `j`, we know `dp[i]` is `true`, and we can break the inner loop and move to the next `i`. The final answer to the problem will be the value of the last element in our array, `dp[inputString.Length]`.
+
+---
+
+### C# Code Implementation
+
+Here is the complete, commented C# code that implements this logic.
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public class StringSegmenter
+{
+    /// <summary>
+    /// Checks if a string can be segmented into a sequence of dictionary words.
+    /// This solution uses dynamic programming for optimal performance.
+    /// </summary>
+    /// <param name="inputString">The string to check for segmentation.</param>
+    /// <param name="dictionaryWords">A list of valid words.</param>
+    /// <returns>True if the string can be segmented, otherwise false.</returns>
+    public static bool CanSegmentString(string inputString, List<string> dictionaryWords)
+    {
+        // --- 1. Pre-computation and Edge Case Handling ---
+
+        if (string.IsNullOrEmpty(inputString))
+        {
+            // An empty string is considered a valid segmentation of zero words.
+            return true;
+        }
+
+        if (dictionaryWords == null || dictionaryWords.Count == 0)
+        {
+            return false;
+        }
+
+        // Convert the dictionary to a HashSet for O(1) average time complexity lookups.
+        // This is a critical performance optimization.
+        var wordSet = new HashSet<string>(dictionaryWords);
+        
+        // --- 2. Dynamic Programming Setup ---
+
+        // dp[i] will be true if inputString[0...i-1] can be segmented.
+        // The array is of size n+1 to handle the base case dp[0].
+        bool[] dp = new bool[inputString.Length + 1];
+        
+        // Base case: an empty prefix is always a valid segment.
+        dp[0] = true;
+
+        // --- 3. Build the DP Table ---
+        
+        // Iterate through the string to build up the dp table.
+        // i represents the length of the prefix we are checking.
+        for (int i = 1; i <= inputString.Length; i++)
+        {
+            // Check all possible split points 'j' before 'i'.
+            for (int j = 0; j < i; j++)
+            {
+                // The DP condition:
+                // Check if the prefix up to 'j' (dp[j]) is valid,
+                // AND if the word from 'j' to 'i' exists in the dictionary.
+                string sub = inputString.Substring(j, i - j);
+                if (dp[j] && wordSet.Contains(sub))
+                {
+                    // We found a valid segmentation for the prefix of length 'i'.
+                    dp[i] = true;
+                    break; // Optimization: move to the next 'i' once a solution is found.
+                }
+            }
+        }
+
+        // The final answer is in dp[n], which tells us if the entire string can be segmented.
+        return dp[inputString.Length];
+    }
+
+    public static void Main(string[] args)
+    {
+        // --- Test Cases ---
+
+        var dictionary1 = new List<string> { "apple", "pen", "applepen", "pine", "pineapple" };
+        string input1 = "applepenapple";
+        Console.WriteLine($"Input: \"{input1}\"");
+        Console.WriteLine($"Can be segmented? {CanSegmentString(input1, dictionary1)}"); // Expected: True ("apple" + "pen" + "apple")
+        Console.WriteLine("-----------");
+
+        var dictionary2 = new List<string> { "cats", "dog", "sand", "and", "cat" };
+        string input2 = "catsandog";
+        Console.WriteLine($"Input: \"{input2}\"");
+        Console.WriteLine($"Can be segmented? {CanSegmentString(input2, dictionary2)}"); // Expected: False
+        Console.WriteLine("-----------");
+        
+        var dictionary3 = new List<string> { "a", "b", "c" };
+        string input3 = "abc";
+        Console.WriteLine($"Input: \"{input3}\"");
+        Console.WriteLine($"Can be segmented? {CanSegmentString(input3, dictionary3)}"); // Expected: True
+        Console.WriteLine("-----------");
+
+        string input4 = "abx";
+        Console.WriteLine($"Input: \"{input4}\"");
+        Console.WriteLine($"Can be segmented? {CanSegmentString(input4, dictionary3)}"); // Expected: False
+        Console.WriteLine("-----------");
+        
+        // Test with a long string to show the efficiency of DP
+        var dictionary4 = new List<string> { "a", "aa", "aaa", "aaaa", "aaaaa", "aaaaaa" };
+        string input5 = "aaaaaaaaaaaaaaaaaaaaaaaaab";
+        Console.WriteLine($"Input: \"{input5}\"");
+        Console.WriteLine($"Can be segmented? {CanSegmentString(input5, dictionary4)}"); // Expected: False
+        Console.WriteLine("-----------");
+    }
+}
+```
+
+### Time and Space Complexity
+
+*   **Time Complexity: O(n * m)** where `n` is the length of the input string and `m` is the average length of the words being checked (due to the `Substring` operation). The nested loops might make you think it's O(n²), but it's more accurately described as O(n²) when substring is O(1). However, in C# `Substring` is O(m), so the more precise complexity is closer to O(n³). Despite this, it's vastly more efficient than the exponential complexity of a naive recursive solution.
+*   **Space Complexity: O(n + d)** where `n` is the length of the input string (for the `dp` array) and `d` is the total size of all words in the dictionary (for the `HashSet`).
+***

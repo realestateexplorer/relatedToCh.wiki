@@ -720,4 +720,211 @@ dotnet ef migrations add AddedRelationships
 dotnet ef database update
 ```
 ***
+Entity Framework Core transactions
+***
+Excellent question. Understanding how to manage transactions is critical for maintaining data integrity in any database application. Entity Framework Core provides robust, easy-to-use mechanisms for handling transactions.
 
+Here’s a complete guide, covering how EF Core handles them automatically and how you can take explicit control.
+
+### The Foundation: ACID and Data Integrity
+
+A transaction is a single unit of work that must be completed entirely or not at all. It guarantees the **ACID** properties (Atomicity, Consistency, Isolation, Durability), which are essential for preventing data corruption.
+
+A classic example is a bank transfer: debiting one account and crediting another must either **both succeed** or **both fail**. You can never have one happen without the other.
+
+---
+
+### 1. The Automatic Way: Implicit Transactions in `SaveChanges()`
+
+This is how EF Core works by default, and it covers 90% of use cases.
+
+> **Every single call to `DbContext.SaveChanges()` or `DbContext.SaveChangesAsync()` is automatically wrapped in a transaction.**
+
+When you call `SaveChanges()`, EF Core does the following:
+1.  Starts a database transaction.
+2.  Executes all the necessary `INSERT`, `UPDATE`, and `DELETE` commands based on the changes you've tracked in the `DbContext`.
+3.  If **all** commands succeed, it **commits** the transaction.
+4.  If **any** command fails, it **rolls back** the entire transaction, ensuring the database is left in its original state.
+
+**Example:**
+Imagine you are adding a new blog and its first post.
+
+```csharp
+public async Task CreateBlogWithFirstPost(string blogUrl, string postTitle)
+{
+    // All changes are tracked by the DbContext
+    var blog = new Blog { Url = blogUrl };
+    var post = new Post { Title = postTitle, Blog = blog };
+
+    _dbContext.Blogs.Add(blog);
+    _dbContext.Posts.Add(post);
+
+    // This ONE call is a single, atomic transaction.
+    // If adding the post fails for some reason (e.g., a NOT NULL constraint),
+    // the creation of the blog will also be rolled back.
+    await _dbContext.SaveChangesAsync();
+}
+```
+**Key Takeaway:** As long as you can group all your changes into a single `SaveChanges()` call, you don't need to do anything extra. EF Core handles it for you.
+
+---
+
+### 2. The Manual Way: Explicit Transactions
+
+You need to manage transactions explicitly when your unit of work involves:
+*   Multiple `SaveChanges()` calls.
+*   Mixing EF Core operations with other database work (e.g., raw SQL queries, Dapper calls).
+*   A business process that requires multiple, distinct steps that must all succeed or fail together.
+
+#### Method 1: Using `DbContext.Database.BeginTransaction()` (Recommended)
+
+This is the standard, most direct way to control transactions within EF Core.
+
+**Scenario:** You need to deduct inventory for a product and create an order record. These are two separate updates, but they must be atomic.
+
+```csharp
+public async Task<bool> PlaceOrderAsync(int productId, int quantity)
+{
+    // Use a 'using' block to ensure the transaction is properly disposed.
+    using (var transaction = await _dbContext.Database.BeginTransactionAsync())
+    {
+        try
+        {
+            // Step 1: Find the product and update its stock.
+            var product = await _dbContext.Products.FindAsync(productId);
+            if (product == null || product.StockQuantity < quantity)
+            {
+                // Not enough stock, no need to rollback yet as nothing is saved.
+                return false; 
+            }
+            product.StockQuantity -= quantity;
+            // First save, still part of our transaction.
+            await _dbContext.SaveChangesAsync();
+
+
+            // Step 2: Create the order record.
+            var order = new Order { ProductId = productId, Quantity = quantity, OrderDate = DateTime.UtcNow };
+            _dbContext.Orders.Add(order);
+            // Second save, also part of the same transaction.
+            await _dbContext.SaveChangesAsync();
+
+
+            // If we get here, both operations were successful.
+            // Commit the transaction to the database.
+            await transaction.CommitAsync();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // Something went wrong. Log the error.
+            Console.WriteLine($"An error occurred: {ex.Message}");
+
+            // Roll back all changes made during this transaction.
+            await transaction.RollbackAsync();
+            return false;
+        }
+    }
+}
+```
+**Best Practices Shown Above:**
+*   **`using` block:** Guarantees that database resources are cleaned up.
+*   **`try/catch` block:** The `try` block contains the work. The `catch` block is where you handle errors and explicitly call `RollbackAsync()`.
+*   **`CommitAsync()`:** This is the final step. Only after this call are the changes permanently saved to the database.
+
+#### Method 2: Using `TransactionScope` (For Distributed Transactions)
+
+`TransactionScope` is a more powerful, ambient transaction manager from the `.NET` framework itself. It's useful when your transaction needs to span **multiple database connections** or even different technologies (e.g., EF Core and MSMQ).
+
+**Important:** For async code, you must use the `TransactionScopeAsyncFlowOption.Enabled` option.
+
+```csharp
+using System.Transactions;
+
+public async Task TransferFundsAsync(int fromAccountId, int toAccountId, decimal amount)
+{
+    // The `using` block and async flow option are critical.
+    var scopeOptions = new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted };
+    using (var scope = new TransactionScope(TransactionScopeOption.Required, scopeOptions, TransactionScopeAsyncFlowOption.Enabled))
+    {
+        try
+        {
+            // You can even use two different DbContext instances if needed.
+            using (var db1 = new BankDbContext())
+            {
+                var fromAccount = await db1.Accounts.FindAsync(fromAccountId);
+                fromAccount.Balance -= amount;
+                await db1.SaveChangesAsync();
+            }
+
+            using (var db2 = new BankDbContext())
+            {
+                var toAccount = await db2.Accounts.FindAsync(toAccountId);
+                toAccount.Balance += amount;
+                await db2.SaveChangesAsync();
+            }
+
+            // If all operations succeed, call Complete() to signal that the
+            // transaction is ready to be committed.
+            scope.Complete();
+        }
+        catch (Exception ex)
+        {
+            // If an exception occurs, Complete() is never called, and the
+            // transaction is automatically rolled back when the 'using' block exits.
+            Console.WriteLine($"Transaction failed: {ex.Message}");
+            // No explicit rollback call is needed.
+        }
+    }
+}
+```
+**Key Difference:** With `TransactionScope`, you call `scope.Complete()` on success. The absence of this call automatically triggers a rollback.
+
+---
+
+### Advanced Topics
+
+#### Isolation Levels
+
+You can specify the transaction isolation level to control how your transaction interacts with others. This helps prevent issues like dirty reads or non-repeatable reads.
+
+```csharp
+// Use an overload of BeginTransaction to specify the isolation level.
+// Serializable is the highest (and most restrictive) level.
+using (var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable))
+{
+    // ... your work ...
+    await transaction.CommitAsync();
+}
+```
+
+#### Savepoints
+
+Transactions support **savepoints**, which allow you to roll back a *part* of a transaction without canceling the whole thing.
+
+```csharp
+using (var transaction = await _dbContext.Database.BeginTransactionAsync())
+{
+    // ... do some initial work ...
+    await _dbContext.SaveChangesAsync();
+
+    // Create a savepoint before attempting a risky operation.
+    transaction.CreateSavepoint("BeforeOptionalData");
+
+    try
+    {
+        // Try to add some optional, secondary data.
+        _dbContext.Audits.Add(new Audit { /* ... */ });
+        await _dbContext.SaveChangesAsync();
+    }
+    catch (Exception)
+    {
+        // The optional part failed. Roll back to the savepoint
+        // but keep the initial work.
+        transaction.RollbackToSavepoint("BeforeOptionalData");
+    }
+
+    // This will commit the initial work but not the failed optional part.
+    await transaction.CommitAsync();
+}
+```
+***

@@ -189,3 +189,36 @@ NUnit's `Assert.That()` with its constraint model is very readable.
 | String Contains | `Assert.That(myString, Does.Contain("substring"));` | If a string contains a specific substring. |
 | Collection Contains|`Assert.That(myList, Does.Contain(expectedItem));` | If a collection contains a specific item. |
 | Collection Empty | `Assert.That(myList, Is.Empty);` | If a collection is empty. |
+***
+provide examples of Entity Framework queries for ORDER database, PRODUCTS table
+***
+**Initiating Query Construction**
+
+I'm starting to zero in on the user's need: Entity Framework Core query examples against a typical `Products` table. Recognizing it's an e-commerce context, I'm sketching out a plan to cover common querying scenarios, from basic retrieval to more complex joins and filtering, to provide maximum value for the user.
+
+
+**Mapping the Data Model**
+
+I'm now diving into the specifics of the data model. I've defined the core entities: `Product`, `Category`, `Order`, and `OrderDetail`. I'm detailing their properties, including primary keys, foreign keys, and navigation properties, such as `Category.Products` or `Order.OrderDetails`, to lay a solid foundation for constructing diverse and relevant EF Core query examples. This should allow a comprehensive overview of how to perform queries that involve relationships and lookups.
+
+
+**Developing the Data Structure**
+
+My focus has shifted to establishing the core data structure to underpin the examples. I've fleshed out the entities and their essential properties, considering the relationships within a typical e-commerce context. Now I'm meticulously defining the `DbContext` setup, with the `DbSet` properties, which will serve as the entry point for executing all the queries. This structure will provide a robust framework to build clear and practical query demonstrations.
+
+
+**Formulating the Query Logic**
+
+I'm now deep-diving into the query construction phase. I've broken the task into manageable segments, from foundational CRUD operations and simple filters to projection, aggregation, and complex joins using navigation properties. I'm focusing on crafting clear, concise examples that demonstrate common EF Core query patterns, specifically targeting an e-commerce context. I'm prioritizing the user's need for practical, runnable code snippets to facilitate their understanding of EF Core.
+
+
+**Outlining Query Categories**
+
+Now I'm creating a clear and logical framework to categorize the example queries. I'm focusing on user-friendliness by including basic CRUD operations and more advanced techniques like filtering, ordering, projection, and aggregating, with relevant comments and naming conventions. This structure ensures users can understand and readily adapt these examples.
+
+
+**Structuring for Comprehension**
+
+I'm now streamlining the query examples, aiming for optimal clarity. I've broken down the examples based on the identified categories, from CRUD to advanced techniques. I'll make sure to provide explanations and comments to walk the user through the 'why' behind each query.  Async operations will be a key focus.  I'm also preparing a short introduction and a final concluding sentence.
+***
+

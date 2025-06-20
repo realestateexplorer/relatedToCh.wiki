@@ -13,6 +13,8 @@
 [https://interviewsolver.com/signup](https://interviewsolver.com/signup)
 
 [Design Patterns](https://en.wikipedia.org/wiki/Software_design_pattern)
+
+[https://github.com/adrianhajdin](https://github.com/adrianhajdin)
 ***
 Of course. This is an excellent set of topics for a senior-level Azure/eCommerce role. The key is to find a candidate who can bridge the gap between deep cloud infrastructure knowledge and the specific, often quirky, needs of the Adobe Commerce (Magento) application.
 

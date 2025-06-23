@@ -808,3 +808,179 @@ This is the most practical part of the answer.
 | **Philosophy** | Do everything (SOA) | Do one thing well (HTTP/REST) |
 | **Era** | .NET Framework (2006-2016) | .NET Core / .NET 5+ (2016-Present) |
 | **Recommendation**| **Legacy.** Use only for maintenance. | **Modern.** The standard for all new API development in .NET. |
+***
+Excellent. This is a well-defined set of skills that points to a specific type of role: maintaining and modernizing robust, transaction-heavy enterprise applications. The interview questions should probe not just a candidate's knowledge, but their practical experience, problem-solving approach, and understanding of the risks involved in this domain.
+
+Here is a set of professional-level interview questions and answers tailored to the skills you've listed.
+
+---
+
+### Section 1: .NET / C# / ASP.NET Core & MVC
+
+These questions test for a solid foundation and an understanding of modern development practices.
+
+#### 1. Question: What are the key differences between .NET Framework and .NET Core that are most relevant to a web/service developer?
+**Answer:**
+A strong candidate will focus on the practical implications:
+*   **Cross-Platform vs. Windows-Only:** .NET Core is cross-platform (Windows, Linux, macOS), allowing services to be developed and deployed in diverse environments like Docker containers. .NET Framework is Windows-only. This is the single biggest difference.
+*   **Performance:** .NET Core was redesigned for high performance and has a much smaller memory footprint, making it ideal for microservices and high-throughput applications.
+*   **Modularity & Deployment:** .NET Core is modular. You only include the packages you need, leading to smaller, self-contained deployments. This contrasts with the .NET Framework, which is a large, machine-wide installation.
+*   **Configuration:** ASP.NET Core introduced a new, flexible configuration system (using `appsettings.json`) and a built-in dependency injection container, which promotes better, more testable code architecture compared to the more rigid `web.config` and DI container patterns in the older ASP.NET.
+
+#### 2. Question: Describe the middleware pipeline in ASP.NET Core. How would you implement a custom middleware component to log the processing time for every incoming request?
+**Answer:**
+This tests their practical, hands-on understanding of ASP.NET Core's request lifecycle.
+*   **The Pipeline:** The ASP.NET Core request pipeline is a series of middleware components, each executed in order upon an incoming request. Each component can perform work before and after passing the request to the `next` component in the sequence. The order of middleware in `Startup.cs` (or `Program.cs` in minimal APIs) is critical. For example, Authentication must come before Authorization.
+*   **Implementation Example:**
+    ```csharp
+    public class ProcessingTimeLogMiddleware
+    {
+        private readonly RequestDelegate _next;
+
+        public ProcessingTimeLogMiddleware(RequestDelegate next)
+        {
+            _next = next;
+        }
+
+        public async Task InvokeAsync(HttpContext context)
+        {
+            var stopwatch = Stopwatch.StartNew();
+            
+            // Call the next middleware in the pipeline
+            await _next(context); 
+            
+            stopwatch.Stop();
+            var processingTime = stopwatch.ElapsedMilliseconds;
+
+            // Log the result after the response has been prepared
+            // Note: Cannot write to response body here if it has already started
+            Console.WriteLine($"Request '{context.Request.Path}' took {processingTime} ms.");
+        }
+    }
+    ```
+    Then, you register it in `Program.cs` / `Startup.cs` using `app.UseMiddleware<ProcessingTimeLogMiddleware>();`.
+
+---
+
+### Section 2: Windows Services & WCF/SOAP
+
+These questions target the core legacy and transactional experience required.
+
+#### 3. Question: You have a WCF service that processes financial transactions. What WCF features and design patterns would you use to ensure data integrity and reliability?
+**Answer:**
+This is a critical question. The key is to go beyond a simple database transaction.
+*   **Transactions:** I would use distributed transactions. By decorating the service operation with `[OperationBehavior(TransactionScopeRequired = true)]`, I can enlist the service call in a transaction that flows across service boundaries. This requires a binding that supports transactions, like `wsHttpBinding` or `netTcpBinding`, and a distributed transaction coordinator (MSDTC) on the servers.
+*   **Reliable Messaging:** For operations that must not be lost due to network failure, I would enable WS-ReliableMessaging. This is configured in the binding (`<reliableSession enabled="true" />`) and ensures that messages are delivered once and only once, in the correct order.
+*   **Security:** I'd use message-level security (`WS-Security`) to ensure the transaction data is encrypted and signed end-to-end, protecting it from tampering even if it passes through untrusted intermediaries.
+*   **Fault Contracts:** Instead of letting exceptions bubble up, I would define `[FaultContract(typeof(MyBusinessFault))]` on my operations. This allows the service to return strongly-typed, structured error details (e.g., "Insufficient Funds") in a standard SOAP Fault message without breaking the client connection.
+
+#### 4. Question: Describe your process for debugging a Windows Service that is failing intermittently on a production server where you cannot attach a live debugger.
+**Answer:**
+This tests real-world troubleshooting skills.
+1.  **Logging:** The first and most important step is ensuring robust logging is in place. I would use a framework like Serilog or NLog to log key events, parameters, and especially any exceptions to a file or a logging service (like Seq or Splunk). The logs are my primary source of information.
+2.  **Configuration:** I would check the service's configuration files (`app.config`) on the server to ensure they haven't been modified incorrectly.
+3.  **Windows Event Viewer:** I'd check the Application and System logs in the Windows Event Viewer for any crashes or errors reported by the .NET Runtime or the Service Control Manager.
+4.  **Creating a "Console Mode":** A great pattern for developing and debugging Windows Services is to write the `Main` method to detect if it's running interactively. If it is, it can run the service logic as a regular console app, making it easy to debug locally. If it's not interactive, it runs as a service.
+    ```csharp
+    if (Environment.UserInteractive)
+    {
+        // Run as console app for debugging
+    }
+    else
+    {
+        // Run as Windows Service
+    }
+    ```
+
+---
+
+### Section 3: XML, XSLT, and Data Processing
+
+These questions probe the candidate's ability to handle complex data formats.
+
+#### 5. Question: You are given a large, complex XML file representing a regulatory statement and an XSD schema. The file fails validation. What is your step-by-step process to identify the problem?
+**Answer:**
+A good answer will be a systematic process.
+1.  **Use a Validation Tool:** I would first use a reliable XML validator (like the one in Visual Studio, Notepad++, or a command-line tool) with the provided XSD to get the exact error message, including the line and column number.
+2.  **Isolate the Error:** I would navigate to the location of the error in the XML file. The error usually points to a specific element or attribute that is missing, misspelled, out of order, or has an invalid data type.
+3.  **Consult the Schema (XSD):** I would open the XSD file and find the definition for the element that is causing the failure. I would check its `minOccurs`, `maxOccurs`, data type, ordering (`<xs:sequence>`), and any other constraints.
+4.  **Communicate Clearly:** Once I've identified the discrepancy, I would document it clearly. If the issue is with the data provider, I would send them a concise report stating, "The element `<badElement>` on line 123 is invalid. According to the schema, it should be of type `xs:decimal` but we received 'N/A'."
+
+#### 6. Question: You need to transform an incoming XML financial statement into a different, simpler XML format for an internal system. Would you use XSLT or LINQ to XML? Justify your choice.
+**Answer:**
+This question tests their understanding of the trade-offs between different tools.
+*   **I would generally prefer XSLT for this task.**
+*   **Justification:**
+    *   **Declarative Nature:** XSLT is a declarative language specifically designed for transforming XML. It's excellent at handling complex structural changes, reordering, and conditional logic based on the input document's structure.
+    *   **Maintainability:** For complex transformations, an `.xslt` file is often more maintainable and easier to understand for someone familiar with the standard than procedural C# code using LINQ to XML. The transformation logic is separated from the application code.
+    *   **Performance:** In .NET, the `XslCompiledTransform` class compiles the XSLT stylesheet into an intermediate format for high-performance execution, making it very fast for repeated transformations.
+*   **When I might use LINQ to XML:** If the transformation is very simple (e.g., just extracting a few values or renaming a few elements), LINQ to XML can be quicker to write and easier to integrate directly into C# code without needing a separate `.xslt` file.
+
+---
+
+### Section 4: SQL and Database Development
+
+These questions verify their ability to work effectively with the database layer.
+
+#### 7. Question: You find a stored procedure responsible for generating part of a financial statement is running too slow. What are the first three things you would investigate to optimize it?
+**Answer:**
+This tests their SQL performance tuning methodology.
+1.  **Execution Plan:** The absolute first step is to analyze the query's actual execution plan in SQL Server Management Studio (SSMS). I'm looking for expensive operators like **Table Scans** or **Key Lookups**, which indicate missing or poorly designed indexes.
+2.  **Indexing:** Based on the execution plan, I would verify that appropriate indexes exist. This means ensuring that columns used in `WHERE` clauses, `JOIN` conditions, and `ORDER BY` clauses are indexed. If an index is missing, I would create it.
+3.  **Query Logic (SARGable Queries):** I would review the T-SQL code to ensure the queries are "SARGable" (Searchable Argument-able). This means avoiding functions on columns in the `WHERE` clause (e.g., `WHERE YEAR(TransactionDate) = 2023`), as this often prevents the query optimizer from using an index. I would rewrite such a query to be `WHERE TransactionDate >= '2023-01-01' AND TransactionDate < '2024-01-01'`.
+
+#### 8. Question: Explain the purpose of `BEGIN TRANSACTION`, `COMMIT`, and `ROLLBACK` in SQL. Provide a pseudo-code example of a stored procedure that uses them to safely transfer funds between two accounts.
+**Answer:**
+This question directly assesses their understanding of transactional integrity in a financial context.
+*   **Purpose:** These commands ensure that a series of database operations are treated as a single, atomic unit of work (a transaction).
+    *   `BEGIN TRANSACTION`: Marks the starting point of the transaction.
+    *   `COMMIT TRANSACTION`: Makes all the data modifications performed since the start of the transaction permanent.
+    *   `ROLLBACK TRANSACTION`: Undoes all data modifications made since the start, as if they never happened. This is used when an error occurs.
+*   **Pseudo-code Example:**
+    ```sql
+    CREATE PROCEDURE sp_TransferFunds
+        @FromAccountID INT,
+        @ToAccountID INT,
+        @Amount DECIMAL(18, 2)
+    AS
+    BEGIN
+        BEGIN TRY
+            BEGIN TRANSACTION;
+
+            -- 1. Check if the source account has enough funds
+            DECLARE @CurrentBalance DECIMAL(18, 2);
+            SELECT @CurrentBalance = Balance FROM Accounts WHERE AccountID = @FromAccountID;
+
+            IF @CurrentBalance < @Amount
+            BEGIN
+                -- Not enough funds, so roll back and raise an error
+                ROLLBACK TRANSACTION;
+                RAISERROR('Insufficient funds.', 16, 1);
+                RETURN;
+            END
+
+            -- 2. Debit the source account
+            UPDATE Accounts 
+            SET Balance = Balance - @Amount 
+            WHERE AccountID = @FromAccountID;
+
+            -- 3. Credit the destination account
+            UPDATE Accounts 
+            SET Balance = Balance + @Amount 
+            WHERE AccountID = @ToAccountID;
+
+            -- If we get here, both operations succeeded
+            COMMIT TRANSACTION;
+
+        END TRY
+        BEGIN CATCH
+            -- If any error occurred, roll back the entire transaction
+            IF @@TRANCOUNT > 0
+                ROLLBACK TRANSACTION;
+
+            -- Re-throw the original error to the caller
+            THROW;
+        END CATCH
+    END
+    ```
+***

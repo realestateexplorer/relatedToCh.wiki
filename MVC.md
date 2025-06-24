@@ -147,3 +147,241 @@ So, you use the MVC pattern to structure the server-side code that exposes a RES
 *   **Draw it Out:** On a whiteboard or in a virtual drawing tool, be prepared to draw the flow of a request. This is a very common interview task.
 *   **Relate to Your Experience:** Don't just give textbook definitions. Say, "In a project I worked on using ASP.NET MVC, we implemented the 'Fat Model, Skinny Controller' principle by..." This shows practical application.
 *   **Acknowledge Nuances:** Show that you understand the pattern isn't rigid. Mention how different frameworks (like Rails vs. Django vs. ASP.NET) implement it slightly differently, or how patterns like MVVM have evolved for modern front-ends.
+***
+Of course! Here is a comprehensive set of jQuery interview questions and answers, categorized by difficulty level.
+
+### A Quick Refresher
+
+Before the questions, remember the core value proposition of jQuery: **"Write less, do more."** It's a fast, small, and feature-rich JavaScript library designed to simplify things like HTML DOM tree traversal and manipulation, event handling, animation, and Ajax. While modern vanilla JavaScript and frameworks have adopted many of its features, understanding jQuery is crucial for working on legacy projects and demonstrates a strong foundation in DOM manipulation concepts.
+
+---
+
+### Fundamental / Beginner Questions
+
+These questions test the candidate's basic knowledge and syntax.
+
+#### 1. What is jQuery?
+
+**Answer:**
+jQuery is a fast, lightweight, and cross-browser JavaScript library. Its primary purpose is to simplify client-side scripting. It makes it easier to navigate and manipulate the HTML DOM, handle events, create animations, and work with Ajax. The core philosophy is "Write less, do more."
+
+#### 2. How do you include jQuery on a web page?
+
+**Answer:**
+There are two main ways:
+1.  **Using a CDN (Content Delivery Network):** This is the most common and recommended method. It's fast because the user's browser may have already cached the file from visiting another site that uses the same CDN.
+    ```html
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    ```
+2.  **Downloading a Local Copy:** You can download the jQuery file from the official website and host it on your own server.
+    ```html
+    <script src="scripts/jquery-3.6.0.min.js"></script>
+    ```
+
+#### 3. What is the `$` symbol in jQuery?
+
+**Answer:**
+The dollar sign `$` is an alias for the main `jQuery` function. It's a shorthand way to access all jQuery functions. For example, `$('p')` is the same as `jQuery('p')`. It's the entry point for selecting elements and performing actions on them.
+
+#### 4. What is `$(document).ready()`? How is it different from `$(window).on('load', function(){ ... })`?
+
+**Answer:**
+This is a classic jQuery question.
+*   `$(document).ready(function() { ... });` (or the shorthand `$(function() { ... });`) executes the code once the DOM (Document Object Model) is fully constructed and ready to be manipulated. It **does not** wait for external resources like images, iframes, or stylesheets to finish loading. This is ideal for most DOM manipulation tasks.
+
+*   `$(window).on('load', function() { ... });` executes the code only after the **entire page**, including all its resources (images, iframes, etc.), has been fully loaded. This is useful if your script needs to know the dimensions of an image or interact with content inside an iframe.
+
+| Event | `$(document).ready()` | `$(window).on('load', ...)` |
+| :--- | :--- | :--- |
+| **Fires When** | The HTML DOM is fully loaded. | The entire page and all its assets are loaded. |
+| **Typical Use** | Attaching event handlers, manipulating DOM elements. | Getting image dimensions, acting on loaded content. |
+| **Speed** | Faster. | Slower. |
+
+#### 5. What is the difference between `.html()`, `.text()`, and `.val()`?
+
+**Answer:**
+*   `.html()`: Gets or sets the **HTML content** (inner HTML) of an element. If you set content with it, any HTML tags will be rendered by the browser.
+*   `.text()`: Gets or sets the **plain text content** of an element, stripping out any HTML tags. If you set content with it, any special characters will be escaped, not rendered.
+*   `.val()`: Gets or sets the **value** of form elements like `<input>`, `<select>`, and `<textarea>`.
+
+```javascript
+// Given: <div id="myDiv">This is <strong>important</strong>.</div>
+$('#myDiv').html(); // "This is <strong>important</strong>."
+$('#myDiv').text(); // "This is important."
+
+// Given: <input id="myInput" type="text" value="Hello World">
+$('#myInput').val(); // "Hello World"
+```
+
+---
+
+### Intermediate Questions
+
+These questions probe deeper into event handling, traversal, and performance.
+
+#### 6. What is method chaining in jQuery?
+
+**Answer:**
+Method chaining is a key feature of jQuery that allows you to call multiple methods on the same jQuery object in a single statement. Most jQuery methods return the original jQuery object, which makes this possible.
+
+It improves readability and performance by reducing the need to re-select the same element multiple times.
+
+**Example:**
+```javascript
+// Without chaining
+$('#myElement').addClass('active');
+$('#myElement').css('color', 'blue');
+$('#myElement').slideDown();
+
+// With chaining
+$('#myElement').addClass('active').css('color', 'blue').slideDown();
+```
+
+#### 7. Explain event delegation in jQuery using the `.on()` method.
+
+**Answer:**
+Event delegation is a powerful technique where instead of attaching an event handler to every single element, you attach a single handler to a **parent element**. This handler listens for events bubbling up from its child elements.
+
+The `.on()` method is perfect for this. When you provide a selector as the second argument, the handler only fires if the event originated from a descendant element that matches that selector.
+
+**Why use it?**
+1.  **Performance:** You only have one event handler instead of potentially hundreds, which saves memory.
+2.  **Dynamic Elements:** It works automatically for elements that are added to the DOM *after* the event handler has been set up.
+
+**Example:**
+```javascript
+// Bad practice: attaching a handler to every <li>
+// This won't work for new <li>s added later.
+$('#myList li').on('click', function() {
+  console.log($(this).text());
+});
+
+// Good practice: event delegation
+// This works for all current AND future <li>s inside #myList.
+$('#myList').on('click', 'li', function() {
+  console.log($(this).text());
+});
+```
+
+#### 8. What is the difference between `.find()` and `.children()`?
+
+**Answer:**
+*   `.children()`: Traverses only a **single level down** the DOM tree. It selects the immediate children of the matched element. You can optionally provide a selector to filter the children.
+*   `.find()`: Traverses **all levels down** the DOM tree (descendants). It searches for all elements that match the specified selector within the children, grandchildren, and so on of the matched element.
+
+```html
+<div id="container">
+  <ul class="level-1">
+    <li class="item-i">I</li>
+    <li class="item-ii">
+      <ul class="level-2">
+        <li class="item-a">A</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+```
+```javascript
+$('#container').children('ul'); // Returns the ul.level-1 element
+$('#container').find('li');     // Returns all three <li> elements (item-i, item-ii, item-a)
+```
+
+#### 9. How do you make an Ajax request using jQuery?
+
+**Answer:**
+The primary method is `$.ajax()`, which is highly configurable. There are also shorthand methods like `$.get()` and `$.post()` for common use cases.
+
+The `$.ajax()` method takes an object of settings. Key properties include:
+*   `url`: The URL to which the request is sent.
+*   `method` (or `type`): The HTTP method (`'GET'`, `'POST'`, etc.).
+*   `data`: The data to be sent to the server.
+*   `dataType`: The type of data you're expecting back from the server (e.g., `'json'`, `'html'`).
+*   `success`: A callback function to be executed if the request succeeds.
+*   `error`: A callback function to be executed if the request fails.
+
+**Example:**
+```javascript
+$.ajax({
+  url: '/api/users/1',
+  method: 'GET',
+  dataType: 'json',
+  success: function(data) {
+    console.log('User data loaded:', data);
+    $('#userName').text(data.name);
+  },
+  error: function(jqXHR, textStatus, errorThrown) {
+    console.error('Error loading user data:', textStatus, errorThrown);
+  }
+});
+```
+
+---
+
+### Advanced / Architectural Questions
+
+These questions test in-depth knowledge, best practices, and modern context.
+
+#### 10. How would you create a simple jQuery plugin?
+
+**Answer:**
+You create a plugin by extending the `jQuery.fn` object. This makes your new method available on all jQuery selections. It's best practice to wrap your plugin code in an IIFE (Immediately Invoked Function Expression) to prevent polluting the global namespace.
+
+Inside the plugin, `this` refers to the jQuery object the method was called on. You should `return this;` to maintain chainability.
+
+**Simple Plugin Example (makes text green):**
+```javascript
+(function($) {
+  // Add the 'makeGreen' method to the jQuery.fn object
+  $.fn.makeGreen = function() {
+    // 'this' refers to the jQuery object the plugin was called on
+    this.css('color', 'green');
+
+    // Return 'this' to maintain chainability
+    return this;
+  };
+})(jQuery); // Pass jQuery to the IIFE
+
+// Usage:
+$('p').makeGreen().addClass('processed'); // Chaining works!
+```
+
+#### 11. What are some best practices for improving jQuery performance?
+
+**Answer:**
+1.  **Cache Selectors:** Don't repeatedly query the DOM for the same element. Store the result in a variable.
+    ```javascript
+    // Bad
+    $('#myButton').addClass('active');
+    $('#myButton').text('Clicked!');
+
+    // Good
+    var $myButton = $('#myButton');
+    $myButton.addClass('active');
+    $myButton.text('Clicked!');
+    ```
+2.  **Use Specific Selectors:** Start with an ID (the fastest selector) and then traverse down. `$('#container .item')` is much faster than a general class selector `$('.item')`.
+3.  **Use Event Delegation:** As discussed before, this reduces the number of event listeners on the page.
+4.  **Detach Elements for Heavy Manipulation:** If you are making many changes to a DOM element, you can `.detach()` it from the DOM, perform the manipulations, and then re-append it. This prevents multiple browser reflows and repaints.
+    ```javascript
+    var $list = $('#myList');
+    $list.detach(); // Remove from DOM
+    for (var i = 0; i < 100; i++) {
+        $list.append('<li>New item ' + i + '</li>'); // Manipulate in memory
+    }
+    $('body').append($list); // Re-attach to DOM once
+    ```
+
+#### 12. In the age of modern frameworks like React and Vue, when is it still appropriate to use jQuery?
+
+**Answer:**
+This question tests a candidate's understanding of the modern web ecosystem. A good answer acknowledges that jQuery's role has changed.
+
+It is **inappropriate** to use jQuery in applications built with modern declarative frameworks like React, Vue, or Angular. These frameworks manage their own virtual DOM, and manipulating the real DOM directly with jQuery breaks their state management and can cause unpredictable bugs.
+
+However, jQuery is still a valid and excellent choice in several scenarios:
+1.  **Legacy Codebases:** A vast amount of the web still runs on jQuery. Maintenance and feature additions to these projects require strong jQuery skills.
+2.  **Simple Websites or Pages:** For a simple static site, a landing page, or a project that only needs a small amount of interactivity (like a contact form or a simple animation), pulling in a large framework is overkill. jQuery is small, simple, and gets the job done.
+3.  **Content Management Systems (CMS):** Platforms like WordPress are deeply integrated with jQuery. Themes and plugins rely on it heavily for front-end interactivity.
+4.  **Rapid Prototyping:** When you just need to quickly mock up some UI behavior without setting up a complex build process, jQuery is incredibly fast and efficient.
+
+The key is choosing the **right tool for the job**. jQuery is a tool for direct DOM manipulation, whereas modern frameworks are tools for building state-driven user interfaces.

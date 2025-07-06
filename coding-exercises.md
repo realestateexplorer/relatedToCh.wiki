@@ -3910,3 +3910,660 @@ The final result is `3`, as expected.
     ```
 
 In summary, `prev` is your tool to safely and reliably update state when the new state is calculated from the old state, protecting you from issues caused by React's asynchronous and batched nature.
+***
+create coding exercises in Python with solutions
+***
+Of course! Here is a set of Python coding exercises with solutions, structured by difficulty level. Each exercise includes the problem, the core concepts it covers, a complete solution, and a detailed explanation.
+
+---
+
+### Level 1: Beginner Exercises
+
+These exercises cover the fundamentals: variables, control flow, functions, and basic data structures.
+
+#### Exercise 1: Palindrome Checker
+
+*   **Goal:** Understand string manipulation and conditional logic.
+*   **Task:** Create a function that takes a string and returns `True` if the string is a palindrome and `False` if it is not. A palindrome is a word that reads the same forwards and backwards (e.g., "racecar", "madam"). The check should be case-insensitive and should ignore spaces and punctuation.
+*   **Concepts to Use:** Functions, String methods (`.lower()`, `.isalnum()`), String Slicing.
+
+***
+
+**Solution:**
+
+```python
+import string
+
+def is_palindrome(s):
+    """
+    Checks if a string is a palindrome, ignoring case, spaces, and punctuation.
+    """
+    # 1. Clean the string: convert to lowercase and remove non-alphanumeric characters.
+    # A list comprehension is used here for a concise way to filter characters.
+    cleaned_s = "".join(char.lower() for char in s if char.isalnum())
+    
+    # 2. Check if the cleaned string is equal to its reverse.
+    # s[::-1] is a Python slice that reverses a string.
+    return cleaned_s == cleaned_s[::-1]
+
+# --- Example Usage ---
+print(f"'Racecar' is a palindrome: {is_palindrome('Racecar')}")
+print(f"'hello' is a palindrome: {is_palindrome('hello')}")
+print(f"'A man, a plan, a canal: Panama' is a palindrome: {is_palindrome('A man, a plan, a canal: Panama')}")
+# Expected Output:
+# 'Racecar' is a palindrome: True
+# 'hello' is a palindrome: False
+# 'A man, a plan, a canal: Panama' is a palindrome: True
+```
+
+**Explanation:**
+1.  **Cleaning the String:** The most important part is to prepare the string for comparison. We create a new string `cleaned_s` that contains only the letters and numbers from the original string, all in lowercase.
+    *   `char.lower()`: Converts each character to lowercase.
+    *   `char.isalnum()`: Returns `True` only if the character is a letter (`a-z`) or a number (`0-9`).
+    *   `"".join(...)`: Joins the characters that pass the `isalnum()` filter back into a single string.
+2.  **Reversing and Comparing:** Python's string slicing makes reversing incredibly easy. `cleaned_s[::-1]` creates a reversed copy of the string. The function then simply returns the result of comparing the cleaned string with its reversed version.
+
+---
+
+#### Exercise 2: Find the Largest Number
+
+*   **Goal:** Understand loops and conditional statements with lists.
+*   **Task:** Create a function that takes a list of numbers and returns the largest number in the list. Do not use the built-in `max()` function.
+*   **Concepts to Use:** Functions, `for` loops, `if` statements.
+
+***
+
+**Solution:**
+
+```python
+def find_largest(numbers):
+    """
+    Finds the largest number in a list of numbers without using the max() function.
+    """
+    # 1. Handle the edge case of an empty list.
+    if not numbers:
+        return None  # Or raise an error, e.g., raise ValueError("Input list cannot be empty")
+
+    # 2. Initialize the largest number found so far to be the first element.
+    largest_so_far = numbers[0]
+
+    # 3. Loop through the rest of the numbers in the list.
+    for number in numbers[1:]:
+        # 4. If the current number is greater, update our variable.
+        if number > largest_so_far:
+            largest_so_far = number
+            
+    return largest_so_far
+
+# --- Example Usage ---
+my_list = [5, 2, 9, 1, 7, 4]
+empty_list = []
+print(f"The largest number in {my_list} is: {find_largest(my_list)}")
+print(f"Result for an empty list: {find_largest(empty_list)}")
+# Expected Output:
+# The largest number in [5, 2, 9, 1, 7, 4] is: 9
+# Result for an empty list: None
+```
+
+**Explanation:**
+1.  **Edge Case:** It's good practice to first check if the list is empty (`if not numbers:`). If it is, we can't find a largest number, so we return `None`.
+2.  **Initialization:** We assume the first number in the list is the largest one to start with and store it in `largest_so_far`.
+3.  **Iteration:** We then loop through every *other* number in the list (starting from the second element using `numbers[1:]`).
+4.  **Comparison:** Inside the loop, we compare the `number` we are currently looking at with our `largest_so_far`. If the current number is bigger, we've found a new "largest," so we update the value of `largest_so_far`. After the loop has finished, `largest_so_far` will hold the overall largest value.
+
+---
+
+### Level 2: Intermediate Exercises
+
+These exercises introduce more complex data structures, file I/O, and basic object-oriented programming.
+
+#### Exercise 3: Word Count from a File
+
+*   **Goal:** Work with files, dictionaries, and string manipulation.
+*   **Task:** Write a function that reads a text file and returns a dictionary where the keys are the words in the file and the values are the number of times each word appeared. The word count should be case-insensitive.
+*   **Concepts to Use:** Dictionaries, File I/O (`with open(...)`), String methods (`.split()`).
+
+***
+
+**Setup:** First, create a text file named `sample.txt` in the same directory as your Python script with the following content:
+```
+Hello world
+This is a sample file
+Hello again world
+```
+
+**Solution:**
+
+```python
+import string
+
+def count_words(filepath):
+    """
+    Counts the frequency of each word in a text file.
+    """
+    word_counts = {}
+    try:
+        # 1. Use 'with' to automatically handle closing the file.
+        with open(filepath, 'r') as file:
+            for line in file:
+                # 2. Clean each line: remove punctuation and convert to lowercase.
+                # str.maketrans creates a translation table to remove punctuation.
+                translator = str.maketrans('', '', string.punctuation)
+                cleaned_line = line.translate(translator).lower()
+                
+                # 3. Split the line into words.
+                words = cleaned_line.split()
+                
+                # 4. Count each word.
+                for word in words:
+                    # Use .get(word, 0) to handle the first time a word is seen.
+                    word_counts[word] = word_counts.get(word, 0) + 1
+    except FileNotFoundError:
+        return "Error: The file was not found."
+    
+    return word_counts
+
+# --- Example Usage ---
+word_frequencies = count_words('sample.txt')
+print(word_frequencies)
+# Expected Output:
+# {'hello': 2, 'world': 2, 'this': 1, 'is': 1, 'a': 1, 'sample': 1, 'file': 1, 'again': 1}
+```
+
+**Explanation:**
+1.  **File Handling:** The `with open(filepath, 'r') as file:` syntax is the standard way to open files in Python. It ensures the file is automatically closed even if errors occur.
+2.  **Cleaning:** Before splitting, each line is cleaned. `string.punctuation` provides a string of common punctuation marks. `str.maketrans` and `line.translate()` are an efficient way to remove all these characters at once. We also convert the line to lowercase.
+3.  **Splitting:** `line.split()` splits a string into a list of words, using whitespace as the delimiter by default.
+4.  **Counting with a Dictionary:** We iterate through the `words`. For each `word`, we update its count in the `word_counts` dictionary. The line `word_counts[word] = word_counts.get(word, 0) + 1` is a very common and useful pattern:
+    *   `word_counts.get(word, 0)` tries to get the current count of the `word`. If the `word` is not yet in the dictionary (i.e., we're seeing it for the first time), it returns the default value of `0`.
+    *   We then add `1` to this value and update the dictionary.
+
+---
+
+#### Exercise 4: Contact Book (Object-Oriented Programming)
+
+*   **Goal:** Understand basic Object-Oriented Programming (OOP) by creating classes and objects.
+*   **Task:** Create a `Contact` class and a `ContactBook` class.
+    *   `Contact`: Should have attributes for `name` and `phone_number`.
+    *   `ContactBook`: Should manage a list of `Contact` objects. It needs methods to `add_contact`, `remove_contact`, and `find_contact` by name.
+*   **Concepts to Use:** Classes, Objects, Methods, `__init__`, Instance attributes.
+
+***
+
+**Solution:**
+
+```python
+class Contact:
+    """A single contact with a name and phone number."""
+    def __init__(self, name, phone_number):
+        self.name = name
+        self.phone_number = phone_number
+
+    def __str__(self):
+        # Provides a user-friendly string representation of the object.
+        return f"Contact: {self.name}, Phone: {self.phone_number}"
+
+class ContactBook:
+    """Manages a collection of Contact objects."""
+    def __init__(self):
+        # The list of contacts is initialized as an empty list.
+        self.contacts = []
+
+    def add_contact(self, contact):
+        """Adds a Contact object to the book."""
+        self.contacts.append(contact)
+        print(f"Added contact: {contact.name}")
+
+    def remove_contact(self, name):
+        """Removes a contact by name."""
+        contact_to_remove = self.find_contact(name)
+        if contact_to_remove:
+            self.contacts.remove(contact_to_remove)
+            print(f"Removed contact: {name}")
+        else:
+            print(f"Contact not found: {name}")
+
+    def find_contact(self, name):
+        """Finds and returns a contact by name."""
+        for contact in self.contacts:
+            if contact.name.lower() == name.lower():
+                return contact
+        return None
+
+    def display_all(self):
+        """Displays all contacts in the book."""
+        if not self.contacts:
+            print("Contact book is empty.")
+        else:
+            print("--- All Contacts ---")
+            for contact in self.contacts:
+                print(contact)
+
+# --- Example Usage ---
+book = ContactBook()
+
+# Create contact objects
+contact1 = Contact("Alice", "123-456-7890")
+contact2 = Contact("Bob", "987-654-3210")
+
+# Use the ContactBook methods
+book.add_contact(contact1)
+book.add_contact(contact2)
+book.display_all()
+
+print("\nFinding Alice...")
+found = book.find_contact("Alice")
+if found:
+    print(f"Found: {found}")
+
+print("\nRemoving Bob...")
+book.remove_contact("Bob")
+book.display_all()
+```
+
+**Explanation:**
+1.  **`Contact` Class:** This is a simple data class. The `__init__` method is the constructor, which runs when you create a new object (e.g., `Contact("Alice", ...)`). `self` refers to the instance of the object being created.
+2.  **`ContactBook` Class:** This class holds the business logic. Its `__init__` method creates an empty list `self.contacts` to store the `Contact` objects.
+3.  **Methods:**
+    *   `add_contact` simply appends a new `Contact` object to the `self.contacts` list.
+    *   `find_contact` iterates through the list and returns the entire `Contact` object if the name matches.
+    *   `remove_contact` first uses `find_contact` to locate the object and then uses the list's built-in `.remove()` method to delete it.
+
+---
+
+### Level 3: Advanced Exercises
+
+These exercises cover more complex topics like decorators, generators, and concurrency.
+
+#### Exercise 5: Caching Decorator
+
+*   **Goal:** Understand decorators and memoization for performance optimization.
+*   **Task:** Create a decorator called `@cache_result` that caches the return value of a function. When the function is called with the same arguments again, the decorator should return the cached value instead of re-executing the function. This is a technique called memoization.
+*   **Concepts to Use:** Decorators, Closures, Dictionaries for caching, `*args` and `**kwargs`.
+
+***
+
+**Solution:**
+
+```python
+import time
+import functools
+
+def cache_result(func):
+    """A decorator to cache the results of a function call."""
+    cache = {}  # The cache is stored in a closure.
+
+    @functools.wraps(func)  # Preserves the original function's metadata
+    def wrapper(*args, **kwargs):
+        # Create a key for the cache based on the function's arguments.
+        # We convert kwargs to a frozenset of items to make it hashable.
+        key = (args, frozenset(kwargs.items()))
+
+        if key not in cache:
+            print(f"Cache miss for key: {key}. Executing function...")
+            # If the result is not in the cache, call the original function.
+            cache[key] = func(*args, **kwargs)
+        else:
+            print(f"Cache hit for key: {key}. Returning cached result.")
+        
+        return cache[key]
+    
+    return wrapper
+
+@cache_result
+def slow_fetch_data(url, params=None):
+    """A slow function that simulates a network request."""
+    print(f"Fetching data from {url} with params {params}...")
+    time.sleep(2)  # Simulate a 2-second delay
+    return f"Data from {url}"
+
+# --- Example Usage ---
+print("First call:")
+data1 = slow_fetch_data("https://api.example.com/data")
+print(f"Received: {data1}\n")
+
+print("Second call (should be fast):")
+data2 = slow_fetch_data("https://api.example.com/data")
+print(f"Received: {data2}\n")
+
+print("Third call with different args (should be slow):")
+data3 = slow_fetch_data("https://api.example.com/other_data")
+print(f"Received: {data3}\n")
+```
+
+**Explanation:**
+1.  **Decorator Structure:** A decorator is a function (`cache_result`) that takes another function (`func`) as an argument and returns a new function (`wrapper`).
+2.  **Closure:** The `wrapper` function has access to the `cache` dictionary even after the `cache_result` function has finished executing. This is a closure, and it's what allows the cache to persist between function calls.
+3.  **`@functools.wraps(func)`:** This is a helper decorator that copies the metadata (like the function name `__name__` and docstring `__doc__`) from the original function (`func`) to the `wrapper` function. It's a best practice to use it.
+4.  **Handling Arguments:** The `wrapper` accepts `*args` (for positional arguments) and `**kwargs` (for keyword arguments) so it can decorate any function, regardless of its signature.
+5.  **Cache Key:** To store results, we need a unique key for each combination of arguments. A tuple `(args, frozenset(kwargs.items()))` is used because tuples and frozensets are **hashable**, meaning they can be used as dictionary keys.
+6.  **Logic:** Inside the `wrapper`, we first check if the `key` is in our `cache`. If it is, we immediately return the cached value. If not, we execute the original `func`, store its result in the cache, and then return it.
+***
+create Python coding exercises for experienced developer with solutions
+***
+Of course. Here is a set of Python coding exercises designed for experienced developers. These problems focus on advanced language features, design patterns, concurrency, and performance optimization.
+
+---
+
+### Exercise 1: Asynchronous Web Scraper with Rate Limiting
+
+**Goal:** Master asynchronous programming with `asyncio`, control concurrency, and handle API rate limits gracefully.
+
+*   **Problem:** You need to scrape data from a list of URLs from an API that has a rate limit (e.g., no more than 10 requests per second). The scraping should be done concurrently to be efficient, but without violating the rate limit. Your scraper should be able to handle potential HTTP errors for individual requests without crashing the entire process.
+
+*   **Key Concepts:** `asyncio`, `aiohttp` for asynchronous HTTP requests, `asyncio.Semaphore` for concurrency control, `asyncio.gather` for running tasks concurrently.
+
+***
+
+**Solution:**
+
+**Setup:** You'll need to install the `aiohttp` library.
+```bash
+pip install aiohttp
+```
+
+**`async_scraper.py`**
+```python
+import asyncio
+import aiohttp
+import time
+
+async def fetch_url(session, url):
+    """Asynchronously fetches a single URL and returns its text content."""
+    try:
+        async with session.get(url, timeout=10) as response:
+            # Raise an exception for bad status codes (4xx or 5xx)
+            response.raise_for_status()
+            print(f"Successfully fetched {url}")
+            return await response.text()
+    except asyncio.TimeoutError:
+        print(f"Timeout error when fetching {url}")
+    except aiohttp.ClientError as e:
+        print(f"Client error for {url}: {e}")
+    return None
+
+async def rate_limited_scraper(urls, max_concurrent_requests, requests_per_second):
+    """
+    Scrapes a list of URLs with rate limiting and concurrency control.
+    """
+    # Semaphore limits the number of concurrent requests.
+    semaphore = asyncio.Semaphore(max_concurrent_requests)
+    
+    # Calculate the delay needed to respect the rate limit.
+    delay_between_requests = 1.0 / requests_per_second
+    
+    tasks = []
+    results = {}
+    
+    async with aiohttp.ClientSession() as session:
+        for url in urls:
+            # Wait for the semaphore to allow a new request.
+            await semaphore.acquire()
+            
+            # Create the task to fetch the URL.
+            task = asyncio.create_task(fetch_url(session, url))
+            
+            # Add a callback to the task to release the semaphore when it's done.
+            task.add_done_callback(lambda t: semaphore.release())
+            
+            tasks.append((url, task))
+            
+            # Wait for the calculated delay before dispatching the next request.
+            await asyncio.sleep(delay_between_requests)
+
+        # Wait for all dispatched tasks to complete and gather results.
+        for url, task in tasks:
+            content = await task
+            if content:
+                results[url] = len(content)
+                
+    return results
+
+async def main():
+    # Use a mock API for demonstration
+    urls_to_scrape = [f"https://httpbin.org/get?id={i}" for i in range(20)]
+    
+    start_time = time.time()
+    
+    # Configuration: 5 concurrent workers, but only 10 requests per second overall.
+    scraped_data = await rate_limited_scraper(urls_to_scrape, 
+                                              max_concurrent_requests=5, 
+                                              requests_per_second=10)
+    
+    end_time = time.time()
+    
+    print("\n--- Scraping Complete ---")
+    print(f"Processed {len(scraped_data)} URLs in {end_time - start_time:.2f} seconds.")
+    # for url, length in scraped_data.items():
+    #     print(f"{url}: Content length = {length}")
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
+```
+
+**Explanation:**
+1.  **`aiohttp.ClientSession`:** This is the standard way to make multiple HTTP requests with `aiohttp`. It manages connection pooling, making it much more efficient than creating a new connection for each request.
+2.  **`asyncio.Semaphore`:** The semaphore is initialized with `max_concurrent_requests`. The line `await semaphore.acquire()` acts as a gatekeeper. If the semaphore's internal counter is greater than zero, it decrements the counter and proceeds. If the counter is zero, it waits until another coroutine calls `semaphore.release()`. This effectively limits how many `fetch_url` coroutines can be "in-flight" at any given time.
+3.  **Rate Limiting with `asyncio.sleep`:** The line `await asyncio.sleep(delay_between_requests)` is crucial for rate limiting. It ensures that we don't *start* new tasks faster than the `requests_per_second` limit allows, regardless of how many workers are available in the semaphore.
+4.  **Decoupled Release:** The `task.add_done_callback(lambda t: semaphore.release())` is an elegant way to release the semaphore. It ensures that the slot is freed up as soon as a task finishes (whether successfully or with an error), allowing another waiting task to proceed. This is more efficient than waiting for a batch of tasks to finish before releasing their semaphore slots.
+5.  **Error Handling:** The `try...except` block within `fetch_url` handles errors on a per-request basis. This resilience means that one failed URL won't stop the entire scraping process.
+
+---
+
+### Exercise 2: Implementing a Custom Context Manager for Database Transactions
+
+**Goal:** Deepen understanding of context managers (`with` statements) and error handling by creating a reusable utility for database transactions.
+
+*   **Problem:** When working with databases (like SQLite, PostgreSQL), you often need to perform a series of operations within a single transaction. If any operation fails, the entire transaction should be rolled back. If all succeed, it should be committed. A context manager is the perfect Pythonic way to handle this setup and teardown logic.
+
+*   **Key Concepts:** Context Managers (`__enter__`, `__exit__`), Database APIs (e.g., `sqlite3`), Exception Handling.
+
+***
+
+**Solution:**
+
+```python
+import sqlite3
+import os
+
+class DatabaseTransaction:
+    """
+    A context manager to handle SQLite database transactions automatically.
+    - Commits on successful exit of the 'with' block.
+    - Rolls back on any exception within the 'with' block.
+    """
+    def __init__(self, db_path):
+        self.db_path = db_path
+        self.connection = None
+        self.cursor = None
+
+    def __enter__(self):
+        """Called when entering the 'with' block."""
+        self.connection = sqlite3.connect(self.db_path)
+        # Setting isolation_level to None enables autocommit mode,
+        # but we will manually control transactions with BEGIN/COMMIT/ROLLBACK.
+        self.connection.isolation_level = None 
+        self.cursor = self.connection.cursor()
+        
+        print("-> Entering context: Beginning transaction...")
+        self.cursor.execute("BEGIN TRANSACTION")
+        
+        return self.cursor
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        """Called when exiting the 'with' block."""
+        if exc_type is None:
+            # No exception occurred, so commit the transaction.
+            print("<- Exiting context: Committing transaction...")
+            self.connection.commit()
+        else:
+            # An exception occurred, so roll back the transaction.
+            print(f"<- Exiting context: Exception occurred. Rolling back transaction...")
+            self.connection.rollback()
+        
+        self.connection.close()
+        # Returning False (or None) will re-raise the exception if one occurred.
+        # Returning True would suppress the exception.
+        return False
+
+# --- Example Usage ---
+
+DB_FILE = "inventory.db"
+# Clean up previous runs
+if os.path.exists(DB_FILE):
+    os.remove(DB_FILE)
+
+# Setup initial database state
+with sqlite3.connect(DB_FILE) as conn:
+    conn.execute("CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, stock INTEGER)")
+    conn.execute("INSERT INTO products (name, stock) VALUES ('Laptop', 10)")
+    conn.execute("INSERT INTO products (name, stock) VALUES ('Mouse', 50)")
+
+def process_order(product_name, quantity):
+    """Processes an order within a transaction."""
+    print(f"\nProcessing order for {quantity} of {product_name}...")
+    try:
+        with DatabaseTransaction(DB_FILE) as cursor:
+            # 1. Check current stock
+            cursor.execute("SELECT stock FROM products WHERE name = ?", (product_name,))
+            stock = cursor.fetchone()[0]
+            
+            if stock < quantity:
+                # This will raise an exception, triggering the rollback in __exit__
+                raise ValueError("Insufficient stock!")
+                
+            # 2. Update stock
+            new_stock = stock - quantity
+            cursor.execute("UPDATE products SET stock = ? WHERE name = ?", (new_stock, product_name))
+            
+            print("Order processed successfully inside 'with' block.")
+            
+    except ValueError as e:
+        print(f"Order failed: {e}")
+
+# --- Test Cases ---
+
+# 1. Successful transaction
+process_order('Laptop', 3)
+
+# 2. Failed transaction (should rollback)
+process_order('Mouse', 100)
+
+# 3. Verify final state of the database
+with sqlite3.connect(DB_FILE) as conn:
+    print("\n--- Final Database State ---")
+    for row in conn.execute("SELECT * FROM products"):
+        print(row)
+# Expected Output: Laptop stock should be 7, Mouse stock should remain 50.
+```
+
+**Explanation:**
+1.  **`__enter__` Method:** This method is executed when the `with` statement is entered. It is responsible for setting up the context. Here, it establishes the database connection, gets a cursor, and explicitly starts a transaction with `BEGIN TRANSACTION`. It must return the object that will be assigned to the variable after `as` (in this case, the `cursor`).
+2.  **`__exit__` Method:** This method is executed when the block is exited, either normally or due to an exception. It receives three arguments: `exc_type`, `exc_val`, and `exc_tb`.
+    *   If `exc_type` is `None`, it means the block completed without any errors, so we call `self.connection.commit()`.
+    *   If `exc_type` is not `None`, an exception occurred. We call `self.connection.rollback()` to undo all changes made within the transaction.
+    *   The method then cleans up by closing the connection.
+3.  **Resource Management and Atomicity:** This pattern provides perfect encapsulation. The code inside the `with` block doesn't need to know about committing or rolling back; it just performs its database operations. The context manager guarantees that the transaction is handled correctly and that the database connection is always closed, making the code much cleaner and less error-prone.
+
+---
+
+### Exercise 3: Implementing a Metaclass for Plugin Registration
+
+**Goal:** Explore Python's powerful metaprogramming capabilities by creating a metaclass that automatically registers classes into a central registry.
+
+*   **Problem:** You are designing a system (e.g., a web framework, a game engine) that uses plugins. You want any class that inherits from a specific `BasePlugin` to be automatically registered in a global dictionary without requiring any explicit registration call or decorator.
+
+*   **Key Concepts:** Metaclasses, `type()`, `__new__` method of a metaclass, Class creation process.
+
+***
+
+**Solution:**
+
+```python
+# The registry where our plugins will be stored.
+PLUGIN_REGISTRY = {}
+
+class PluginMeta(type):
+    """
+    A metaclass that automatically registers all subclasses of BasePlugin.
+    """
+    def __new__(cls, name, bases, attrs):
+        # 1. Create the new class object using the 'type' metaclass's __new__ method.
+        new_class = super().__new__(cls, name, bases, attrs)
+        
+        # 2. Perform the registration logic.
+        # We don't want to register the base class itself, only its subclasses.
+        if name != "BasePlugin":
+            plugin_name = attrs.get('plugin_name')
+            if not plugin_name:
+                raise TypeError(f"Plugin {name} must define a 'plugin_name' class attribute.")
+            
+            if plugin_name in PLUGIN_REGISTRY:
+                raise ValueError(f"Duplicate plugin name found: {plugin_name}")
+
+            print(f"--> Registering plugin '{plugin_name}' for class {name}")
+            PLUGIN_REGISTRY[plugin_name] = new_class
+            
+        return new_class
+
+class BasePlugin(metaclass=PluginMeta):
+    """The base class for all plugins. It uses our custom metaclass."""
+    plugin_name = None # Subclasses must override this.
+    
+    def execute(self):
+        raise NotImplementedError
+
+# --- Define some plugins. The registration happens automatically at class definition time. ---
+
+class DataExportPlugin(BasePlugin):
+    plugin_name = "export_csv"
+    
+    def execute(self):
+        print("Executing CSV data export...")
+
+class ImageProcessingPlugin(BasePlugin):
+    plugin_name = "resize_image"
+    
+    def execute(self):
+        print("Executing image resizing...")
+
+class InvalidPlugin(BasePlugin):
+    # This will be registered, but has no specific logic.
+    plugin_name = "invalid"
+
+
+# --- Example Usage: A function that uses the registry ---
+
+def run_plugin(name):
+    """Finds a plugin in the registry and runs it."""
+    print(f"\nAttempting to run plugin: '{name}'")
+    plugin_class = PLUGIN_REGISTRY.get(name)
+    
+    if not plugin_class:
+        print("Plugin not found.")
+        return
+        
+    # Create an instance of the found plugin class and execute it.
+    plugin_instance = plugin_class()
+    plugin_instance.execute()
+
+
+# Run the plugins using the registry
+run_plugin("export_csv")
+run_plugin("resize_image")
+run_plugin("non_existent_plugin")
+
+# You can inspect the registry directly
+print("\n--- Current Plugin Registry ---")
+print(PLUGIN_REGISTRY)
+```
+
+**Explanation:**
+1.  **What is a Metaclass?** In Python, classes are themselves objects. A metaclass is the "class of a class." It defines how a class is created. The default metaclass is `type`.
+2.  **`PluginMeta`:** We define our own metaclass. The `__new__` method of a metaclass is the key. It is called *before* the class object is actually created and returned. It receives the name of the class being created (`name`), its base classes (`bases`), and its attributes/methods (`attrs`).
+3.  **The Logic in `__new__`:**
+    *   `super().__new__(...)`: We first call the parent metaclass's (`type`'s) `__new__` method to let it do the actual work of creating the class object.
+    *   **Registration:** After the class object (`new_class`) is created, we can inspect it and perform our custom logic. We check that it's not the `BasePlugin` itself, get its required `plugin_name` attribute from the `attrs` dictionary, and add the class object to our global `PLUGIN_REGISTRY`.
+4.  **Connecting the Metaclass:** The line `class BasePlugin(metaclass=PluginMeta):` tells Python to use our `PluginMeta` to construct the `BasePlugin` class *and any class that inherits from it*.
+5.  **Automatic Registration:** When the Python interpreter reads the definitions for `DataExportPlugin` and `ImageProcessingPlugin`, it sees that their parent uses `PluginMeta`. It therefore calls `PluginMeta.__new__` to create them, which triggers our registration logic. This happens automatically, without needing decorators or any explicit function calls.

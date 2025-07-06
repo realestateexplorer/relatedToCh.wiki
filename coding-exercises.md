@@ -1818,3 +1818,1963 @@ public async Task<IActionResult> DeleteTodoItem(long id)
 *   **`[HttpDelete("{id}")]`**: This method handles deleting a resource. We first find the item, and if it exists, we remove it from the context and save the changes.
 *   **`NoContent()`**: A successful `PUT` or `DELETE` typically returns an HTTP 204 `No Content` response, indicating success without sending back a response body.
 ***
+create coding exercises for experienced in React with solutions
+***
+Of course. Here are several coding exercises designed for experienced React developers. These problems focus on performance, architecture, advanced hooks, and state management patterns. Each comes with a detailed solution and explanation.
+
+---
+
+### Exercise 1: The Performant Data Grid
+
+**Goal:** Understand and apply performance optimization techniques to prevent unnecessary re-renders in a complex component.
+
+*   **Problem:** You have a `DataGrid` component that renders a large list of `GridRow` components. The parent `DataGrid` component also has a timer that updates its own state every second, causing the entire grid to re-render. Each `GridRow` has a "Highlight" button that should highlight only that specific row. Your task is to optimize the component so that only the row that is actually highlighted re-renders, and the other rows do not re-render every time the parent's timer ticks.
+
+*   **Key Concepts:** `React.memo`, `useCallback`, `useState`.
+
+***
+
+**Solution:**
+
+**`DataGrid.jsx` (The Parent Component)**
+
+```jsx
+import React, { useState, useEffect, useCallback } from 'react';
+import GridRow from './GridRow';
+
+// Helper function to generate some mock data
+const generateGridData = (count) =>
+  Array.from({ length: count }, (_, i) => ({
+    id: i,
+    name: `Row ${i + 1}`,
+    value: Math.floor(Math.random() * 100),
+  }));
+
+const initialData = generateGridData(50);
+
+function DataGrid() {
+  const [data, setData] = useState(initialData);
+  const [highlightedRow, setHighlightedRow] = useState(null);
+  const [time, setTime] = useState(new Date());
+
+  // This timer will cause the DataGrid component to re-render every second
+  useEffect(() => {
+    const timerId = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(timerId);
+  }, []);
+
+  // Use useCallback to memoize the highlight function.
+  // Without this, a new function would be created on every render,
+  // breaking the memoization of the GridRow component.
+  const handleHighlight = useCallback((rowId) => {
+    setHighlightedRow(rowId);
+  }, []); // Dependency array is empty because it doesn't depend on component state
+
+  return (
+    <div>
+      <h1>Performant Data Grid</h1>
+      <p>Parent Component Timer: {time.toLocaleTimeString()}</p>
+      <div style={{ border: '1px solid black', maxHeight: '400px', overflowY: 'scroll' }}>
+        {data.map((row) => (
+          <GridRow
+            key={row.id}
+            row={row}
+            isHighlighted={highlightedRow === row.id}
+            onHighlight={handleHighlight}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default DataGrid;
+```
+
+**`GridRow.jsx` (The Optimized Child Component)**
+
+```jsx
+import React from 'react';
+
+// This is the key: We wrap the component in React.memo
+const GridRow = React.memo(function GridRow({ row, isHighlighted, onHighlight }) {
+  // This log will demonstrate whether the component re-renders
+  console.log(`Rendering row: ${row.name}`);
+
+  const style = {
+    padding: '8px',
+    borderBottom: '1px solid #eee',
+    backgroundColor: isHighlighted ? 'lightblue' : 'white',
+  };
+
+  return (
+    <div style={style}>
+      {row.name} - Value: {row.value}
+      <button onClick={() => onHighlight(row.id)} style={{ marginLeft: '10px' }}>
+        Highlight
+      </button>
+    </div>
+  );
+});
+
+export default GridRow;
+```
+
+**Explanation:**
+
+1.  **The Problem:** The `setInterval` in `DataGrid` updates the `time` state every second. This forces `DataGrid` to re-render, which in turn causes it to re-render all of its children (`GridRow` components). You can see this by putting a `console.log` in `GridRow` without any optimizations – it will log for all 50 rows every second.
+
+2.  **`React.memo`:** By wrapping `GridRow` in `React.memo`, we tell React to perform a shallow comparison of its props. If the props (`row`, `isHighlighted`, `onHighlight`) have not changed since the last render, React will skip re-rendering this component and reuse the last rendered result.
+
+3.  **`useCallback`:** This is the crucial second step. `React.memo` alone is not enough. In the `DataGrid` component, the `handleHighlight` function is defined inside the component body. This means a *new* instance of the `handleHighlight` function is created on every single render of `DataGrid`. When this new function is passed as the `onHighlight` prop to `GridRow`, the prop comparison by `React.memo` fails (because `function A !== function B`, even if they have the same code). `useCallback(fn, deps)` returns a memoized version of the function that only changes if one of the dependencies in the `deps` array has changed. By using `useCallback` with an empty dependency array `[]`, we ensure that the *same function instance* is passed to `GridRow` on every render, allowing `React.memo` to work correctly.
+
+---
+
+### Exercise 2: Advanced State Management with `useReducer` and `useContext`
+
+**Goal:** Build a scalable state management solution for a feature (like a shopping cart) without relying on external libraries like Redux.
+
+*   **Problem:** You need to manage the state of a shopping cart. The state is an array of items, and there are multiple actions that can modify it: `ADD_ITEM`, `REMOVE_ITEM`, `UPDATE_QUANTITY`. Using multiple `useState` calls would be cumbersome and error-prone. Create a centralized state logic using `useReducer` and provide it to multiple components using `useContext`.
+
+*   **Key Concepts:** `useReducer`, `useContext`, Complex state objects, Action dispatching.
+
+***
+
+**Solution:**
+
+**`cartContext.js` (The Context and Reducer)**
+
+```jsx
+import React, { createContext, useReducer, useContext } from 'react';
+
+const CartStateContext = createContext();
+const CartDispatchContext = createContext();
+
+const cartReducer = (state, action) => {
+  switch (action.type) {
+    case 'ADD_ITEM': {
+      const existingItem = state.find((item) => item.id === action.payload.id);
+      if (existingItem) {
+        // If item exists, just update quantity
+        return state.map((item) =>
+          item.id === action.payload.id ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+      // Otherwise, add new item
+      return [...state, { ...action.payload, quantity: 1 }];
+    }
+    case 'REMOVE_ITEM': {
+      return state.filter((item) => item.id !== action.payload.id);
+    }
+    case 'UPDATE_QUANTITY': {
+      return state.map((item) =>
+        item.id === action.payload.id
+          ? { ...item, quantity: Math.max(0, action.payload.quantity) }
+          : item
+      ).filter(item => item.quantity > 0); // Also remove if quantity is 0
+    }
+    default: {
+      throw new Error(`Unhandled action type: ${action.type}`);
+    }
+  }
+};
+
+export const CartProvider = ({ children }) => {
+  const [state, dispatch] = useReducer(cartReducer, []);
+
+  return (
+    <CartStateContext.Provider value={state}>
+      <CartDispatchContext.Provider value={dispatch}>
+        {children}
+      </CartDispatchContext.Provider>
+    </CartStateContext.Provider>
+  );
+};
+
+// Custom hooks to make consuming the context cleaner
+export const useCartState = () => useContext(CartStateContext);
+export const useCartDispatch = () => useContext(CartDispatchContext);
+```
+
+**`App.js` and Components**
+
+```jsx
+import React from 'react';
+import { CartProvider, useCartState, useCartDispatch } from './cartContext';
+
+const products = [
+  { id: 1, name: 'React Cookbook', price: 35.00 },
+  { id: 2, name: 'Advanced Hooks', price: 45.50 },
+  { id: 3, name: 'State Management Guide', price: 29.99 },
+];
+
+function ProductList() {
+  const dispatch = useCartDispatch();
+
+  const handleAdd = (product) => {
+    dispatch({ type: 'ADD_ITEM', payload: product });
+  };
+
+  return (
+    <div>
+      <h2>Products</h2>
+      {products.map((product) => (
+        <div key={product.id} style={{ marginBottom: '10px' }}>
+          {product.name} - ${product.price.toFixed(2)}
+          <button onClick={() => handleAdd(product)} style={{ marginLeft: '10px' }}>
+            Add to Cart
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ShoppingCart() {
+  const cart = useCartState();
+  const dispatch = useCartDispatch();
+
+  const handleUpdate = (id, quantity) => {
+    dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity } });
+  };
+  
+  if (cart.length === 0) {
+    return <p>Your cart is empty.</p>;
+  }
+
+  const totalPrice = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+
+  return (
+    <div>
+      <h2>Shopping Cart</h2>
+      {cart.map((item) => (
+        <div key={item.id}>
+          <span>{item.name}</span>
+          <input
+            type="number"
+            value={item.quantity}
+            onChange={(e) => handleUpdate(item.id, parseInt(e.target.value, 10))}
+            style={{ width: '50px', margin: '0 10px' }}
+          />
+          <span>${(item.price * item.quantity).toFixed(2)}</span>
+        </div>
+      ))}
+      <h3>Total: ${totalPrice.toFixed(2)}</h3>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <CartProvider>
+      <h1>useReducer + useContext Shopping Cart</h1>
+      <ProductList />
+      <hr />
+      <ShoppingCart />
+    </CartProvider>
+  );
+}
+```
+
+**Explanation:**
+1.  **Centralized Logic:** All the logic for modifying the cart state lives in one place: the `cartReducer`. This makes the state transitions predictable and easy to debug.
+2.  **`useReducer`:** It is preferred over `useState` when you have complex state logic involving multiple sub-values or when the next state depends on the previous one. It takes a reducer function and an initial state, and returns the current `state` and a `dispatch` function.
+3.  **`dispatch`:** Instead of calling multiple `setState` functions, components call `dispatch({ type: 'ACTION_TYPE', payload: data })`. This "action" object is sent to the reducer, which then computes the new state.
+4.  **`useContext`:** We split the state and dispatch into two separate contexts. This is a common performance optimization. If a component only needs `dispatch` (which never changes), it won't re-render when the `state` changes. The `CartProvider` wraps the application, making the state and dispatch function available to any child component.
+5.  **Clean Components:** The `ProductList` and `ShoppingCart` components are clean. They don't contain any state logic themselves; they simply consume the context and dispatch actions. This is a great separation of concerns.
+
+---
+
+### Exercise 3: Creating a Reusable, Type-Safe Custom Hook for Data Fetching
+
+**Goal:** Abstract away repetitive data-fetching logic into a generic, reusable, and type-safe custom hook.
+
+*   **Problem:** In many components, you need to fetch data from an API. The logic for handling loading, error, and data states is always the same. Create a custom hook `useFetch` that encapsulates this logic. It should be generic so it can be used with any API endpoint and data type.
+
+*   **Key Concepts:** Custom Hooks, `useEffect` with cleanup, Generics (TypeScript), `AbortController` for handling unmounted fetches.
+
+***
+
+**Solution:**
+
+**`useFetch.ts` (The Custom Hook - TypeScript is used for generics)**
+
+```typescript
+import { useState, useEffect } from 'react';
+
+// Define the state structure for our hook
+interface FetchState<T> {
+  data: T | null;
+  loading: boolean;
+  error: Error | null;
+}
+
+export function useFetch<T>(url: string): FetchState<T> {
+  const [state, setState] = useState<FetchState<T>>({
+    data: null,
+    loading: true,
+    error: null,
+  });
+
+  useEffect(() => {
+    // AbortController is used to cancel the fetch if the component unmounts
+    const abortController = new AbortController();
+    const signal = abortController.signal;
+
+    const fetchData = async () => {
+      // Set initial loading state before fetch
+      setState({ data: null, loading: true, error: null });
+
+      try {
+        const response = await fetch(url, { signal });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data: T = await response.json();
+        
+        // Check if the request was aborted before setting state
+        if (!signal.aborted) {
+          setState({ data, loading: false, error: null });
+        }
+      } catch (error) {
+        // Don't update state if the error was due to an abort
+        if (error instanceof Error && error.name === 'AbortError') {
+          console.log('Fetch aborted');
+        } else {
+          setState({ data: null, loading: false, error: error as Error });
+        }
+      }
+    };
+
+    fetchData();
+
+    // Cleanup function: this is called when the component unmounts
+    return () => {
+      abortController.abort();
+    };
+  }, [url]); // Re-run the effect if the URL changes
+
+  return state;
+}
+```
+
+**`UserProfile.tsx` (Component using the hook)**
+
+```typescript
+import React from 'react';
+import { useFetch } from './useFetch';
+
+// Define the type for our user data
+interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
+function UserProfile({ userId }: { userId: number }) {
+  const { data: user, loading, error } = useFetch<User>(
+    `https://jsonplaceholder.typicode.com/users/${userId}`
+  );
+
+  if (loading) {
+    return <div>Loading user profile...</div>;
+  }
+
+  if (error) {
+    return <div>Error: {error.message}</div>;
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <div>
+      <h2>User Profile</h2>
+      <p><strong>ID:</strong> {user.id}</p>
+      <p><strong>Name:</strong> {user.name}</p>
+      <p><strong>Email:</strong> {user.email}</p>
+    </div>
+  );
+}
+
+export default function App() {
+    return <UserProfile userId={1} />
+}
+```
+
+**Explanation:**
+1.  **Encapsulation:** The `useFetch` hook hides all the complexity of fetching data. The component that uses it only needs to know the URL and how to handle the three possible states: `loading`, `error`, and `data`.
+2.  **Generics (`<T>`)**: By using TypeScript generics, we make the hook type-safe. When we call `useFetch<User>(...)`, TypeScript knows that the `data` property in the returned state will be of type `User` or `null`. This provides excellent autocompletion and prevents type-related bugs.
+3.  **`useEffect` Dependency:** The `useEffect` has `url` in its dependency array. This means if the `url` prop ever changes, the hook will automatically re-fetch the data for the new URL.
+4.  **Cleanup with `AbortController`:** This is a critical pattern for any asynchronous operation in `useEffect`. If the component unmounts while the `fetch` is still in progress, we need to cancel it. Otherwise, React will throw an error when `setState` is called on an unmounted component. The `AbortController` provides a signal that can be passed to `fetch`, and the `abort()` method is called in the `useEffect` cleanup function.
+***
+create Angular coding exercises for experienced developer with solutions
+***
+Of course. Here are several coding exercises for experienced Angular developers. These problems go beyond the basics and focus on advanced concepts like architectural patterns, performance optimization, RxJS mastery, and dynamic components.
+
+---
+
+### Exercise 1: Advanced State Management with an RxJS-based Service
+
+**Goal:** Build a robust, reactive, and scalable state management service (a "store") for a feature without relying on a library like NgRx.
+
+*   **Problem:** You need to manage the state of a "products" feature. This includes a list of products, a loading indicator, an error state, and a selected product. Components should be able to react to state changes without manual change detection, and the state logic must be centralized and testable.
+
+*   **Key Concepts:** RxJS `BehaviorSubject`, `Observable`, `shareReplay`, `distinctUntilChanged`, `map`, Service-based architecture ("store" pattern).
+
+***
+
+**Solution:**
+
+**`products.service.ts` (The Reactive Store)**
+
+```typescript
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { catchError, tap, map, distinctUntilChanged, shareReplay } from 'rxjs/operators';
+
+// Define the state structure
+export interface Product {
+  id: number;
+  name: string;
+  price: number;
+  category: string;
+}
+
+export interface ProductsState {
+  products: Product[];
+  selectedProductId: number | null;
+  loading: boolean;
+  error: string | null;
+}
+
+// Initialize the state
+let _state: ProductsState = {
+  products: [],
+  selectedProductId: null,
+  loading: false,
+  error: null,
+};
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ProductsStoreService {
+  // A BehaviorSubject holds the current state value
+  private store = new BehaviorSubject<ProductsState>(_state);
+  // Expose the state as an Observable
+  private state$ = this.store.asObservable();
+
+  // --- Selectors: Public Observables for components to subscribe to ---
+  products$ = this.state$.pipe(
+    map(state => state.products),
+    distinctUntilChanged() // Only emit when the products array reference changes
+  );
+  selectedProduct$ = this.state$.pipe(
+    map(state => state.products.find(p => p.id === state.selectedProductId)),
+    distinctUntilChanged()
+  );
+  loading$ = this.state$.pipe(map(state => state.loading), distinctUntilChanged());
+  error$ = this.state$.pipe(map(state => state.error), distinctUntilChanged());
+
+  constructor(private http: HttpClient) {
+    // This makes the observable hot and caches the last emitted value
+    // for late subscribers.
+    this.state$.pipe(shareReplay(1)).subscribe();
+  }
+
+  // --- Actions: Methods to update the state ---
+
+  public loadProducts() {
+    this.updateState({ ..._state, loading: true, error: null });
+
+    this.http.get<Product[]>('/api/products').pipe( // Use a mock API URL
+      tap(products => {
+        this.updateState({ ..._state, products, loading: false });
+      }),
+      catchError(err => {
+        this.updateState({ ..._state, error: 'Failed to load products', loading: false });
+        return throwError(() => err);
+      })
+    ).subscribe();
+  }
+
+  public selectProduct(productId: number) {
+    this.updateState({ ..._state, selectedProductId: productId });
+  }
+  
+  // --- Private state mutation ---
+  private updateState(newState: ProductsState) {
+    _state = newState;
+    this.store.next(_state);
+  }
+}
+```
+
+**`product-list.component.ts` (Consuming Component)**
+
+```typescript
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ProductsStoreService } from './products.service';
+import { Observable } from 'rxjs';
+import { Product } from './products.service';
+
+@Component({
+  selector: 'app-product-list',
+  template: `
+    <h2>Products</h2>
+    <div *ngIf="loading$ | async">Loading...</div>
+    <div *ngIf="error$ | async as error" style="color: red;">{{ error }}</div>
+    
+    <ul>
+      <li *ngFor="let product of (products$ | async)" (click)="selectProduct(product.id)">
+        {{ product.name }}
+      </li>
+    </ul>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush, // Crucial for performance
+})
+export class ProductListComponent implements OnInit {
+  products$: Observable<Product[]>;
+  loading$: Observable<boolean>;
+  error$: Observable<string | null>;
+
+  constructor(private store: ProductsStoreService) {
+    this.products$ = this.store.products$;
+    this.loading$ = this.store.loading$;
+    this.error$ = this.store.error$;
+  }
+
+  ngOnInit() {
+    this.store.loadProducts();
+  }
+
+  selectProduct(id: number) {
+    this.store.selectProduct(id);
+  }
+}
+```
+
+**Explanation:**
+1.  **`BehaviorSubject` as the Store:** A `BehaviorSubject` is perfect for a state store because it holds the "current" value and emits it to any new subscribers.
+2.  **Selectors (`products$`, `loading$`):** We expose specific slices of the state as separate observables. This allows components to subscribe *only* to the data they need.
+3.  **`distinctUntilChanged()`:** This operator is a key performance optimization. It ensures that the observable only emits a new value if it's different from the last one, preventing unnecessary re-renders in components.
+4.  **Immutability:** The `updateState` method creates a *new* state object (`{ ..._state, ... }`) every time. This is critical for `distinctUntilChanged` to work correctly with object references and for Angular's change detection to function predictably.
+5.  **Actions (`loadProducts`):** Public methods on the service act as "actions" that orchestrate state changes. All state mutations are centralized within the service.
+6.  **`ChangeDetectionStrategy.OnPush`:** By using the `async` pipe, our component becomes purely reactive. Setting its change detection to `OnPush` tells Angular it only needs to re-render when its `@Input()` properties change or an event it's subscribed to (via the `async` pipe) emits a new value. This provides a significant performance boost.
+
+---
+
+### Exercise 2: Dynamic Component Loading
+
+**Goal:** Create a system that can dynamically render different components into a container based on configuration or user input, without using `*ngIf` or `*ngSwitch`.
+
+*   **Problem:** You are building a dashboard where users can add different types of widgets (e.g., a `ChartWidgetComponent`, a `TableWidgetComponent`). The list of available widgets is defined in a configuration object. You need to create a `WidgetHostDirective` and a `DashboardComponent` that can render the correct widget component into the view at runtime.
+
+*   **Key Concepts:** `ViewContainerRef`, `ComponentFactoryResolver` (pre-Angular 13) / `createComponent` (Angular 13+), Directives, `@Input`.
+
+***
+
+**Solution:**
+
+**`widget-host.directive.ts`**
+```typescript
+import { Directive, ViewContainerRef } from '@angular/core';
+
+@Directive({
+  selector: '[appWidgetHost]',
+})
+export class WidgetHostDirective {
+  // The directive injects ViewContainerRef to get access to the view container
+  // of the element that will host the dynamically added component.
+  constructor(public viewContainerRef: ViewContainerRef) {}
+}
+```
+
+**`widget.interface.ts`**
+```typescript
+// An interface that our dynamic components will implement
+export interface WidgetComponent {
+  data: any;
+}
+```
+
+**Widget Components (`chart-widget.component.ts`, `table-widget.component.ts`)**
+```typescript
+import { Component, Input } from '@angular/core';
+import { WidgetComponent } from './widget.interface';
+
+@Component({
+  template: `<h4>Chart Widget</h4><p>Data: {{ data?.source }}</p>`,
+})
+export class ChartWidgetComponent implements WidgetComponent {
+  @Input() data: any;
+}
+
+@Component({
+  template: `<h4>Table Widget</h4><pre>{{ data | json }}</pre>`,
+})
+export class TableWidgetComponent implements WidgetComponent {
+  @Input() data: any;
+}
+```
+
+**`dashboard.component.ts`**
+```typescript
+import { Component, OnInit, ViewChild, Type, OnDestroy } from '@angular/core';
+import { WidgetHostDirective } from './widget-host.directive';
+import { ChartWidgetComponent } from './chart-widget.component';
+import { TableWidgetComponent } from './table-widget.component';
+import { WidgetComponent } from './widget.interface';
+
+// Configuration mapping a widget type string to a component class
+const widgetMap: { [key: string]: Type<WidgetComponent> } = {
+  chart: ChartWidgetComponent,
+  table: TableWidgetComponent,
+};
+
+@Component({
+  selector: 'app-dashboard',
+  template: `
+    <h2>Dashboard</h2>
+    <select (change)="loadWidget($event)">
+      <option value="">-- Select a Widget --</option>
+      <option value="chart">Chart</option>
+      <option value="table">Table</option>
+    </select>
+    
+    <!-- This is the container where the dynamic component will be inserted -->
+    <ng-template appWidgetHost></ng-template>
+  `,
+})
+export class DashboardComponent {
+  @ViewChild(WidgetHostDirective, { static: true }) widgetHost!: WidgetHostDirective;
+  
+  loadWidget(event: Event) {
+    const selectedType = (event.target as HTMLSelectElement).value;
+    if (!selectedType) return;
+
+    const componentType = widgetMap[selectedType];
+    
+    // Get the view container from our directive
+    const viewContainerRef = this.widgetHost.viewContainerRef;
+    viewContainerRef.clear(); // Clear any previously rendered component
+
+    // Create the component and insert it into the view container
+    const componentRef = viewContainerRef.createComponent(componentType);
+
+    // Pass data to the newly created component
+    componentRef.instance.data = {
+      source: selectedType === 'chart' ? 'Sales Data 2023' : { rows: 10, cols: 5 }
+    };
+  }
+}
+```
+
+**Explanation:**
+1.  **`WidgetHostDirective`:** This directive's sole purpose is to provide a "handle" to a specific location in the template's DOM. By injecting `ViewContainerRef`, it gives us programmatic access to that element's container.
+2.  **`@ViewChild`:** In the `DashboardComponent`, we use `@ViewChild` to get an instance of our `WidgetHostDirective` from the template.
+3.  **`viewContainerRef.createComponent()`:** This is the core of dynamic component loading in modern Angular. It takes a component *class* (not a selector string) and creates an instance of it, attaching it to the view container. This method returns a `ComponentRef`, which gives you access to the component's instance, allowing you to set `@Input` properties or subscribe to `@Output` events.
+4.  **Configuration (`widgetMap`):** Using a map to link a string identifier to a component `Type` makes the system extensible. To add a new widget, you only need to create the component and add it to the map.
+5.  **`ng-template`:** We apply the directive to an `<ng-template>` because it's a lightweight, "commented-out" element that serves as a perfect anchor point without adding any extra elements to the DOM itself.
+
+---
+
+### Exercise 3: Creating a Custom Structural Directive
+
+**Goal:** Understand the inner workings of structural directives by creating a custom one that combines the functionality of `*ngIf` and provides a context variable.
+
+*   **Problem:** You often find yourself needing to fetch data and then check if it exists before rendering a template, while also providing the data to that template. The standard `*ngIf="data$ | async as data"` is good, but let's create a custom directive called `*appIfData` that explicitly handles a `null` or `undefined` state and provides the data as a context variable.
+
+*   **Key Concepts:** `Structural Directives`, `TemplateRef`, `ViewContainerRef`, `Input`, `Directive Context`.
+
+***
+
+**Solution:**
+
+**`if-data.directive.ts`**
+```typescript
+import { Directive, Input, TemplateRef, ViewContainerRef } from '@angular/core';
+
+// Define the shape of our directive's context object
+interface IfDataContext<T> {
+  appIfData: T;
+  $implicit: T; // This allows us to use "let data" syntax
+}
+
+@Directive({
+  selector: '[appIfData]',
+})
+export class IfDataDirective<T> {
+  private hasView = false;
+
+  // We need to inject TemplateRef (what to stamp) and ViewContainerRef (where to stamp it)
+  constructor(
+    private templateRef: TemplateRef<IfDataContext<T>>,
+    private viewContainer: ViewContainerRef
+  ) {}
+  
+  // The 'set' allows us to run logic whenever the input value changes
+  @Input() set appIfData(data: T) {
+    // Condition to check if data is "truthy" enough to render
+    const condition = data !== null && data !== undefined;
+
+    if (condition && !this.hasView) {
+      // If we should render but haven't yet, create the view
+      this.viewContainer.createEmbeddedView(this.templateRef, {
+        appIfData: data,
+        $implicit: data,
+      });
+      this.hasView = true;
+    } else if (!condition && this.hasView) {
+      // If we shouldn't render but a view exists, clear it
+      this.viewContainer.clear();
+      this.hasView = false;
+    }
+  }
+}
+```
+
+**`app.component.ts`**
+```typescript
+import { Component } from '@angular/core';
+import { of, Observable } from 'rxjs';
+import { delay } from 'rxjs/operators';
+
+@Component({
+  selector: 'app-root',
+  template: `
+    <h2>Custom Structural Directive Demo</h2>
+    
+    <button (click)="loadData()">Load Data</button>
+    <button (click)="clearData()">Clear Data</button>
+    
+    <!-- Using the custom directive -->
+    <div *appIfData="user$ | async; let user">
+      <h3>User Details Loaded:</h3>
+      <p>Name: {{ user.name }}</p>
+      <p>ID: {{ user.id }}</p>
+    </div>
+    
+    <!-- A message to show it's not rendered -->
+    <div *ngIf="!(user$ | async)">
+      <p>No user data to display. Click "Load Data".</p>
+    </div>
+  `,
+})
+export class AppComponent {
+  user$: Observable<{ id: number; name: string } | null> = of(null);
+
+  loadData() {
+    this.user$ = of({ id: 1, name: 'John Doe' }).pipe(delay(1000));
+  }
+
+  clearData() {
+    this.user$ = of(null);
+  }
+}
+```
+
+**Explanation:**
+1.  **`TemplateRef` and `ViewContainerRef`:** These are the two fundamental building blocks for a structural directive.
+    *   `TemplateRef`: Represents the embedded template that the directive is attached to (the `<div>` in our example).
+    *   `ViewContainerRef`: Represents the container in the DOM where the template will be rendered.
+2.  **Input Setter:** By using a `set` on the `@Input()`, we can execute logic every time the data bound to `[appIfData]` changes. This is where we decide whether to create or destroy the embedded view.
+3.  **`createEmbeddedView`:** This method on `ViewContainerRef` "stamps out" the template. Crucially, its second argument is a **context object**.
+4.  **Directive Context:** The properties of the context object become available as template variables.
+    *   The `$implicit` property is special. It allows the `let user` syntax without specifying a key (e.g., `let user = data`).
+    *   We also provide a named property `appIfData`, which would allow for the `let user = appIfData` syntax if desired.
+***
+create SQL coding exercises for experienced developer with solutions
+***
+Of course. Here is a set of advanced SQL coding exercises designed for experienced developers. These problems focus on complex joins, window functions, common table expressions (CTEs), recursive queries, and performance considerations.
+
+### Database Schema and Setup
+
+All exercises will use the following schema for a more complex business scenario involving employees, departments, projects, and salaries. This setup code can be run in PostgreSQL or adapted for other modern SQL databases.
+
+**SQL Setup Code:**
+
+```sql
+-- Create Tables
+CREATE TABLE Departments (
+    department_id INT PRIMARY KEY,
+    department_name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Employees (
+    employee_id INT PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    hire_date DATE NOT NULL,
+    department_id INT,
+    manager_id INT,
+    FOREIGN KEY (department_id) REFERENCES Departments(department_id),
+    FOREIGN KEY (manager_id) REFERENCES Employees(employee_id)
+);
+
+CREATE TABLE Projects (
+    project_id INT PRIMARY KEY,
+    project_name VARCHAR(100) NOT NULL,
+    start_date DATE,
+    end_date DATE
+);
+
+CREATE TABLE Employee_Projects (
+    employee_id INT,
+    project_id INT,
+    PRIMARY KEY (employee_id, project_id),
+    FOREIGN KEY (employee_id) REFERENCES Employees(employee_id),
+    FOREIGN KEY (project_id) REFERENCES Projects(project_id)
+);
+
+CREATE TABLE Salaries (
+    employee_id INT,
+    salary DECIMAL(10, 2) NOT NULL,
+    from_date DATE NOT NULL,
+    to_date DATE NOT NULL,
+    PRIMARY KEY (employee_id, from_date),
+    FOREIGN KEY (employee_id) REFERENCES Employees(employee_id)
+);
+
+-- Insert Sample Data
+INSERT INTO Departments (department_id, department_name) VALUES
+(1, 'Engineering'),
+(2, 'Human Resources'),
+(3, 'Sales'),
+(4, 'Marketing');
+
+INSERT INTO Employees (employee_id, first_name, last_name, email, hire_date, department_id, manager_id) VALUES
+(1, 'James', 'Smith', 'james.smith@example.com', '2018-06-10', 1, NULL),
+(2, 'Maria', 'Garcia', 'maria.garcia@example.com', '2019-03-15', 1, 1),
+(3, 'David', 'Johnson', 'david.johnson@example.com', '2019-08-21', 1, 1),
+(4, 'Patricia', 'Miller', 'patricia.miller@example.com', '2020-01-30', 2, NULL),
+(5, 'Robert', 'Davis', 'robert.davis@example.com', '2020-05-12', 3, NULL),
+(6, 'Linda', 'Rodriguez', 'linda.rodriguez@example.com', '2021-11-01', 3, 5),
+(7, 'Michael', 'Wilson', 'michael.wilson@example.com', '2022-02-18', 1, 2),
+(8, 'Susan', 'Moore', 'susan.moore@example.com', '2022-07-22', 4, NULL);
+
+INSERT INTO Projects (project_id, project_name, start_date, end_date) VALUES
+(101, 'Phoenix Project', '2021-01-01', '2023-12-31'),
+(102, 'Orion Initiative', '2022-05-01', '2024-06-30'),
+(103, 'Marketing Campaign Q3', '2022-07-01', '2022-09-30');
+
+INSERT INTO Employee_Projects (employee_id, project_id) VALUES
+(1, 101), (1, 102),
+(2, 101),
+(3, 102),
+(7, 101), (7, 102),
+(8, 103);
+
+INSERT INTO Salaries (employee_id, salary, from_date, to_date) VALUES
+(1, 120000, '2018-06-10', '2020-12-31'),
+(1, 135000, '2021-01-01', '9999-01-01'), -- Current salary
+(2, 90000, '2019-03-15', '9999-01-01'),
+(3, 92000, '2019-08-21', '9999-01-01'),
+(4, 80000, '2020-01-30', '9999-01-01'),
+(5, 110000, '2020-05-12', '9999-01-01'),
+(6, 85000, '2021-11-01', '9999-01-01'),
+(7, 95000, '2022-02-18', '9999-01-01'),
+(8, 75000, '2022-07-22', '9999-01-01');
+```
+*Note: The `9999-01-01` date is a common convention to represent "current" or "to date" in a temporal table.*
+
+---
+
+### Exercise 1: Departmental Salary Analysis
+
+**Goal:** Combine aggregations with window functions to compare individual salaries to departmental averages.
+
+*   **Task:** For each employee, display their full name, department name, their current salary, and the average current salary for their department. Also include a column showing the difference between their salary and the department average.
+
+*   **Key Concepts:** CTEs, Window Functions (`AVG() OVER (PARTITION BY ...)`), Joins.
+
+***
+
+**Solution:**
+
+```sql
+WITH CurrentSalaries AS (
+    -- Step 1: Isolate the current salary for each employee
+    SELECT
+        employee_id,
+        salary
+    FROM Salaries
+    WHERE to_date = '9999-01-01'
+),
+DepartmentalAvg AS (
+    -- Step 2: Calculate average salary per department using a window function
+    SELECT
+        e.employee_id,
+        e.first_name,
+        e.last_name,
+        d.department_name,
+        cs.salary,
+        AVG(cs.salary) OVER (PARTITION BY e.department_id) AS avg_department_salary
+    FROM Employees AS e
+    JOIN Departments AS d ON e.department_id = d.department_id
+    JOIN CurrentSalaries AS cs ON e.employee_id = cs.employee_id
+)
+-- Step 3: Calculate the difference and present the final result
+SELECT
+    first_name,
+    last_name,
+    department_name,
+    salary,
+    ROUND(avg_department_salary, 2) AS avg_department_salary,
+    ROUND(salary - avg_department_salary, 2) AS salary_difference
+FROM DepartmentalAvg
+ORDER BY department_name, salary DESC;
+```
+
+**Explanation:**
+1.  The `CurrentSalaries` CTE filters the `Salaries` table to get only the active salary records. This is crucial for temporal tables.
+2.  The `DepartmentalAvg` CTE joins the employees, departments, and current salaries.
+3.  The key is the window function `AVG(cs.salary) OVER (PARTITION BY e.department_id)`.
+    *   `PARTITION BY e.department_id` tells the `AVG` function to only consider rows within the same department for its calculation.
+    *   Unlike `GROUP BY`, a window function calculates the average for each partition but returns a value for *every row*, allowing us to compare the individual row's salary to the calculated average for its group.
+4.  The final `SELECT` statement performs the simple subtraction and formatting.
+
+---
+
+### Exercise 2: Recursive Query for Organizational Hierarchy
+
+**Goal:** Traverse a self-referencing relationship to build a hierarchical view.
+
+*   **Task:** Write a query that displays the full organizational hierarchy, showing each employee, their manager, and their level in the hierarchy (e.g., CEO is level 1, their direct reports are level 2, etc.).
+
+*   **Key Concepts:** Recursive CTEs.
+
+***
+
+**Solution:**
+
+```sql
+WITH RECURSIVE EmployeeHierarchy AS (
+    -- 1. Anchor Member: Select the top-level employees (those with no manager)
+    SELECT
+        employee_id,
+        first_name,
+        last_name,
+        manager_id,
+        1 AS hierarchy_level,
+        CAST(first_name || ' ' || last_name AS VARCHAR(255)) AS path
+    FROM Employees
+    WHERE manager_id IS NULL
+
+    UNION ALL
+
+    -- 2. Recursive Member: Join back to the CTE itself
+    SELECT
+        e.employee_id,
+        e.first_name,
+        e.last_name,
+        e.manager_id,
+        h.hierarchy_level + 1,
+        CAST(h.path || ' -> ' || e.first_name || ' ' || e.last_name AS VARCHAR(255))
+    FROM Employees AS e
+    JOIN EmployeeHierarchy AS h ON e.manager_id = h.employee_id
+)
+SELECT
+    h.employee_id,
+    h.hierarchy_level,
+    h.first_name || ' ' || h.last_name AS employee_name,
+    mgr.first_name || ' ' || mgr.last_name AS manager_name,
+    h.path
+FROM EmployeeHierarchy h
+LEFT JOIN Employees mgr ON h.manager_id = mgr.employee_id
+ORDER BY h.path;
+```
+
+**Explanation:**
+1.  **`WITH RECURSIVE`**: This syntax initiates a recursive CTE.
+2.  **Anchor Member**: This is the non-recursive part of the query. It selects the "base case"—the employees at the top of the hierarchy (where `manager_id IS NULL`). We initialize `hierarchy_level` to 1. The `path` column is created to visualize the hierarchy.
+3.  **`UNION ALL`**: This combines the results of the anchor and recursive members.
+4.  **Recursive Member**: This part of the query references the CTE itself (`EmployeeHierarchy`). It joins the `Employees` table back to the results of the previous iteration (`h`). For each employee `e` whose manager `e.manager_id` is already in the hierarchy `h`, it adds them to the result set, incrementing the `hierarchy_level` and appending their name to the `path`.
+5.  The final `SELECT` joins the hierarchy results with the `Employees` table again (a self-join) to get the manager's name for display purposes.
+
+---
+
+### Exercise 3: Finding Overlapping Project Timelines
+
+**Goal:** Identify complex relationships between records based on date ranges.
+
+*   **Task:** Write a query to find all pairs of projects that have overlapping time periods. For each pair, show the project names and their start and end dates. Avoid listing the same pair twice (e.g., A-B and B-A) and don't list a project overlapping with itself.
+
+*   **Key Concepts:** Self-join, Complex `ON` clause logic for date ranges.
+
+***
+
+**Solution:**
+
+```sql
+SELECT
+    p1.project_name AS project_1,
+    p1.start_date AS project_1_start,
+    p1.end_date AS project_1_end,
+    p2.project_name AS project_2,
+    p2.start_date AS project_2_start,
+    p2.end_date AS project_2_end
+FROM Projects p1
+JOIN Projects p2 ON
+    -- Condition 1: Ensure we don't compare a project with itself or list pairs twice.
+    p1.project_id < p2.project_id
+    AND
+    -- Condition 2: The core overlap logic.
+    -- Project 1's start date must be before Project 2's end date,
+    -- AND Project 1's end date must be after Project 2's start date.
+    p1.start_date <= p2.end_date AND p1.end_date >= p2.start_date;
+```
+
+**Explanation:**
+*   The query performs a **self-join** on the `Projects` table, allowing us to compare every project with every other project.
+*   **`p1.project_id < p2.project_id`**: This is a simple but powerful trick. By only joining where the ID of the first project is less than the second, we automatically solve two problems:
+    1.  A project cannot be compared with itself (since `p1.project_id` can't be less than `p1.project_id`).
+    2.  Duplicate pairs are eliminated. We will get the pair (101, 102) but not (102, 101), because `102 < 101` is false.
+*   **The Overlap Logic**: The condition `p1.start_date <= p2.end_date AND p1.end_date >= p2.start_date` is the standard, most robust way to check for any kind of date range overlap. It covers all cases (one range containing another, partial overlaps at the beginning or end, etc.).
+
+---
+
+### Exercise 4: The "Top N per Group" Problem
+
+**Goal:** Solve a common and complex analytical query: finding the top N records within different groups.
+
+*   **Task:** Find the top 2 highest-paid employees in each department based on their current salary. If there are ties in salary, list all tied employees.
+
+*   **Key Concepts:** Window Functions (`RANK()` or `DENSE_RANK()`), CTEs.
+
+***
+
+**Solution:**
+
+```sql
+WITH CurrentSalaries AS (
+    SELECT
+        employee_id,
+        salary
+    FROM Salaries
+    WHERE to_date = '9999-01-01'
+),
+RankedSalaries AS (
+    SELECT
+        e.employee_id,
+        e.first_name,
+        e.last_name,
+        d.department_name,
+        cs.salary,
+        -- Use RANK() or DENSE_RANK() to assign a rank within each department
+        RANK() OVER (PARTITION BY d.department_id ORDER BY cs.salary DESC) as salary_rank
+    FROM Employees e
+    JOIN Departments d ON e.department_id = d.department_id
+    JOIN CurrentSalaries cs ON e.employee_id = cs.employee_id
+)
+SELECT
+    employee_id,
+    first_name,
+    last_name,
+    department_name,
+    salary,
+    salary_rank
+FROM RankedSalaries
+WHERE salary_rank <= 2
+ORDER BY department_name, salary_rank;
+```
+
+**Explanation:**
+1.  We first create the `CurrentSalaries` CTE as before to isolate the relevant salary data.
+2.  The `RankedSalaries` CTE is where the magic happens.
+    *   **`RANK() OVER (PARTITION BY d.department_id ORDER BY cs.salary DESC)`**: This window function is the ideal tool for this problem.
+        *   `PARTITION BY d.department_id`: This divides the employees into groups by department. The `RANK()` function will restart its counting for each new department.
+        *   `ORDER BY cs.salary DESC`: Within each department, it orders the employees by salary from highest to lowest.
+        *   `RANK()`: Assigns a rank based on the ordering. **`RANK()` will skip numbers if there are ties** (e.g., 1, 1, 3), while **`DENSE_RANK()` would not** (e.g., 1, 1, 2). For this problem, either is acceptable, but `RANK()` is often used to show that a tie occurred.
+3.  The final query is a simple `SELECT` from the `RankedSalaries` CTE, filtering for rows where the calculated `salary_rank` is less than or equal to 2.
+***
+create C# coding exercises for experienced developer with solutions
+***
+Of course. Here are several C# coding exercises designed for experienced developers. These problems go beyond basic syntax and focus on advanced language features, design patterns, asynchronous programming, and performance.
+
+---
+
+### Exercise 1: Asynchronous and Concurrent Data Processor
+
+**Goal:** Master advanced `async/await` patterns, including concurrent processing and handling throttling.
+
+*   **Problem:** You have a list of URLs that need to be processed. The processing involves two steps: (1) downloading the content of the URL, and (2) performing a CPU-intensive analysis on the content (e.g., counting specific words). Your task is to build a `DataProcessor` that can process these URLs concurrently to improve performance, but with a configurable degree of parallelism to avoid overwhelming the network or CPU.
+
+*   **Key Concepts:** `async/await`, `Task.WhenAll`, `SemaphoreSlim` for throttling, `HttpClientFactory` for managing `HttpClient`.
+
+***
+
+**Solution:**
+
+**Setup:** This exercise is best suited for a console application. You'll need to add the `Microsoft.Extensions.Http` package for `HttpClientFactory`.
+```bash
+dotnet add package Microsoft.Extensions.Http
+```
+
+**`DataProcessor.cs`**
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+
+public class DataProcessor
+{
+    private readonly IHttpClientFactory _httpClientFactory;
+
+    public DataProcessor(IHttpClientFactory httpClientFactory)
+    {
+        _httpClientFactory = httpClientFactory;
+    }
+
+    public async Task ProcessUrlsAsync(IEnumerable<string> urls, int maxConcurrency)
+    {
+        // SemaphoreSlim is a lightweight semaphore used to limit concurrency.
+        using var semaphore = new SemaphoreSlim(maxConcurrency);
+        
+        var processingTasks = new List<Task>();
+
+        foreach (var url in urls)
+        {
+            // Wait until a "slot" is available in the semaphore.
+            await semaphore.WaitAsync();
+
+            // Start the processing task and add it to our list.
+            // We don't await it here, allowing multiple tasks to run concurrently.
+            processingTasks.Add(Task.Run(async () =>
+            {
+                try
+                {
+                    Console.WriteLine($"[START] Processing {url}");
+                    string content = await DownloadContentAsync(url);
+                    int wordCount = PerformCpuIntensiveAnalysis(content);
+                    Console.WriteLine($"[END] {url} - Word count: {wordCount}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[ERROR] Processing {url}: {ex.Message}");
+                }
+                finally
+                {
+                    // Release the semaphore slot so another task can start.
+                    semaphore.Release();
+                }
+            }));
+        }
+
+        // Wait for all the started processing tasks to complete.
+        await Task.WhenAll(processingTasks);
+        Console.WriteLine("All URLs processed.");
+    }
+
+    private async Task<string> DownloadContentAsync(string url)
+    {
+        var client = _httpClientFactory.CreateClient();
+        // Add a timeout to prevent hanging on unresponsive servers
+        client.Timeout = TimeSpan.FromSeconds(15);
+        return await client.GetStringAsync(url);
+    }
+
+    private int PerformCpuIntensiveAnalysis(string content)
+    {
+        // Simulate a CPU-bound operation
+        Thread.Sleep(TimeSpan.FromMilliseconds(new Random().Next(100, 500)));
+        return content.Split(new[] { ' ', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                      .Count(word => word.Equals("the", StringComparison.OrdinalIgnoreCase));
+    }
+}
+```
+
+**`Program.cs` (Usage)**
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+public class Program
+{
+    public static async Task Main(string[] args)
+    {
+        // Setup Dependency Injection for HttpClientFactory
+        var serviceProvider = new ServiceCollection()
+            .AddHttpClient()
+            .BuildServiceProvider();
+
+        var httpClientFactory = serviceProvider.GetRequiredService<IHttpClientFactory>();
+        var processor = new DataProcessor(httpClientFactory);
+
+        var urls = new List<string>
+        {
+            "https://www.microsoft.com",
+            "https://www.google.com",
+            "https://www.amazon.com",
+            "https://www.apple.com",
+            "https://www.facebook.com",
+            "https://www.netflix.com",
+            "https://www.example.com", // This is fast
+            "http://thishostdoesnotexist.fail" // This will fail
+        };
+        
+        // Process with a concurrency level of 3
+        await processor.ProcessUrlsAsync(urls, 3);
+    }
+}
+```
+
+**Explanation:**
+1.  **`SemaphoreSlim` for Throttling:** `SemaphoreSlim` is initialized with a `maxConcurrency` count. The `await semaphore.WaitAsync()` call acts as a gate. If the semaphore's count is above zero, it decrements the count and continues immediately. If the count is zero, it asynchronously waits until another task calls `semaphore.Release()`. This effectively limits the number of concurrently running `Task.Run` blocks to the specified maximum.
+2.  **Fire-and-Forget (with `Task.WhenAll`):** We loop through the URLs and start tasks without awaiting them individually. This "fires off" the tasks. We store these `Task` objects in a list. `Task.WhenAll(processingTasks)` then asynchronously waits for every task in the list to finish, ensuring the entire operation is complete before `ProcessUrlsAsync` returns.
+3.  **`IHttpClientFactory`:** Using `IHttpClientFactory` (via dependency injection) is the modern, recommended way to manage `HttpClient` instances. It handles the lifetime of underlying `HttpMessageHandler`s, preventing common issues like socket exhaustion.
+4.  **Error Handling per Task:** The `try...catch` block is inside the `Task.Run` delegate. This ensures that an exception in one URL's processing does not crash the entire operation. The other tasks can continue to run.
+5.  **`finally` block:** The `semaphore.Release()` is placed in a `finally` block to guarantee that the semaphore slot is released, even if an exception occurs during processing.
+
+---
+
+### Exercise 2: Implementing a Generic Repository with Unit of Work Pattern
+
+**Goal:** Design and implement a reusable, generic data access layer that supports transactional operations.
+
+*   **Problem:** In a data-driven application, you often repeat the same CRUD (Create, Read, Update, Delete) logic for different entities. You also need to ensure that multiple database operations can be committed or rolled back together as a single transaction. Create a generic `IRepository<T>` interface, a concrete `Repository<T>` implementation using Entity Framework Core, and a `UnitOfWork` class to manage transactions.
+
+*   **Key Concepts:** Generic Types (`<T>`), Repository Pattern, Unit of Work Pattern, Entity Framework Core `DbContext`, Dependency Injection.
+
+***
+
+**Solution:**
+
+**Setup:** Create an ASP.NET Core Web API project or a Console App. Add the required EF Core packages.
+```bash
+dotnet add package Microsoft.EntityFrameworkCore
+dotnet add package Microsoft.EntityFrameworkCore.InMemory # For easy testing
+```
+
+**`Interfaces.cs`**
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
+using System.Threading.Tasks;
+
+public interface IRepository<TEntity> where TEntity : class
+{
+    Task<TEntity?> GetByIdAsync(object id);
+    Task<IEnumerable<TEntity>> GetAllAsync();
+    Task<IEnumerable<TEntity>> FindAsync(Expression<Func<TEntity, bool>> predicate);
+    Task AddAsync(TEntity entity);
+    void Remove(TEntity entity);
+}
+
+public interface IUnitOfWork : IDisposable
+{
+    // A repository for each aggregate root in your domain
+    IRepository<Product> Products { get; }
+    IRepository<Order> Orders { get; }
+
+    Task<int> CommitAsync();
+}
+```
+*Note: We would define `Product` and `Order` classes elsewhere.*
+
+**`Repository.cs` and `UnitOfWork.cs` (Implementation)**
+```csharp
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+// ... plus other usings from Interfaces.cs
+
+// A sample DbContext
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    public DbSet<Product> Products { get; set; } = null!;
+    public DbSet<Order> Orders { get; set; } = null!;
+}
+
+// Generic Repository Implementation
+public class Repository<TEntity> : IRepository<TEntity> where TEntity : class
+{
+    protected readonly DbContext _context;
+    protected readonly DbSet<TEntity> _dbSet;
+
+    public Repository(DbContext context)
+    {
+        _context = context;
+        _dbSet = context.Set<TEntity>();
+    }
+
+    public async Task AddAsync(TEntity entity) => await _dbSet.AddAsync(entity);
+    public async Task<IEnumerable<TEntity>> FindAsync(Expression<Func<TEntity, bool>> predicate) => await _dbSet.Where(predicate).ToListAsync();
+    public async Task<IEnumerable<TEntity>> GetAllAsync() => await _dbSet.ToListAsync();
+    public async Task<TEntity?> GetByIdAsync(object id) => await _dbSet.FindAsync(id);
+    public void Remove(TEntity entity) => _dbSet.Remove(entity);
+}
+
+// Unit of Work Implementation
+public class UnitOfWork : IUnitOfWork
+{
+    private readonly AppDbContext _context;
+    private bool _disposed = false;
+
+    // Repositories are lazily instantiated
+    private IRepository<Product>? _products;
+    private IRepository<Order>? _orders;
+
+    public IRepository<Product> Products => _products ??= new Repository<Product>(_context);
+    public IRepository<Order> Orders => _orders ??= new Repository<Order>(_context);
+
+    public UnitOfWork(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<int> CommitAsync()
+    {
+        return await _context.SaveChangesAsync();
+    }
+    
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+    
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!_disposed && disposing)
+        {
+            _context.Dispose();
+        }
+        _disposed = true;
+    }
+}
+```
+*Note: `Product` and `Order` are placeholder entity classes.*
+
+**Usage (e.g., in a Service or Controller)**
+```csharp
+public class OrderProcessingService
+{
+    private readonly IUnitOfWork _unitOfWork;
+
+    public OrderProcessingService(IUnitOfWork unitOfWork)
+    {
+        _unitOfWork = unitOfWork;
+    }
+
+    public async Task CreateOrderAsync(int productId, int quantity)
+    {
+        using (_unitOfWork)
+        {
+            var product = await _unitOfWork.Products.GetByIdAsync(productId);
+            if (product == null) throw new Exception("Product not found.");
+            if (product.Stock < quantity) throw new Exception("Insufficient stock.");
+
+            // 1. Update Product stock
+            product.Stock -= quantity;
+
+            // 2. Create a new Order
+            var newOrder = new Order { ProductId = productId, Quantity = quantity, OrderDate = DateTime.UtcNow };
+            await _unitOfWork.Orders.AddAsync(newOrder);
+
+            // Commit both changes as a single transaction
+            await _unitOfWork.CommitAsync();
+        }
+    }
+}
+```
+
+**Explanation:**
+1.  **Generic `IRepository<T>`**: This interface defines a standard contract for data access operations. Using generics (`<TEntity>`) means we don't have to write a new interface for `Products`, `Orders`, etc.
+2.  **`Repository<T>` Implementation**: This class provides a concrete implementation using EF Core's `DbSet<T>`. It can work with any entity class (`where TEntity : class`).
+3.  **`IUnitOfWork`**: This acts as a facade over the `DbContext`. It exposes properties for each repository (`Products`, `Orders`) and, most importantly, a single `CommitAsync` method. This centralizes the call to `DbContext.SaveChangesAsync()`.
+4.  **Transactional Integrity**: In `OrderProcessingService`, two separate operations happen: updating a product's stock and creating a new order. By wrapping them in a `using` block for the `UnitOfWork` and calling `CommitAsync` only once at the end, we ensure both operations either succeed together or fail together. EF Core's `SaveChanges` automatically wraps its operations in a database transaction.
+5.  **Decoupling**: The service layer (`OrderProcessingService`) depends on the `IUnitOfWork` and `IRepository` abstractions, not on the concrete EF Core implementation. This makes the application easier to test (you can mock the interfaces) and potentially switch data access technologies in the future.
+
+---
+
+### Exercise 3: Reflection-Based Object Mapper
+
+**Goal:** Understand the power and pitfalls of reflection by building a simple object-to-object mapper.
+
+*   **Problem:** While libraries like AutoMapper are feature-rich, it's a great exercise to understand how they work under the hood. Create a static `SimpleMapper` class that has one method, `Map<TSource, TDestination>(TSource source)`, which creates a new instance of `TDestination` and copies the values of properties from the `source` object to the `destination` object where the property names and types match.
+
+*   **Key Concepts:** Reflection (`typeof`, `GetProperties`), Generics, Caching with Dictionaries for performance.
+
+***
+
+**Solution:**
+
+```csharp
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+
+public static class SimpleMapper
+{
+    // Cache the mapping functions to avoid repeated reflection, which is slow.
+    // ConcurrentDictionary is used for thread safety.
+    private static readonly ConcurrentDictionary<Tuple<Type, Type>, Action<object, object>> _mapperCache = new();
+
+    public static TDestination Map<TSource, TDestination>(TSource source)
+        where TDestination : new() // Constraint: Destination must have a parameterless constructor
+    {
+        if (source == null)
+        {
+            return default!;
+        }
+
+        var destination = new TDestination();
+        var mappingAction = GetOrCreateMappingAction(typeof(TSource), typeof(TDestination));
+        
+        mappingAction(source, destination);
+
+        return destination;
+    }
+
+    private static Action<object, object> GetOrCreateMappingAction(Type sourceType, Type destinationType)
+    {
+        return _mapperCache.GetOrAdd(Tuple.Create(sourceType, destinationType), _ =>
+        {
+            var sourceProps = sourceType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanRead)
+                .ToDictionary(p => p.Name);
+
+            var destProps = destinationType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanWrite);
+
+            var actions = new List<Action<object, object>>();
+
+            foreach (var destProp in destProps)
+            {
+                if (sourceProps.TryGetValue(destProp.Name, out var sourceProp) && destProp.PropertyType == sourceProp.PropertyType)
+                {
+                    // Create a specific action for this property pair
+                    actions.Add((src, dest) => 
+                    {
+                        var value = sourceProp.GetValue(src);
+                        destProp.SetValue(dest, value);
+                    });
+                }
+            }
+
+            // Combine all property-setting actions into a single delegate
+            return (src, dest) =>
+            {
+                foreach (var action in actions)
+                {
+                    action(src, dest);
+                }
+            };
+        });
+    }
+}
+```
+
+**Usage**
+```csharp
+public class User
+{
+    public int Id { get; set; }
+    public string FirstName { get; set; } = string.Empty;
+    public string LastName { get; set; } = string.Empty;
+    public DateTime DateOfBirth { get; set; }
+}
+
+public class UserViewModel
+{
+    public int Id { get; set; }
+    public string FullName { get; set; } = string.Empty; // This won't be mapped
+    public int Age { get; set; } // This won't be mapped
+    public string FirstName { get; set; } = string.Empty; // This will be mapped
+}
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        var user = new User { Id = 1, FirstName = "John", LastName = "Doe", DateOfBirth = new DateTime(1990, 5, 15) };
+        
+        // Perform the mapping
+        var viewModel = SimpleMapper.Map<User, UserViewModel>(user);
+
+        Console.WriteLine($"Mapped FirstName: {viewModel.FirstName}"); // "John"
+        Console.WriteLine($"Id: {viewModel.Id}"); // 1
+        Console.WriteLine($"FullName: {viewModel.FullName}"); // Empty, as there's no matching source property
+    }
+}
+```
+
+**Explanation:**
+1.  **Reflection:** The core logic uses `Type.GetProperties()` to inspect the public, instance properties of the source and destination types at runtime.
+2.  **Property Matching:** It iterates through the destination properties and looks for a source property with the *exact same name and type*. This is a simple but effective matching strategy.
+3.  **Performance and Caching:** Reflection is notoriously slow. Calling `GetProperties()` repeatedly for the same type pair would be a major performance bottleneck. The `_mapperCache` is critical. It stores a compiled `Action<object, object>` delegate for each type pair. The first time `Map<User, UserViewModel>` is called, it performs the reflection, builds the delegate, and stores it. Subsequent calls for the same types will retrieve the cached delegate instantly from the `ConcurrentDictionary`, completely avoiding reflection.
+4.  **Generics and Constraints:** The method is generic (`<TSource, TDestination>`), making it reusable. The `where TDestination : new()` constraint is important because it ensures that we can create an instance of the destination type with `new TDestination()`.
+5.  **Delegate Compilation:** The code creates a list of small `Action` delegates, one for each property to be copied. It then combines them into a single delegate. This is more efficient than looping through `PropertyInfo` objects and calling `GetValue`/`SetValue` on every map operation. The compiled delegate is what gets cached.
+***
+create .Net coding exercises for experienced developer with solutions
+***
+Of course. Here are several .NET coding exercises for experienced developers. These exercises are designed to test knowledge of architectural patterns, advanced framework features, performance, and concurrency within the .NET ecosystem.
+
+---
+
+### Exercise 1: Building a Pluggable and Extensible Application using MEF or Dependency Injection
+
+**Goal:** Design an application where new functionality can be added by simply dropping a new assembly (DLL) into a folder, without recompiling the main application.
+
+*   **Problem:** You are building a data processing pipeline. The main application defines an `IProcessor` interface. You need to be able to load and execute all `IProcessor` implementations found in DLLs within a specific "plugins" directory. This should be done at runtime.
+
+*   **Key Concepts:** Reflection, Assembly Loading, Dependency Injection (DI) with convention-based registration, or Managed Extensibility Framework (MEF) concepts.
+
+***
+
+**Solution (using .NET's built-in DI and Reflection):**
+
+**1. Define the Contract (in a shared Class Library project):**
+
+*   Create a new Class Library project named `Plugin.Contracts`.
+*   This library will be referenced by both the main application and all plugins.
+
+**`IProcessor.cs` in `Plugin.Contracts`**
+```csharp
+namespace Plugin.Contracts;
+
+public interface IProcessor
+{
+    string ProcessorName { get; }
+    Task<string> ProcessAsync(string input);
+}
+```
+
+**2. Create a Plugin (in a separate Class Library project):**
+
+*   Create a new Class Library project named `TextPlugins`.
+*   Reference the `Plugin.Contracts` project.
+
+**`ToUpperProcessor.cs` in `TextPlugins`**
+```csharp
+using Plugin.Contracts;
+
+namespace TextPlugins;
+
+public class ToUpperProcessor : IProcessor
+{
+    public string ProcessorName => "To Upper Case";
+    public Task<string> ProcessAsync(string input)
+    {
+        return Task.FromResult(input.ToUpper());
+    }
+}
+```
+**`ReverseProcessor.cs` in `TextPlugins`**
+```csharp
+using Plugin.Contracts;
+using System.Linq;
+
+namespace TextPlugins;
+
+public class ReverseProcessor : IProcessor
+{
+    public string ProcessorName => "Reverse String";
+    public Task<string> ProcessAsync(string input)
+    {
+        return Task.FromResult(new string(input.Reverse().ToArray()));
+    }
+}
+```
+
+**3. Create the Host Application (Console App):**
+
+*   Create a new Console App project named `PluginHostApp`.
+*   Reference the `Plugin.Contracts` project.
+*   Add the `Microsoft.Extensions.DependencyInjection` package: `dotnet add package Microsoft.Extensions.DependencyInjection`
+
+**`Program.cs` in `PluginHostApp`**
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using Plugin.Contracts;
+using System.Reflection;
+
+public class Program
+{
+    public static async Task Main(string[] args)
+    {
+        var services = new ServiceCollection();
+        
+        // Register plugins
+        LoadAndRegisterPlugins(services);
+        
+        var serviceProvider = services.BuildServiceProvider();
+
+        // --- Usage ---
+        // Get all registered IProcessor instances
+        var processors = serviceProvider.GetServices<IProcessor>();
+
+        Console.WriteLine($"{processors.Count()} processors loaded.");
+        Console.WriteLine("--------------------------");
+
+        const string sampleInput = "Hello, World!";
+        
+        foreach (var processor in processors)
+        {
+            Console.WriteLine($"--- Running Processor: {processor.ProcessorName} ---");
+            Console.WriteLine($"Input: {sampleInput}");
+            string result = await processor.ProcessAsync(sampleInput);
+            Console.WriteLine($"Output: {result}\n");
+        }
+    }
+
+    private static void LoadAndRegisterPlugins(IServiceCollection services)
+    {
+        // Define the path to the plugins directory
+        string pluginPath = Path.Combine(AppContext.BaseDirectory, "plugins");
+        
+        if (!Directory.Exists(pluginPath))
+        {
+            Console.WriteLine($"Plugin directory not found: {pluginPath}");
+            // Create for demonstration
+            Directory.CreateDirectory(pluginPath);
+            Console.WriteLine("Created plugin directory. Copy your plugin DLLs there.");
+            return;
+        }
+
+        Console.WriteLine($"Loading plugins from: {pluginPath}");
+
+        // Load assemblies from the plugin directory
+        foreach (var file in Directory.GetFiles(pluginPath, "*.dll"))
+        {
+            try
+            {
+                var assembly = Assembly.LoadFrom(file);
+                
+                // Find all types in the assembly that implement IProcessor
+                var processorTypes = assembly.GetTypes()
+                    .Where(t => typeof(IProcessor).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
+
+                foreach (var type in processorTypes)
+                {
+                    // Register each found type with the DI container
+                    // We register it as a transient service that implements IProcessor
+                    services.AddTransient(typeof(IProcessor), type);
+                    Console.WriteLine($"  -> Registered plugin: {type.FullName}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading plugin from {file}: {ex.Message}");
+            }
+        }
+    }
+}
+```
+
+**To Run:**
+1.  Build all three projects.
+2.  In the `PluginHostApp`'s output directory (e.g., `bin/Debug/net8.0`), create a folder named `plugins`.
+3.  Copy the `TextPlugins.dll` file into this `plugins` folder.
+4.  Run `PluginHostApp.exe`. It will dynamically find, load, register, and execute the processors from the DLL.
+
+**Explanation:**
+1.  **Shared Contract:** The `IProcessor` interface in `Plugin.Contracts` is the crucial link. It ensures type safety and a common understanding between the host and the plugins.
+2.  **Dynamic Assembly Loading:** `Assembly.LoadFrom(file)` loads a DLL into the application's context at runtime.
+3.  **Reflection:** `assembly.GetTypes()` and the subsequent LINQ query inspect the loaded assembly's contents to find any class that implements the `IProcessor` interface.
+4.  **Convention-based DI Registration:** Instead of explicitly writing `services.AddTransient<IProcessor, ToUpperProcessor>()`, we do it programmatically. This allows the host to remain completely ignorant of the concrete plugin types. The `GetServices<IProcessor>()` call then resolves *all* registered implementations.
+
+---
+
+### Exercise 2: Implementing a Resilient HTTP Client with Polly
+
+**Goal:** Build a robust API client that can handle transient network faults using policies for retries and circuit breakers.
+
+*   **Problem:** You are integrating with an external API that is occasionally unreliable. Simple `try-catch` blocks are not enough; you need to automatically retry failed requests and stop calling the service for a short period if it fails repeatedly (a circuit breaker).
+
+*   **Key Concepts:** `IHttpClientFactory`, `Polly` policies (`Retry`, `CircuitBreaker`), ASP.NET Core DI.
+
+***
+
+**Solution (in an ASP.NET Core Web API project):**
+
+**1. Install Polly Package:**
+```bash
+dotnet add package Microsoft.Extensions.Http.Polly
+```
+
+**2. Define a Typed `HttpClient` and its Interface:**
+```csharp
+public interface IUnreliableApiClient
+{
+    Task<string> GetDataAsync();
+}
+
+public class UnreliableApiClient : IUnreliableApiClient
+{
+    private readonly HttpClient _httpClient;
+
+    public UnreliableApiClient(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+        // The base address is often configured during DI setup
+        _httpClient.BaseAddress = new Uri("http://httpstat.us/"); // A service for testing HTTP statuses
+    }
+
+    public async Task<string> GetDataAsync()
+    {
+        // We'll intentionally call an endpoint that sometimes fails
+        var response = await _httpClient.GetStringAsync("503"); // 503 Service Unavailable
+        return response;
+    }
+}
+```
+
+**3. Configure Polly Policies in `Program.cs`:**
+```csharp
+using Polly;
+using Polly.Extensions.Http;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// --- Polly Policies ---
+
+// 1. Retry Policy: Retry 3 times with an exponential backoff
+var retryPolicy = HttpPolicyExtensions
+    .HandleTransientHttpError() // Handles HttpRequestException, 5xx, and 408 statuses
+    .OrResult(msg => msg.StatusCode == System.Net.HttpStatusCode.NotFound) // Also retry on 404
+    .WaitAndRetryAsync(3, retryAttempt => 
+        TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)), // 2s, 4s, 8s
+        onRetry: (outcome, timespan, retryAttempt, context) =>
+        {
+            Console.WriteLine($"[Retry] Retrying in {timespan.TotalSeconds}s... Attempt {retryAttempt}. " +
+                              $"Reason: {outcome.Result?.StatusCode}");
+        });
+
+// 2. Circuit Breaker Policy: Break after 5 consecutive failures
+var circuitBreakerPolicy = HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .CircuitBreakerAsync(5, TimeSpan.FromSeconds(30),
+        onBreak: (result, timespan) => Console.WriteLine($"[CircuitBreaker] Breaking for {timespan.TotalSeconds}s... Reason: {result.Result?.StatusCode}"),
+        onReset: () => Console.WriteLine("[CircuitBreaker] Resetting."),
+        onHalfOpen: () => Console.WriteLine("[CircuitBreaker] Half-open: next call is a trial."));
+
+// --- DI Configuration ---
+builder.Services.AddHttpClient<IUnreliableApiClient, UnreliableApiClient>()
+    .AddPolicyHandler(retryPolicy)
+    .AddPolicyHandler(circuitBreakerPolicy); // Policies are executed in order
+
+// ... Add controllers, etc.
+builder.Services.AddControllers();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+**4. Create a Controller to Use the Client:**
+```csharp
+[ApiController]
+[Route("[controller]")]
+public class DemoController : ControllerBase
+{
+    private readonly IUnreliableApiClient _apiClient;
+
+    public DemoController(IUnreliableApiClient apiClient)
+    {
+        _apiClient = apiClient;
+    }
+
+    [HttpGet("test-resilience")]
+    public async Task<IActionResult> TestResilience()
+    {
+        try
+        {
+            var data = await _apiClient.GetDataAsync();
+            return Ok(data);
+        }
+        catch (Exception ex)
+        {
+            // This will catch Polly's BrokenCircuitException or the final HttpRequestException
+            return StatusCode(500, ex.Message);
+        }
+    }
+}
+```
+
+**Explanation:**
+1.  **Polly Policies:** Polly is a library for defining resilience policies. We define two:
+    *   **Retry:** `WaitAndRetryAsync` handles transient failures. The exponential backoff (`Math.Pow(2, retryAttempt)`) is a best practice to avoid overwhelming the failing service.
+    *   **Circuit Breaker:** `CircuitBreakerAsync` is a state machine. After 5 consecutive failures (`handledEventsAllowedBeforeBreaking`), it "breaks" and will immediately fail any subsequent calls for 30 seconds (`durationOfBreak`), without even making a network request. This protects our application from a service that is completely down. After 30s, it enters a "Half-Open" state, allowing one trial call to see if the service has recovered.
+2.  **`IHttpClientFactory` Integration:** The magic happens with `AddPolicyHandler()`. This extension method wraps the `HttpClient`'s message handler with our Polly policies. When `_apiClient.GetDataAsync()` is called, the request pipeline looks like this: `Retry Policy -> Circuit Breaker Policy -> HttpClient Handler`.
+3.  **Typed Clients:** Defining `IUnreliableApiClient` and its implementation is a best practice. It makes the code cleaner, more testable (you can mock the interface), and allows `IHttpClientFactory` to manage the `HttpClient`'s lifetime correctly.
+
+---
+
+### Exercise 3: High-Performance Processing with `System.IO.Pipelines`
+
+**Goal:** Understand and implement low-allocation, high-throughput I/O processing for a custom network protocol.
+
+*   **Problem:** You need to write a TCP server that parses a simple length-prefixed message protocol. A message consists of a 4-byte integer (the length of the message body) followed by the message body itself (UTF-8 string). Using traditional `byte[]` buffers and streams can lead to high memory allocation and pressure on the Garbage Collector. Use `System.IO.Pipelines` to create a more efficient server.
+
+*   **Key Concepts:** `System.IO.Pipelines`, `Pipe`, `PipeReader`, `PipeWriter`, `ReadOnlySequence<byte>`, `Span<T>`.
+
+***
+
+**Solution:**
+
+**1. The TCP Server using `Pipelines` (`Program.cs`)**
+```csharp
+using System.Buffers;
+using System.IO.Pipelines;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+
+public class Program
+{
+    public static async Task Main(string[] args)
+    {
+        var listenSocket = new Socket(SocketType.Stream, ProtocolType.Tcp);
+        listenSocket.Bind(new IPEndPoint(IPAddress.Loopback, 8087));
+        listenSocket.Listen(120);
+
+        Console.WriteLine("Server listening on port 8087...");
+
+        while (true)
+        {
+            var socket = await listenSocket.AcceptAsync();
+            _ = ProcessLinesAsync(socket); // Fire-and-forget processing for each client
+        }
+    }
+
+    private static async Task ProcessLinesAsync(Socket socket)
+    {
+        Console.WriteLine($"[+] Client connected: {socket.RemoteEndPoint}");
+        var pipe = new Pipe();
+
+        // Start two concurrent tasks: one filling the pipe, one reading from it.
+        Task writing = FillPipeAsync(socket, pipe.Writer);
+        Task reading = ReadPipeAsync(pipe.Reader);
+        
+        await Task.WhenAll(reading, writing);
+        
+        Console.WriteLine($"[-] Client disconnected: {socket.RemoteEndPoint}");
+    }
+
+    private static async Task FillPipeAsync(Socket socket, PipeWriter writer)
+    {
+        const int minimumBufferSize = 512;
+        while (true)
+        {
+            try
+            {
+                // Request a memory block from the PipeWriter
+                Memory<byte> memory = writer.GetMemory(minimumBufferSize);
+                int bytesRead = await socket.ReceiveAsync(memory, SocketFlags.None);
+                if (bytesRead == 0) break; // Connection closed
+                
+                // Tell the PipeWriter how much data was actually written
+                writer.Advance(bytesRead);
+
+                // Make the data available to the PipeReader and check for backpressure
+                FlushResult result = await writer.FlushAsync();
+                if (result.IsCompleted) break;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error filling pipe: {ex.Message}");
+                break;
+            }
+        }
+        await writer.CompleteAsync();
+    }
+
+    private static async Task ReadPipeAsync(PipeReader reader)
+    {
+        while (true)
+        {
+            ReadResult result = await reader.ReadAsync();
+            ReadOnlySequence<byte> buffer = result.Buffer;
+
+            // Process all complete messages in the buffer
+            while (TryReadMessage(ref buffer, out string? message))
+            {
+                Console.WriteLine($"  -> Received Message: {message}");
+            }
+
+            // Tell the pipe how much of the buffer we have consumed
+            reader.AdvanceTo(buffer.Start, buffer.End);
+            
+            if (result.IsCompleted) break;
+        }
+        await reader.CompleteAsync();
+    }
+    
+    // This is the core protocol parsing logic
+    private static bool TryReadMessage(ref ReadOnlySequence<byte> buffer, out string? message)
+    {
+        message = null;
+        if (buffer.Length < 4) return false; // Not enough data for the length prefix
+
+        // Read the 4-byte length prefix without slicing or copying if possible
+        var lengthSpan = buffer.Slice(0, 4);
+        int messageLength = IPAddress.NetworkToHostOrder(BitConverter.ToInt32(lengthSpan));
+        
+        // Check if the full message body is in the buffer yet
+        if (buffer.Length < 4 + messageLength) return false;
+
+        // Slice the complete message from the buffer
+        var messageBuffer = buffer.Slice(4, messageLength);
+        message = Encoding.UTF8.GetString(messageBuffer);
+        
+        // Advance the buffer past the message we just processed
+        buffer = buffer.Slice(messageBuffer.End);
+        return true;
+    }
+}
+```
+
+**2. A Simple TCP Client to Test the Server (`Client.cs` in another project)**
+```csharp
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+
+var client = new Socket(SocketType.Stream, ProtocolType.Tcp);
+await client.ConnectAsync(IPAddress.Loopback, 8087);
+Console.WriteLine("Connected to server.");
+
+await SendMessage("Hello");
+await Task.Delay(500);
+await SendMessage("This is a longer message from the client.");
+await Task.Delay(500);
+await SendMessage("Goodbye");
+
+client.Shutdown(SocketShutdown.Both);
+
+async Task SendMessage(string text)
+{
+    byte[] body = Encoding.UTF8.GetBytes(text);
+    // Convert length to network byte order (big-endian)
+    byte[] lengthPrefix = BitConverter.GetBytes(IPAddress.HostToNetworkOrder(body.Length));
+    
+    await client.SendAsync(lengthPrefix, SocketFlags.None);
+    await client.SendAsync(body, SocketFlags.None);
+    Console.WriteLine($"Sent: {text}");
+}
+```
+
+**Explanation:**
+1.  **Decoupling with a `Pipe`:** The `Pipe` object acts as a high-performance, in-memory buffer that decouples the network I/O (`FillPipeAsync`) from the protocol parsing (`ReadPipeAsync`). This is a key pattern. One task can be reading from the network while another is simultaneously parsing data that has already been received.
+2.  **Memory Management:** Instead of `new byte[size]`, we use `writer.GetMemory()`. The `Pipe` manages a pool of memory blocks, significantly reducing GC pressure. We "rent" a buffer and return it when we're done.
+3.  **Backpressure:** `writer.FlushAsync()` returns a `FlushResult`. If the pipe's internal buffer is full (because the reader is slow), this call will asynchronously wait. This built-in backpressure mechanism prevents an application from being overwhelmed by a fast sender.
+4.  **`ReadOnlySequence<byte>`:** The `PipeReader` gives us a `ReadOnlySequence<byte>`, which represents a sequence of memory blocks. This is crucial because a single logical message from the network might span multiple underlying memory buffers. Our `TryReadMessage` logic can handle this composite buffer without needing to copy it into a single contiguous array.
+5.  **Zero-Copy Slicing:** `buffer.Slice()` is a very cheap operation that creates a view over the existing memory without allocating or copying new data. This is fundamental to the performance of pipelines.
+***

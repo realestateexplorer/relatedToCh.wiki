@@ -3778,3 +3778,135 @@ async Task SendMessage(string text)
 4.  **`ReadOnlySequence<byte>`:** The `PipeReader` gives us a `ReadOnlySequence<byte>`, which represents a sequence of memory blocks. This is crucial because a single logical message from the network might span multiple underlying memory buffers. Our `TryReadMessage` logic can handle this composite buffer without needing to copy it into a single contiguous array.
 5.  **Zero-Copy Slicing:** `buffer.Slice()` is a very cheap operation that creates a view over the existing memory without allocating or copying new data. This is fundamental to the performance of pipelines.
 ***
+what is prev in React ?
+***
+Of course! This is an excellent and fundamental question in React.
+
+In React, `prev` is a conventional name for a variable that holds the **previous state** when you are updating a component's state. It is used in the "functional update" form of a state setter function (like the one returned by the `useState` hook).
+
+Let's break it down.
+
+### Two Ways to Update State with `useState`
+
+When you declare state with `useState`, you get back an array with two elements: the current state value and a function to update it.
+
+```jsx
+const [count, setCount] = useState(0);
+```
+
+You can call `setCount` in two ways:
+
+1.  **Passing a new value directly:**
+    ```jsx
+    setCount(5);       // Sets the count to 5
+    setCount(count + 1); // Sets the count to the current value of 'count' + 1
+    ```
+
+2.  **Passing a function (the "functional update" form):** This is where `prev` comes in.
+    ```jsx
+    setCount(prevCount => prevCount + 1);
+    ```
+    *   **`prevCount`** (you can name it anything, but `prev` or `prevState` is the convention) is a **parameter** provided by React itself.
+    *   React guarantees that the value of this parameter will be the **most up-to-date state value at the moment the update is applied**.
+    *   The function should return the new state value.
+
+---
+
+### Why is `prev` Necessary? The Stale State Problem
+
+You might wonder, "Why not just use `setCount(count + 1)` all the time?"
+
+The reason is that **React state updates can be asynchronous and batched**. React may group multiple `setState` calls into a single re-render for performance. This can lead to a problem called "stale state."
+
+**A Classic Example: The "Wrong" Way**
+
+Imagine you have a button that should increment a counter three times on a single click. A beginner might write this:
+
+```jsx
+import React, { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  const handleTripleIncrement = () => {
+    // ❌ This will NOT work as expected
+    setCount(count + 1);
+    setCount(count + 1);
+    setCount(count + 1);
+  };
+
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={handleTripleIncrement}>Increment by 3</button>
+    </div>
+  );
+}
+```
+
+If you click this button when the count is `0`, the count will only become `1`, not `3`.
+
+**Why it fails:**
+The `handleTripleIncrement` function "closes over" the value of `count` from the render it was created in. When you click the button, `count` is `0`. All three `setCount(count + 1)` calls are essentially `setCount(0 + 1)`. React batches these updates and sees three requests to set the state to `1`. The final result is just `1`.
+
+**The "Correct" Way with `prev`**
+
+Now, let's fix it using the functional update form:
+
+```jsx
+import React, { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  const handleTripleIncrement = () => {
+    // ✅ This works perfectly!
+    setCount(prevCount => prevCount + 1);
+    setCount(prevCount => prevCount + 1);
+    setCount(prevCount => prevCount + 1);
+  };
+
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={handleTripleIncrement}>Increment by 3</button>
+    </div>
+  );
+}
+```
+
+**Why it works:**
+When you pass a function to `setCount`, React queues these functions. When it processes the queue, it executes them in order, ensuring the return value of one update becomes the `prevCount` for the next one.
+1.  The first call receives `0` as `prevCount` and returns `1`.
+2.  The second call receives the new state `1` as `prevCount` and returns `2`.
+3.  The third call receives the new state `2` as `prevCount` and returns `3`.
+
+The final result is `3`, as expected.
+
+---
+
+### Best Practice and Rule of Thumb
+
+> **If your new state depends on the previous state, *always* use the functional update form.**
+
+#### Other Examples:
+
+*   **Toggling a boolean:**
+    ```jsx
+    // Good: Always works, regardless of batching.
+    setIsVisible(prevIsVisible => !prevIsVisible);
+
+    // Bad: Can be unreliable if multiple toggles are called in the same event.
+    setIsVisible(!isVisible);
+    ```
+
+*   **Adding an item to an array:**
+    ```jsx
+    // Good: Guarantees you are adding to the most recent version of the array.
+    setItems(prevItems => [...prevItems, newItem]);
+
+    // Bad: `items` might be stale if another update was queued.
+    setItems([...items, newItem]);
+    ```
+
+In summary, `prev` is your tool to safely and reliably update state when the new state is calculated from the old state, protecting you from issues caused by React's asynchronous and batched nature.

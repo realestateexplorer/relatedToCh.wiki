@@ -4567,3 +4567,294 @@ print(PLUGIN_REGISTRY)
     *   **Registration:** After the class object (`new_class`) is created, we can inspect it and perform our custom logic. We check that it's not the `BasePlugin` itself, get its required `plugin_name` attribute from the `attrs` dictionary, and add the class object to our global `PLUGIN_REGISTRY`.
 4.  **Connecting the Metaclass:** The line `class BasePlugin(metaclass=PluginMeta):` tells Python to use our `PluginMeta` to construct the `BasePlugin` class *and any class that inherits from it*.
 5.  **Automatic Registration:** When the Python interpreter reads the definitions for `DataExportPlugin` and `ImageProcessingPlugin`, it sees that their parent uses `PluginMeta`. It therefore calls `PluginMeta.__new__` to create them, which triggers our registration logic. This happens automatically, without needing decorators or any explicit function calls.
+***
+create examples of interface implementation in c# classes
+***
+Of course! Here are several examples of interface implementation in C#, ranging from simple to more complex scenarios. Each example builds on the last to illustrate different concepts.
+
+### 1. The Basic "Contract" Example
+
+This is the most fundamental use of an interface: defining a "contract" that a class must adhere to.
+
+*   **Scenario:** We need different types of objects (a car, a person) that can all produce a sound. We want to ensure they all have a `MakeSound` method.
+
+**The Interface:**
+```csharp
+// IAudible.cs
+public interface IAudible
+{
+    // Any class implementing this interface MUST provide a public method
+    // with this exact signature.
+    void MakeSound();
+}
+```
+
+**The Implementing Classes:**
+```csharp
+// Car.cs
+using System;
+
+public class Car : IAudible // Car "implements" IAudible
+{
+    public void MakeSound()
+    {
+        Console.WriteLine("Vroom! Vroom!");
+    }
+}
+
+// Person.cs
+using System;
+
+public class Person : IAudible // Person "implements" IAudible
+{
+    public void MakeSound()
+    {
+        Console.WriteLine("Hello, world!");
+    }
+}
+```
+
+**Usage:**
+This allows us to treat different objects polymorphically. We can have a list of `IAudible` objects and not care about their concrete types (`Car` or `Person`).
+
+```csharp
+// Program.cs
+List<IAudible> thingsThatMakeSound = new List<IAudible>();
+thingsThatMakeSound.Add(new Car());
+thingsThatMakeSound.Add(new Person());
+
+foreach (var thing in thingsThatMakeSound)
+{
+    // We can call MakeSound() on any object in the list,
+    // because we know it implements the IAudible interface.
+    thing.MakeSound();
+}
+
+// Expected Output:
+// Vroom! Vroom!
+// Hello, world!
+```
+
+---
+
+### 2. Interface with Properties
+
+Interfaces aren't limited to methods; they can also define properties that a class must implement.
+
+*   **Scenario:** We are modeling items in a game. Every item must have a name and a value.
+
+**The Interface:**
+```csharp
+// IGameItem.cs
+public interface IGameItem
+{
+    // A read-only property (only a 'get' accessor)
+    string Name { get; }
+    
+    // A read/write property ('get' and 'set' accessors)
+    int GoldValue { get; set; }
+}
+```
+
+**The Implementing Class:**
+```csharp
+// Sword.cs
+using System;
+
+public class Sword : IGameItem
+{
+    // The class must implement all properties defined in the interface.
+    public string Name { get; } // We can implement the getter with an init-only setter
+    public int GoldValue { get; set; }
+
+    public Sword(string name, int value)
+    {
+        Name = name;      // Initialized in the constructor
+        GoldValue = value;
+    }
+
+    public void Swing()
+    {
+        Console.WriteLine($"You swing the {Name}.");
+    }
+}
+
+// Potion.cs
+public class Potion : IGameItem
+{
+    public string Name => "Health Potion"; // Implementing getter with an expression-body
+    public int GoldValue { get; set; } = 50; // Initializing the value
+}
+```
+
+**Usage:**
+```csharp
+// Program.cs
+var greatsword = new Sword("Excalibur", 1000);
+var simplePotion = new Potion();
+
+// We can access the properties guaranteed by the interface.
+Console.WriteLine($"{greatsword.Name} is worth {greatsword.GoldValue} gold.");
+Console.WriteLine($"{simplePotion.Name} is worth {simplePotion.GoldValue} gold.");
+
+// We can change a property that has a setter.
+simplePotion.GoldValue = 60;
+Console.WriteLine($"The {simplePotion.Name} is now worth {simplePotion.GoldValue} gold.");
+
+// Expected Output:
+// Excalibur is worth 1000 gold.
+// Health Potion is worth 50 gold.
+// The Health Potion is now worth 60 gold.
+```
+
+---
+
+### 3. Implementing Multiple Interfaces
+
+A class can implement more than one interface, combining multiple contracts into one object.
+
+*   **Scenario:** We have a multi-function machine that can both print and scan documents.
+
+**The Interfaces:**
+```csharp
+// IPrinter.cs
+public interface IPrinter
+{
+    void Print(string document);
+}
+
+// IScanner.cs
+public interface IScanner
+{
+    string Scan();
+}
+```
+
+**The Implementing Class:**
+```csharp
+// MultiFunctionPrinter.cs
+using System;
+
+// This class implements both IPrinter AND IScanner
+public class MultiFunctionPrinter : IPrinter, IScanner
+{
+    public void Print(string document)
+    _docs
+    {
+        Console.WriteLine($"Printing: {document}");
+    }
+
+    public string Scan()
+    {
+        string scannedContent = "This is the content of the scanned page.";
+        Console.WriteLine("Scanning document...");
+        return scannedContent;
+    }
+}
+```
+
+**Usage:**
+We can now use this object in contexts that expect either an `IPrinter` or an `IScanner`.
+
+```csharp
+// Program.cs
+var officeMachine = new MultiFunctionPrinter();
+
+// Use it as a printer
+IPrinter printer = officeMachine;
+printer.Print("My Annual Report");
+
+// Use it as a scanner
+IScanner scanner = officeMachine;
+string content = scanner.Scan();
+Console.WriteLine($"Scanned Content: '{content}'");
+
+// You can also call the methods directly on the concrete object
+officeMachine.Print("Another Document");
+
+// Expected Output:
+// Printing: My Annual Report
+// Scanning document...
+// Scanned Content: 'This is the content of the scanned page.'
+// Printing: Another Document
+```
+
+---
+
+### 4. Explicit Interface Implementation
+
+Sometimes, two interfaces might have a method with the same name, or you might want to hide an interface's method from the class's public API. This is where explicit implementation is used.
+
+*   **Scenario:** We have a `Door` that can be controlled digitally (`IDigitalControl`) or manually (`IManualControl`). Both interfaces have a method called `Open()`.
+
+**The Interfaces:**
+```csharp
+// IControl.cs
+public interface IDigitalControl
+{
+    void Open();
+}
+
+public interface IManualControl
+{
+    void Open();
+}
+```
+
+**The Implementing Class:**
+```csharp
+// SecurityDoor.cs
+using System;
+
+public class SecurityDoor : IDigitalControl, IManualControl
+{
+    // This is an explicit implementation. It's only accessible
+    // when the object is cast to the IDigitalControl interface.
+    void IDigitalControl.Open()
+    {
+        Console.WriteLine("Opening door via digital signal (requires authentication).");
+    }
+
+    // This is another explicit implementation for the other interface.
+    void IManualControl.Open()
+    {
+        Console.WriteLine("Opening door with a physical key.");
+    }
+
+    // We can also provide a public "default" Open method if we want.
+    public void Open()
+    {
+        Console.WriteLine("Please specify control method (digital or manual).");
+    }
+}
+```
+
+**Usage:**
+The specific `Open` method that gets called depends on how you reference the object.
+
+```csharp
+// Program.cs
+var door = new SecurityDoor();
+
+// Calling the public method on the class itself
+door.Open(); 
+
+// To call the digital version, we must cast the object to IDigitalControl
+IDigitalControl digital = door;
+digital.Open();
+
+// To call the manual version, we cast to IManualControl
+IManualControl manual = door;
+manual.Open();
+
+// The following would cause a compile error because the explicitly
+// implemented methods are not part of the class's public members.
+// door.IDigitalControl.Open(); // <-- COMPILE ERROR
+
+// Expected Output:
+// Please specify control method (digital or manual).
+// Opening door via digital signal (requires authentication).
+// Opening door with a physical key.
+```
+
+This pattern is extremely useful for preventing ambiguity and for designing cleaner public APIs when a class needs to fulfill multiple, sometimes conflicting, contracts.

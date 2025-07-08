@@ -867,3 +867,215 @@ foreach (var asset in allAssets)
 *   We've defined the *idea* of a `MediaAsset` without needing a concrete implementation for it.
 *   We've forced all child classes to provide a `GetLicenseInfo` method, ensuring that every concrete asset has this capability, but we let each child decide *how* to implement it. This hides the specific licensing details behind a common, abstract method.
 ***
+create c# code examples that show difference between overwrite and hide methods in c#
+***
+Excellent question. This is a fundamental concept in C# inheritance that often confuses developers. The difference between overriding and hiding a method boils down to one key idea: **polymorphism**.
+
+*   **Overriding** (`virtual`, `override`) **preserves polymorphism**. The method that gets called is determined by the *actual type of the object at runtime*.
+*   **Hiding** (`new`) **breaks polymorphism**. The method that gets called is determined by the *type of the variable* at compile time.
+
+Let's illustrate this with clear code examples.
+
+---
+
+### 1. Method Overriding (`virtual` and `override`)
+
+This is the standard and most common approach. You use it when a derived class wants to provide a more specific implementation of a base class method.
+
+**Concept:** The derived class *replaces* the base class's implementation. When you have a base class variable holding a derived class object, the *derived class's method will be called*.
+
+#### Code Example for Overriding
+
+```csharp
+// --- Base Class ---
+public class Animal
+{
+    // The 'virtual' keyword allows this method to be overridden by derived classes.
+    public virtual void MakeSound()
+    {
+        Console.WriteLine("The animal makes a generic sound.");
+    }
+}
+
+// --- Derived Class ---
+public class Dog : Animal
+{
+    // The 'override' keyword replaces the base class's implementation.
+    public override void MakeSound()
+    {
+        Console.WriteLine("The dog says: Woof! Woof!");
+    }
+}
+
+// --- Demonstration ---
+public static void DemonstrateOverriding()
+{
+    Console.WriteLine("--- Method Overriding Demo ---");
+
+    // Scenario 1: Variable and object are both the derived type.
+    Console.WriteLine("Variable type: Dog, Object type: Dog");
+    Dog myDog = new Dog();
+    myDog.MakeSound(); // Prints "The dog says: Woof! Woof!" (As expected)
+
+    // Scenario 2: The KEY scenario for polymorphism.
+    // The variable is the base type, but the object is the derived type.
+    Console.WriteLine("\nVariable type: Animal, Object type: Dog");
+    Animal myPet = new Dog(); // A Dog "is-a" Animal.
+
+    // Because MakeSound() is virtual and overridden, the runtime looks at the
+    // OBJECT's actual type (Dog) to decide which method to call.
+    myPet.MakeSound(); // Prints "The dog says: Woof! Woof!"
+}
+```
+
+**Key Takeaway for Overriding:** The method of the **actual object (`Dog`)** is called, regardless of the variable's type (`Animal`). This is polymorphism in action.
+
+---
+
+### 2. Method Hiding (`new`)
+
+This is less common and should be used with caution. You use it when a derived class wants to provide a *new* method with the same name as a base class method, effectively "hiding" the base version.
+
+**Concept:** The derived class method *hides* the base class method. It does **not** replace it. The method that gets called depends on the type of the variable you are using to call it.
+
+#### Code Example for Hiding
+
+```csharp
+// --- Base Class ---
+public class Character
+{
+    // This method is NOT virtual. It cannot be truly overridden.
+    public void UseAbility()
+    {
+        Console.WriteLine("The character uses a basic ability.");
+    }
+}
+
+// --- Derived Class ---
+public class Mage : Character
+{
+    // The 'new' keyword explicitly tells the compiler we want to HIDE
+    // the base class method. If you omit 'new', the code still works
+    // but you'll get a compiler warning.
+    public new void UseAbility()
+    {
+        Console.WriteLine("The mage casts a powerful fireball!");
+    }
+}
+
+// --- Demonstration ---
+public static void DemonstrateHiding()
+{
+    Console.WriteLine("\n--- Method Hiding Demo ---");
+
+    // Scenario 1: Variable and object are both the derived type.
+    Console.WriteLine("Variable type: Mage, Object type: Mage");
+    Mage myMage = new Mage();
+    myMage.UseAbility(); // Calls the Mage's new method.
+                         // Prints "The mage casts a powerful fireball!"
+
+    // Scenario 2: The KEY scenario that shows the difference.
+    // The variable is the base type, but the object is the derived type.
+    Console.WriteLine("\nVariable type: Character, Object type: Mage");
+    Character myPlayer = new Mage(); // A Mage "is-a" Character.
+
+    // Because UseAbility() is HIDDEN (not overridden), the compiler looks at the
+    // VARIABLE's type (Character) to decide which method to call.
+    // It is unaware of the "new" method in Mage.
+    myPlayer.UseAbility(); // Prints "The character uses a basic ability."
+}
+
+```
+
+**Key Takeaway for Hiding:** The method called depends on the **type of the variable (`Character` or `Mage`)**, not the actual object it holds. The polymorphic behavior is lost.
+
+---
+
+### Putting It All Together in a Runnable Program
+
+This program runs both demonstrations so you can see the outputs side-by-side.
+
+```csharp
+using System;
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        DemonstrateOverriding();
+        Console.WriteLine("=====================================");
+        DemonstrateHiding();
+    }
+
+    // --- Overriding Example Code ---
+    public class Animal
+    {
+        public virtual void MakeSound()
+        {
+            Console.WriteLine("The animal makes a generic sound.");
+        }
+    }
+    public class Dog : Animal
+    {
+        public override void MakeSound()
+        {
+            Console.WriteLine("The dog says: Woof! Woof!");
+        }
+    }
+    public static void DemonstrateOverriding()
+    {
+        Console.WriteLine("--- Method Overriding Demo (virtual/override) ---");
+        Console.WriteLine("Variable type: Dog, Object type: Dog");
+        Dog myDog = new Dog();
+        myDog.MakeSound(); // Result: Woof! Woof!
+
+        Console.WriteLine("\nVariable type: Animal, Object type: Dog");
+        Animal myPet = new Dog();
+        myPet.MakeSound(); // Result: Woof! Woof! (Polymorphism works!)
+    }
+
+
+    // --- Hiding Example Code ---
+    public class Character
+    {
+        public void UseAbility()
+        {
+            Console.WriteLine("The character uses a basic ability.");
+        }
+    }
+    public class Mage : Character
+    {
+        public new void UseAbility()
+        {
+            Console.WriteLine("The mage casts a powerful fireball!");
+        }
+    }
+    public static void DemonstrateHiding()
+    {
+        Console.WriteLine("\n--- Method Hiding Demo (new) ---");
+        Console.WriteLine("Variable type: Mage, Object type: Mage");
+        Mage myMage = new Mage();
+        myMage.UseAbility(); // Result: The mage casts a powerful fireball!
+
+        Console.WriteLine("\nVariable type: Character, Object type: Mage");
+        Character myPlayer = new Mage();
+        myPlayer.UseAbility(); // Result: The character uses a basic ability. (Polymorphism is broken!)
+    }
+}
+```
+
+### Summary Table
+
+| Feature                        | Overriding (`virtual`/`override`)                                         | Hiding (`new`)                                                               |
+| ------------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Purpose**                    | To provide a specialized implementation of an existing base class method. | To introduce a new method in the derived class that happens to have the same name as a base method. |
+| **Polymorphism**               | **Preserves it.** The object's *actual runtime type* determines the call.   | **Breaks it.** The *variable's compile-time type* determines the call.       |
+| **Relationship between methods** | The new method **replaces** the base method in the inheritance chain.       | The new method **hides** the base method. The base method is still accessible via casting. |
+| **When to Use**                | The default choice for specializing behavior in an "is-a" relationship.   | Rarely. Use when a base class from a library (you can't edit) has a method name you need for a different purpose, and you want to signal this intent clearly. |
+
+### When Should You Use Hiding (`new`)?
+
+You should almost always prefer overriding. Hiding is a niche feature and can lead to confusing and unexpected behavior. A valid use case might be:
+
+You are using a third-party library with a `BaseClass`. It has a method `DoWork()`. In your `DerivedClass`, you need to create a `DoWork()` method with a completely different signature or purpose that has nothing to do with the base implementation. Since you cannot add `virtual` to the third-party `BaseClass`, you use `new` to resolve the name collision and make your intention clear to other developers.
+***

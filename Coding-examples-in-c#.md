@@ -582,3 +582,288 @@ public class Program
 }
 ```
 ***
+create c# code examples that show OOP concepts in c#
+***
+Of course! Object-Oriented Programming (OOP) is the foundation of C#. The four main pillars of OOP are **Encapsulation**, **Inheritance**, **Polymorphism**, and **Abstraction**.
+
+Here are C# code examples that build on each other to demonstrate these concepts in a practical way. We'll model a simple system for different kinds of digital media.
+
+---
+
+### 1. Encapsulation
+
+**Concept:** Hiding the internal state (data) of an object and controlling access to it through public methods or properties. This prevents external code from accidentally putting the object into an invalid state.
+
+We'll start with a `MediaAsset` class that encapsulates its data using properties.
+
+```csharp
+// --- The Class demonstrating Encapsulation ---
+public class MediaAsset
+{
+    // A private backing field for the name.
+    private string _name;
+
+    // Public property for the Name. The "set" accessor contains validation logic.
+    public string Name
+    {
+        get { return _name; }
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new ArgumentException("Asset name cannot be empty.");
+            }
+            _name = value;
+        }
+    }
+
+    // Auto-property with a private setter. It can be read by anyone,
+    // but only set from within this class (e.g., in the constructor).
+    public int AssetId { get; private set; }
+
+    // Constructor to initialize the object in a valid state.
+    public MediaAsset(int id, string name)
+    {
+        AssetId = id; // Set the property with the private setter.
+        Name = name;    // Use the Name property to trigger validation.
+    }
+
+    public void DisplayInfo()
+    {
+        Console.WriteLine($"ID: {AssetId}, Name: {Name}");
+    }
+}
+
+// --- How to use it ---
+Console.WriteLine("--- 1. Encapsulation Example ---");
+var photo = new MediaAsset(101, "Vacation_Photo.jpg");
+photo.DisplayInfo(); // Output: ID: 101, Name: Vacation_Photo.jpg
+
+// photo.AssetId = 200; // COMPILE ERROR: Cannot change AssetId due to private setter.
+
+try
+{
+    photo.Name = ""; // This will throw the exception from our setter.
+}
+catch (ArgumentException ex)
+{
+    Console.WriteLine($"Error caught: {ex.Message}");
+}
+```
+
+**How it shows Encapsulation:**
+*   The `_name` field is `private`, so it cannot be accessed directly from outside the class.
+*   The `Name` property provides controlled public access, ensuring the name is never empty.
+*   The `AssetId` property is read-only from the outside, protecting its integrity after creation.
+
+---
+
+### 2. Inheritance
+
+**Concept:** Creating a new class (a "derived" or "child" class) from an existing class (a "base" or "parent" class). The child class inherits the public and protected members of the parent, allowing for code reuse and the creation of an "is-a" relationship.
+
+Let's create `VideoAsset` and `AudioAsset` classes that **inherit** from `MediaAsset`.
+
+```csharp
+// --- The Child Class demonstrating Inheritance ---
+public class VideoAsset : MediaAsset // The ":" signifies inheritance
+{
+    // Property specific to VideoAsset
+    public double DurationSeconds { get; set; }
+
+    // The constructor calls the base class's constructor using the `base` keyword.
+    // This is required to initialize the inherited members (AssetId, Name).
+    public VideoAsset(int id, string name, double duration) : base(id, name)
+    {
+        DurationSeconds = duration;
+    }
+}
+
+public class AudioAsset : MediaAsset
+{
+    // Property specific to AudioAsset
+    public string Artist { get; set; }
+
+    public AudioAsset(int id, string name, string artist) : base(id, name)
+    {
+        Artist = artist;
+    }
+}
+
+// --- How to use it ---
+Console.WriteLine("\n--- 2. Inheritance Example ---");
+var video = new VideoAsset(201, "Product_Demo.mp4", 180.5);
+video.DisplayInfo(); // This method is INHERITED from MediaAsset!
+Console.WriteLine($"Duration: {video.DurationSeconds}s");
+
+var song = new AudioAsset(301, "A_Great_Song.mp3", "The C# Coders");
+song.DisplayInfo(); // Also inherited.
+Console.WriteLine($"Artist: {song.Artist}");
+```
+
+**How it shows Inheritance:**
+*   `VideoAsset` and `AudioAsset` are both a type of `MediaAsset`.
+*   They automatically get the `AssetId`, `Name` properties and the `DisplayInfo()` method without needing to rewrite them.
+*   They add their own specific properties (`DurationSeconds`, `Artist`).
+
+---
+
+### 3. Polymorphism
+
+**Concept:** "Many forms." This allows objects of different derived classes to be treated as objects of their common base class. The most common way to achieve this is by overriding a `virtual` method from the base class. The correct method implementation for the object's actual type is called at runtime.
+
+Let's make the `DisplayInfo()` method polymorphic.
+
+```csharp
+// --- Modified Base Class for Polymorphism ---
+public class MediaAsset
+{
+    // ... (same properties and constructor as before) ...
+    public string Name { get; set; }
+    public int AssetId { get; private set; }
+
+    public MediaAsset(int id, string name) { AssetId = id; Name = name; }
+
+    // Mark the method as "virtual" so derived classes can provide their own version.
+    public virtual void DisplayInfo()
+    {
+        Console.WriteLine($"ID: {AssetId}, Name: {Name}");
+    }
+}
+
+// --- Modified Child Classes to Override the Method ---
+public class VideoAsset : MediaAsset
+{
+    // ... (same property and constructor as before) ...
+    public double DurationSeconds { get; set; }
+    public VideoAsset(int id, string name, double duration) : base(id, name) { DurationSeconds = duration; }
+
+    // Use the "override" keyword to provide a specialized implementation.
+    public override void DisplayInfo()
+    {
+        Console.WriteLine($"Video -> ID: {AssetId}, Name: {Name}, Duration: {DurationSeconds}s");
+    }
+}
+
+public class AudioAsset : MediaAsset
+{
+    // ... (same property and constructor as before) ...
+    public string Artist { get; set; }
+    public AudioAsset(int id, string name, string artist) : base(id, name) { Artist = artist; }
+
+    // Override for AudioAsset.
+    public override void DisplayInfo()
+    {
+        Console.WriteLine($"Audio -> ID: {AssetId}, Name: {Name}, Artist: {Artist}");
+    }
+}
+
+
+// --- How to use it to see Polymorphism in action ---
+Console.WriteLine("\n--- 3. Polymorphism Example ---");
+
+// Create a list of the BASE type.
+List<MediaAsset> allAssets = new List<MediaAsset>();
+
+// Add objects of the DERIVED types to the list.
+allAssets.Add(new MediaAsset(101, "Generic_File.dat"));
+allAssets.Add(new VideoAsset(201, "Product_Demo.mp4", 180.5));
+allAssets.Add(new AudioAsset(301, "A_Great_Song.mp3", "The C# Coders"));
+
+// Loop through the list and call the same method on each object.
+foreach (var asset in allAssets)
+{
+    // C# automatically calls the correct version of DisplayInfo() at runtime!
+    asset.DisplayInfo();
+}
+```
+
+**How it shows Polymorphism:**
+*   We can store `VideoAsset` and `AudioAsset` objects in a `List<MediaAsset>`.
+*   When we call `asset.DisplayInfo()`, the program checks the *actual* type of the object (`VideoAsset` or `AudioAsset`) and calls its specific `override`n method. This is "late binding" or "dynamic dispatch."
+
+---
+
+### 4. Abstraction
+
+**Concept:** Hiding complex implementation details and exposing only the essential, high-level features. This is achieved in C# using `abstract` classes and `interfaces`. An `abstract` class cannot be instantiated itself and can contain `abstract` methods (methods without a body) that derived classes *must* implement.
+
+Let's make `MediaAsset` abstract because a "generic" media asset doesn't really exist; it's always something more specific. We'll also add an abstract method `GetLicenseInfo()`.
+
+```csharp
+// --- The Abstract Base Class ---
+// "abstract" means you cannot create an instance of MediaAsset directly.
+public abstract class MediaAsset
+{
+    public string Name { get; set; }
+    public int AssetId { get; private set; }
+
+    public MediaAsset(int id, string name) { AssetId = id; Name = name; }
+
+    public virtual void DisplayInfo()
+    {
+        Console.WriteLine($"ID: {AssetId}, Name: {Name}");
+    }
+
+    // An "abstract" method has no implementation. It defines a "contract"
+    // that any non-abstract child class MUST provide an implementation for.
+    public abstract string GetLicenseInfo();
+}
+
+// --- The Child Classes must now implement the abstract method ---
+public class VideoAsset : MediaAsset
+{
+    public double DurationSeconds { get; set; }
+    public VideoAsset(int id, string name, double duration) : base(id, name) { DurationSeconds = duration; }
+
+    public override void DisplayInfo()
+    {
+        Console.WriteLine($"Video -> ID: {AssetId}, Name: {Name}, Duration: {DurationSeconds}s");
+    }
+
+    // Must implement this method.
+    public override string GetLicenseInfo()
+    {
+        return $"Standard video license for {Name}.";
+    }
+}
+
+public class AudioAsset : MediaAsset
+{
+    public string Artist { get; set; }
+    public AudioAsset(int id, string name, string artist) : base(id, name) { Artist = artist; }
+
+    public override void DisplayInfo()
+    {
+        Console.WriteLine($"Audio -> ID: {AssetId}, Name: {Name}, Artist: {Artist}");
+    }
+
+    // Must implement this method.
+    public override string GetLicenseInfo()
+    {
+        return $"Music license for '{Name}' by {Artist}.";
+    }
+}
+
+// --- How to use it ---
+Console.WriteLine("\n--- 4. Abstraction Example ---");
+
+// var genericAsset = new MediaAsset(99, "test"); // COMPILE ERROR: Cannot create an instance of the abstract type 'MediaAsset'.
+
+List<MediaAsset> allAssets = new List<MediaAsset>
+{
+    new VideoAsset(202, "Tutorial.mov", 300),
+    new AudioAsset(302, "Podcast_Ep1.mp3", "Tech Talks")
+};
+
+foreach (var asset in allAssets)
+{
+    asset.DisplayInfo();
+    Console.WriteLine($"   License: {asset.GetLicenseInfo()}"); // Call the required method.
+}
+```
+
+**How it shows Abstraction:**
+*   We've defined the *idea* of a `MediaAsset` without needing a concrete implementation for it.
+*   We've forced all child classes to provide a `GetLicenseInfo` method, ensuring that every concrete asset has this capability, but we let each child decide *how* to implement it. This hides the specific licensing details behind a common, abstract method.
+***

@@ -2472,3 +2472,157 @@ public class SearchAlgorithms
 }
 ```
 ***
+write c# code for bubble sort - no tuple
+***
+Of course! Here is the C# code for the Bubble Sort algorithm using the traditional method for swapping variables, without using tuples.
+
+This version uses a temporary variable (`temp`) to hold a value during the swap, which is a fundamental programming concept and works in all versions of C#.
+
+### 1. Classic Bubble Sort (Without Tuples)
+
+This version includes an optimization to stop early if the array becomes sorted before all passes are complete.
+
+```csharp
+using System;
+
+public class BubbleSorter
+{
+    /// <summary>
+    /// Sorts an integer array in ascending order using the Bubble Sort algorithm.
+    /// This implementation uses a temporary variable for swapping elements.
+    /// </summary>
+    /// <param name="arr">The array of integers to be sorted.</param>
+    public static void BubbleSort(int[] arr)
+    {
+        // Get the total number of elements in the array
+        int n = arr.Length;
+        bool swapped;
+
+        // The outer loop represents the number of passes through the array.
+        // We need at most n-1 passes.
+        for (int i = 0; i < n - 1; i++)
+        {
+            // A flag to detect if any swap happened in this pass.
+            // If no swaps occur, the array is sorted, and we can exit early.
+            swapped = false;
+
+            // The inner loop performs the comparisons and swaps.
+            // The boundary is n - i - 1 because after each pass 'i',
+            // the largest 'i' elements are already at the end of the array.
+            for (int j = 0; j < n - i - 1; j++)
+            {
+                // Compare the adjacent elements
+                if (arr[j] > arr[j + 1])
+                {
+                    // If the elements are in the wrong order, swap them.
+                    
+                    // 1. Store the value of the first element in a temporary variable
+                    int temp = arr[j];
+                    
+                    // 2. Assign the value of the second element to the first
+                    arr[j] = arr[j + 1];
+                    
+                    // 3. Assign the stored value from the temp variable to the second element
+                    arr[j + 1] = temp;
+
+                    // A swap has occurred, so set the flag to true
+                    swapped = true;
+                }
+            }
+
+            // If no elements were swapped during this pass, the array is fully sorted.
+            if (swapped == false)
+            {
+                break; // Exit the outer loop
+            }
+        }
+    }
+
+    /// <summary>
+    /// A helper method to print the elements of an array to the console.
+    /// </summary>
+    /// <param name="arr">The array to print.</param>
+    public static void PrintArray(int[] arr)
+    {
+        Console.WriteLine(string.Join(", ", arr));
+    }
+}
+```
+
+### Complete Runnable Example
+
+Here is how you would use the `BubbleSort` method in a complete C# program.
+
+```csharp
+using System;
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        // Define an unsorted array of numbers
+        int[] numbers = { 64, 34, 25, 12, 22, 11, 90, 5 };
+
+        Console.WriteLine("Original array:");
+        BubbleSorter.PrintArray(numbers);
+
+        // Call the BubbleSort method to sort the array in place
+        BubbleSorter.BubbleSort(numbers);
+
+        Console.WriteLine("\nSorted array:");
+        BubbleSorter.PrintArray(numbers);
+    }
+}
+
+public class BubbleSorter
+{
+    /// <summary>
+    /// Sorts an integer array in ascending order using the Bubble Sort algorithm.
+    /// This implementation uses a temporary variable for swapping elements.
+    /// </summary>
+    public static void BubbleSort(int[] arr)
+    {
+        int n = arr.Length;
+        bool swapped;
+
+        for (int i = 0; i < n - 1; i++)
+        {
+            swapped = false;
+            for (int j = 0; j < n - i - 1; j++)
+            {
+                if (arr[j] > arr[j + 1])
+                {
+                    // Swap logic using a temporary variable
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                    swapped = true;
+                }
+            }
+            
+            if (!swapped)
+            {
+                break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A helper method to print the elements of an array.
+    /// </summary>
+    public static void PrintArray(int[] arr)
+    {
+        Console.WriteLine(string.Join(", ", arr));
+    }
+}
+```
+
+#### Output of the program:
+```
+Original array:
+64, 34, 25, 12, 22, 11, 90, 5
+
+Sorted array:
+5, 11, 12, 22, 25, 34, 64, 90
+```
+***

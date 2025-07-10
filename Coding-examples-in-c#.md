@@ -1079,3 +1079,331 @@ You should almost always prefer overriding. Hiding is a niche feature and can le
 
 You are using a third-party library with a `BaseClass`. It has a method `DoWork()`. In your `DerivedClass`, you need to create a `DoWork()` method with a completely different signature or purpose that has nothing to do with the base implementation. Since you cannot add `virtual` to the third-party `BaseClass`, you use `new` to resolve the name collision and make your intention clear to other developers.
 ***
+provide C# code examples for Azure ServiceBus and Azure Functions
+***
+Of course! Here are comprehensive C# code examples for integrating Azure Service Bus with Azure Functions, covering the most common scenarios.
+
+We'll look at two primary workflows:
+1.  **Queue-based Communication**: A standalone application sends a message to a Service Bus Queue, and an Azure Function is triggered to process it.
+2.  **Topic/Subscription-based Communication**: An HTTP-triggered Azure Function sends a message to a Service Bus Topic, and another Azure Function, subscribed to that topic, is triggered to process it.
+
+### Prerequisites
+
+Before you start, you'll need:
+
+1.  **Azure Subscription**: [Create one for free](https://azure.microsoft.com/free/).
+2.  **Azure Service Bus Namespace**:
+    *   In the Azure Portal, create a Service Bus Namespace (choose the Standard or Premium tier to use Topics).
+    *   Inside the namespace, create a **Queue** named `my-queue`.
+    *   Create a **Topic** named `my-topic`.
+    *   Inside the topic, create a **Subscription** named `my-subscription`.
+    *   Get the **Connection String** for your namespace (under "Shared access policies").
+3.  **.NET 8 SDK**: [Download here](https://dotnet.microsoft.com/download).
+4.  **Azure Functions Core Tools**: `npm install -g azure-functions-core-tools@4 --unsafe-perm true`.
+5.  **An IDE**: Visual Studio 2022 or Visual Studio Code.
+
+---
+
+### Scenario 1: Sending to a Queue & Triggering a Function
+
+This scenario demonstrates a simple, reliable messaging pattern.
+
+#### Part A: The Sender (Console Application)
+
+This console app will send a message to the `my-queue`.
+
+1.  **Create a new Console App:**
+    ```bash
+    dotnet new console -o ServiceBusSenderApp
+    cd ServiceBusSenderApp
+    ```
+
+2.  **Install the Azure Service Bus SDK:**
+    ```bash
+    dotnet add package Azure.Messaging.ServiceBus
+    ```
+
+3.  **Write the code in `Program.cs`:**
+
+    ```csharp
+    // Program.cs
+    using System.Threading.Tasks;
+    using Azure.Messaging.ServiceBus;
+
+    // A simple model for our message
+    public record Order(string OrderId, int Quantity, decimal UnitPrice);
+
+    public class Program
+    {
+        // Use the connection string from the Azure Portal
+        private const string ConnectionString = "YOUR_SERVICE_BUS_CONNECTION_STRING";
+        private const string QueueName = "my-queue";
+
+        static async Task Main(string[] args)
+        {
+            Console.WriteLine("Sending a message to the Service Bus Queue...");
+
+            // Create a Service Bus client
+            await using var client = new ServiceBusClient(ConnectionString);
+
+            // Create a sender for the specific queue
+            ServiceBusSender sender = client.CreateSender(QueueName);
+
+            try
+            {
+                // Create the message content
+                var order = new Order(Guid.NewGuid().ToString(), 10, 25.99m);
+
+                // Create a ServiceBusMessage containing the serialized order
+                var message = new ServiceBusMessage(System.Text.Json.JsonSerializer.Serialize(order));
+                message.ContentType = "application/json";
+                message.MessageId = order.OrderId; // Use a meaningful MessageId
+
+                Console.WriteLine($"Sending Order: {order.OrderId}");
+
+                // Send the message
+                await sender.SendMessageAsync(message);
+
+                Console.WriteLine("Message was sent successfully!");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"An error occurred: {ex.Message}");
+            }
+            finally
+            {
+                // The 'await using' statement automatically disposes the client and sender
+                Console.WriteLine("Press any key to end the application");
+                Console.ReadKey();
+            }
+        }
+    }
+    ```
+
+#### Part B: The Receiver (Azure Function Trigger)
+
+This function will automatically run whenever a new message arrives in `my-queue`.
+
+1.  **Create a new Azure Function App Project (.NET Isolated Worker Model):**
+    ```bash
+    func init ServiceBusReceiverFunction --dotnet-isolated
+    cd ServiceBusReceiverFunction
+    ```
+
+2.  **Install the Service Bus Extension:**
+    ```bash
+    dotnet add package Microsoft.Azure.Functions.Worker.Extensions.ServiceBus
+    ```
+
+3.  **Create a new function file `ProcessQueueMessage.cs`:**
+
+    ```csharp
+    // ProcessQueueMessage.cs
+    using Microsoft.Azure.Functions.Worker;
+    using Microsoft.Extensions.Logging;
+    using Azure.Messaging.ServiceBus;
+    using System.Text.Json;
+
+    // A simple model to deserialize the message
+    public record Order(string OrderId, int Quantity, decimal UnitPrice);
+
+    public class ProcessQueueMessage
+    {
+        private readonly ILogger<ProcessQueueMessage> _logger;
+
+        public ProcessQueueMessage(ILogger<ProcessQueueMessage> logger)
+        {
+            _logger = logger;
+        }
+
+        [Function(nameof(ProcessQueueMessage))]
+        public void Run(
+            [ServiceBusTrigger("my-queue", Connection = "ServiceBusConnection")]
+            ServiceBusReceivedMessage message)
+        {
+            _logger.LogInformation("Message ID: {id}", message.MessageId);
+            _logger.LogInformation("Message Body: {body}", message.Body.ToString());
+            _logger.LogInformation("Message Content-Type: {contentType}", message.ContentType);
+
+            try
+            {
+                // Deserialize the message body
+                var order = JsonSerializer.Deserialize<Order>(message.Body.ToString());
+
+                if (order != null)
+                {
+                    _logger.LogInformation("Successfully deserialized order {OrderId} with a total cost of {TotalCost}",
+                        order.OrderId,
+                        order.Quantity * order.UnitPrice);
+                    // TODO: Add your business logic here (e.g., save to a database)
+                }
+
+                // The message is automatically completed (deleted from the queue) by the Functions runtime
+                // if the function executes successfully. If an unhandled exception occurs, the message
+                // is abandoned and will be re-processed up to the configured delivery count.
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while processing the message.");
+                // To explicitly send to dead-letter queue, you would need more advanced handling
+                // using a ServiceBusClient injected into the function.
+                throw; // Re-throwing ensures the Functions runtime knows it failed.
+            }
+        }
+    }
+    ```
+
+4.  **Configure the connection in `local.settings.json`:**
+    This file is used for local development. **Do not commit it to source control.**
+
+    ```json
+    {
+      "IsEncrypted": false,
+      "Values": {
+        "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+        "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+        "ServiceBusConnection": "YOUR_SERVICE_BUS_CONNECTION_STRING"
+      }
+    }
+    ```
+
+---
+
+### Scenario 2: Using Topics/Subscriptions & an Output Binding
+
+This shows a fan-out pattern where one message can be processed by multiple independent subscribers.
+
+#### Part A: HTTP Trigger with a Service Bus Output Binding
+
+This function receives an HTTP request and sends a message to the `my-topic`.
+
+1.  **In the same Function App project (`ServiceBusReceiverFunction`), create a new file `PublishTopicMessage.cs`:**
+
+    ```csharp
+    // PublishTopicMessage.cs
+    using Microsoft.Azure.Functions.Worker;
+    using Microsoft.Azure.Functions.Worker.Http;
+    using Microsoft.Extensions.Logging;
+    using System.Net;
+
+    // A simple model for the event
+    public record UserCreatedEvent(string UserId, string Email, DateTime CreatedAt);
+
+    public class PublishTopicMessage
+    {
+        private readonly ILogger<PublishTopicMessage> _logger;
+
+        public PublishTopicMessage(ILogger<PublishTopicMessage> logger)
+        {
+            _logger = logger;
+        }
+
+        // The function is triggered by an HTTP POST request.
+        // The return value of the function is sent to the Service Bus topic.
+        [Function("PublishUserEvent")]
+        [ServiceBusOutput("my-topic", Connection = "ServiceBusConnection")]
+        public async Task<UserCreatedEvent> Run(
+            [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequestData req)
+        {
+            _logger.LogInformation("C# HTTP trigger function processed a request.");
+
+            // Read the request body and deserialize it.
+            // In a real app, you would add more robust validation.
+            var requestBody = await new StreamReader(req.Body).ReadToEndAsync();
+            var userEvent = System.Text.Json.JsonSerializer.Deserialize<UserCreatedEvent>(requestBody);
+
+            if (userEvent == null || string.IsNullOrEmpty(userEvent.UserId))
+            {
+                // This won't work as expected with output bindings directly.
+                // It's better to structure the function to always return a valid message
+                // or handle errors differently. For simplicity, we assume success.
+                _logger.LogError("Invalid user event data received.");
+                // To return an HTTP error, you'd need a multi-output binding.
+                // For this example, we'll proceed assuming valid data.
+            }
+
+            _logger.LogInformation("Publishing event for User ID: {UserId}", userEvent.UserId);
+
+            // The returned object will be automatically serialized and sent to 'my-topic'.
+            return userEvent;
+        }
+    }
+    ```
+
+#### Part B: The Subscriber Function (Topic Trigger)
+
+This function listens to `my-subscription` on `my-topic` and processes the event.
+
+1.  **Again, in the same Function App, create `ProcessTopicMessage.cs`:**
+
+    ```csharp
+    // ProcessTopicMessage.cs
+    using Microsoft.Azure.Functions.Worker;
+    using Microsoft.Extensions.Logging;
+    using Azure.Messaging.ServiceBus;
+    using System.Text.Json;
+
+    // The same event model used by the publisher
+    public record UserCreatedEvent(string UserId, string Email, DateTime CreatedAt);
+
+    public class ProcessTopicMessage
+    {
+        private readonly ILogger<ProcessTopicMessage> _logger;
+
+        public ProcessTopicMessage(ILogger<ProcessTopicMessage> logger)
+        {
+            _logger = logger;
+        }
+
+        [Function(nameof(ProcessTopicMessage))]
+        public void Run(
+            [ServiceBusTrigger(
+                "my-topic",
+                "my-subscription",
+                Connection = "ServiceBusConnection")]
+            ServiceBusReceivedMessage message)
+        {
+            _logger.LogInformation("Received event from topic subscription.");
+            _logger.LogInformation("Message ID: {id}", message.MessageId);
+
+            try
+            {
+                var userEvent = JsonSerializer.Deserialize<UserCreatedEvent>(message.Body.ToString());
+                if (userEvent != null)
+                {
+                    _logger.LogInformation("Processing new user event for {Email}. Sending a welcome email...", userEvent.Email);
+                    // TODO: Add logic to send a welcome email
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to process user creation event.");
+                throw;
+            }
+        }
+    }
+    ```
+
+### How to Run
+
+1.  **Run the Function App:**
+    *   Open a terminal in the `ServiceBusReceiverFunction` directory.
+    *   Make sure your `local.settings.json` is configured.
+    *   Execute `func start`.
+    *   The terminal will show you the running functions, including the URL for the `PublishUserEvent` HTTP trigger.
+
+2.  **Test Scenario 1 (Queue):**
+    *   Open another terminal in the `ServiceBusSenderApp` directory.
+    *   Update `Program.cs` with your connection string.
+    *   Execute `dotnet run`.
+    *   You will see the "Message was sent successfully!" message.
+    *   In the function app's terminal, you will see the logs from `ProcessQueueMessage` as it's triggered and processes the message.
+
+3.  **Test Scenario 2 (Topic):**
+    *   Use a tool like `curl` or Postman to send a POST request to the HTTP trigger URL you saw when you started the function app.
+    *   **Using `curl`:**
+        ```bash
+        curl -X POST "http://localhost:7071/api/PublishUserEvent" -H "Content-Type: application/json" -d '{"UserId": "user-123", "Email": "test@example.com", "CreatedAt": "2023-10-27T10:00:00Z"}'
+        ```
+    *   In the function app's terminal, you will first see the log from `PublishUserEvent` and then immediately see the log from `ProcessTopicMessage` as it gets triggered by the message arriving on the subscription.
+***

@@ -1407,3 +1407,355 @@ This function listens to `my-subscription` on `my-topic` and processes the event
         ```
     *   In the function app's terminal, you will first see the log from `PublishUserEvent` and then immediately see the log from `ProcessTopicMessage` as it gets triggered by the message arriving on the subscription.
 ***
+provide C# code examples for Azure ServiceBus messaging using NServiceBus package
+***
+Of course! Using **NServiceBus** on top of Azure Service Bus is an excellent choice for building robust, scalable, and maintainable messaging systems. NServiceBus abstracts away the low-level complexities of the transport, allowing you to focus on your business logic.
+
+This example will demonstrate a common Command/Event pattern:
+1.  A **Client Endpoint** sends a `PlaceOrder` **Command**.
+2.  A **Server Endpoint** (hosted in an Azure Function) receives and handles the command.
+3.  Upon successful processing, the Server Endpoint publishes an `OrderPlaced` **Event**.
+4.  Another handler within the same Server Endpoint subscribes to and processes this event.
+
+### Prerequisites
+
+1.  **Azure Subscription**: You need an active subscription.
+2.  **Azure Service Bus Namespace**: Create a Service Bus Namespace in the Azure Portal. You'll need its **Connection String**.
+3.  **.NET 8 SDK**.
+4.  **Azure Functions Core Tools**.
+
+---
+
+### Step 1: Project Setup
+
+We'll use a solution with three projects for a clean separation of concerns.
+
+1.  **Create a solution folder and a solution file:**
+    ```bash
+    mkdir NsbWithAzureServiceBus
+    cd NsbWithAzureServiceBus
+    dotnet new sln
+    ```
+
+2.  **Create the Shared Messages project (Class Library):**
+    This project will contain our message contracts (commands and events).
+    ```bash
+    dotnet new classlib -o SharedMessages
+    dotnet sln add SharedMessages
+    ```
+
+3.  **Create the Server Endpoint project (Azure Function):**
+    This will host our message handlers. We'll use the .NET Isolated worker model.
+    ```bash
+    func init ServerEndpoint --dotnet-isolated
+    cd ServerEndpoint
+    # Add a reference to our shared messages
+    dotnet add reference ../SharedMessages
+    cd ..
+    dotnet sln add ServerEndpoint
+    ```
+
+4.  **Create the Client Endpoint project (Console App):**
+    This will send the initial command.
+    ```bash
+    dotnet new console -o ClientEndpoint
+    cd ClientEndpoint
+    # Add a reference to our shared messages
+    dotnet add reference ../SharedMessages
+    cd ..
+    dotnet sln add ClientEndpoint
+    ```
+
+---
+
+### Step 2: Define the Messages
+
+In the `SharedMessages` project, we'll define our command and event.
+
+1.  **Add the NServiceBus package:**
+    ```bash
+    cd SharedMessages
+    dotnet add package NServiceBus
+    ```
+
+2.  Create `PlaceOrder.cs` (our command):
+    ```csharp
+    // SharedMessages/PlaceOrder.cs
+    using NServiceBus;
+
+    namespace SharedMessages
+    {
+        // Commands are imperatives, instructing an endpoint to DO something.
+        public class PlaceOrder : ICommand
+        {
+            public string OrderId { get; set; } = string.Empty;
+            public List<string> ProductIds { get; set; } = new();
+        }
+    }
+    ```
+
+3.  Create `OrderPlaced.cs` (our event):
+    ```csharp
+    // SharedMessages/OrderPlaced.cs
+    using NServiceBus;
+
+    namespace SharedMessages
+    {
+        // Events are facts, notifying subscribers that something HAPPENED.
+        public class OrderPlaced : IEvent
+        {
+            public string OrderId { get; set; } = string.Empty;
+        }
+    }
+    ```
+    *(You can delete the default `Class1.cs` file.)*
+
+---
+
+### Step 3: Build the Server Endpoint (Azure Function)
+
+This is where the business logic lives.
+
+1.  **Navigate to the `ServerEndpoint` project and add the required NServiceBus package:**
+    ```bash
+    cd ../ServerEndpoint
+    dotnet add package NServiceBus.AzureFunctions.Worker.ServiceBus
+    ```
+
+2.  **Create the Command Handler `PlaceOrderHandler.cs`:**
+    ```csharp
+    // ServerEndpoint/PlaceOrderHandler.cs
+    using Microsoft.Extensions.Logging;
+    using NServiceBus;
+    using SharedMessages;
+
+    namespace ServerEndpoint
+    {
+        public class PlaceOrderHandler : IHandleMessages<PlaceOrder>
+        {
+            private readonly ILogger<PlaceOrderHandler> _logger;
+
+            public PlaceOrderHandler(ILogger<PlaceOrderHandler> logger)
+            {
+                _logger = logger;
+            }
+
+            public async Task Handle(PlaceOrder message, IMessageHandlerContext context)
+            {
+                _logger.LogInformation("Processing order {OrderId}...", message.OrderId);
+
+                // TODO: Your business logic here
+                // - Validate the order
+                // - Save to a database
+                // - Charge a credit card
+
+                _logger.LogInformation("Order {OrderId} processed successfully.", message.OrderId);
+
+                // Publish an event to notify other parts of the system
+                var orderPlacedEvent = new OrderPlaced { OrderId = message.OrderId };
+                await context.Publish(orderPlacedEvent);
+            }
+        }
+    }
+    ```
+
+3.  **Create the Event Handler `OrderPlacedHandler.cs`:**
+    ```csharp
+    // ServerEndpoint/OrderPlacedHandler.cs
+    using Microsoft.Extensions.Logging;
+    using NServiceBus;
+    using SharedMessages;
+
+    namespace ServerEndpoint
+    {
+        // This handler subscribes to the OrderPlaced event
+        public class OrderPlacedHandler : IHandleMessages<OrderPlaced>
+        {
+            private readonly ILogger<OrderPlacedHandler> _logger;
+            public OrderPlacedHandler(ILogger<OrderPlacedHandler> logger) => _logger = logger;
+
+            public Task Handle(OrderPlaced message, IMessageHandlerContext context)
+            {
+                // This could be in a separate endpoint (e.g., a "Shipping" endpoint)
+                // but we'll handle it here for simplicity.
+                _logger.LogWarning("Order {OrderId} has been placed. Initiating shipping process.", message.OrderId);
+
+                // TODO: Logic to notify the shipping department
+                return Task.CompletedTask;
+            }
+        }
+    }
+    ```
+
+4.  **Configure NServiceBus in `Program.cs`:**
+    This file wires up the NServiceBus infrastructure with the Azure Functions host.
+
+    ```csharp
+    // ServerEndpoint/Program.cs
+    using Microsoft.Azure.Functions.Worker.Configuration;
+    using Microsoft.Extensions.Hosting;
+    using NServiceBus;
+
+    var host = new HostBuilder()
+        .ConfigureFunctionsWorkerDefaults()
+        .UseNServiceBus((context, endpointConfiguration) =>
+        {
+            // The endpoint name is the same as the input queue name
+            endpointConfiguration.EndpointName = "ServerEndpoint";
+            
+            // Use Azure Service Bus as the transport
+            var transport = endpointConfiguration.UseTransport<AzureServiceBusTransport>();
+            
+            // Use the connection string from the local.settings.json file
+            var connectionString = context.Configuration["AzureServiceBusConnectionString"];
+            transport.ConnectionString(connectionString);
+            
+            // NServiceBus can automatically create queues and topics required for the endpoint
+            // to run. This is great for development but should be disabled in production.
+            endpointConfiguration.EnableInstallers();
+        })
+        .Build();
+
+    host.Run();
+    ```
+
+5.  **Create the Function Trigger `NServiceBusFunction.cs`:**
+    This is the "bridge" that receives the raw Service Bus message and hands it off to NServiceBus for processing.
+
+    ```csharp
+    // ServerEndpoint/NServiceBusFunction.cs
+    using System.Threading.Tasks;
+    using Microsoft.Azure.Functions.Worker;
+    using Microsoft.Extensions.Logging;
+    using NServiceBus;
+
+    namespace ServerEndpoint
+    {
+        public class NServiceBusFunction
+        {
+            private readonly IFunctionEndpoint _functionEndpoint;
+
+            public NServiceBusFunction(IFunctionEndpoint functionEndpoint)
+            {
+                _functionEndpoint = functionEndpoint;
+            }
+
+            [Function("ServerEndpoint")]
+            public async Task Run(
+                [ServiceBusTrigger(
+                    queueName: "ServerEndpoint", // MUST match endpoint name in Program.cs
+                    Connection = "AzureServiceBusConnectionString")]
+                ServiceBusReceivedMessage message,
+                FunctionContext context)
+            {
+                // Let NServiceBus process the message
+                await _functionEndpoint.Process(message, context);
+            }
+        }
+    }
+    ```
+
+6.  **Configure `local.settings.json`:**
+    Add your Service Bus connection string here.
+    ```json
+    {
+      "IsEncrypted": false,
+      "Values": {
+        "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+        "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+        "AzureServiceBusConnectionString": "YOUR_AZURE_SERVICE_BUS_CONNECTION_STRING"
+      }
+    }
+    ```
+
+---
+
+### Step 4: Build the Client Endpoint (Console App)
+
+This application will send the `PlaceOrder` command.
+
+1.  **Navigate to the `ClientEndpoint` project and add the NServiceBus package:**
+    ```bash
+    cd ../ClientEndpoint
+    dotnet add package NServiceBus.Azure.Transports.WindowsAzureServiceBus
+    ```
+
+2.  **Update `Program.cs` to configure and send a message:**
+    ```csharp
+    // ClientEndpoint/Program.cs
+    using NServiceBus;
+    using SharedMessages;
+
+    Console.Title = "ClientEndpoint";
+
+    // --- Configure the NServiceBus Endpoint ---
+    var endpointConfiguration = new EndpointConfiguration("ClientEndpoint");
+
+    // Use Azure Service Bus as the transport
+    var transport = endpointConfiguration.UseTransport<AzureServiceBusTransport>();
+
+    // Provide the connection string
+    // In a real app, load this from a secure configuration source.
+    var connectionString = "YOUR_AZURE_SERVICE_BUS_CONNECTION_STRING";
+    transport.ConnectionString(connectionString);
+
+    // --- Define Routing ---
+    // This tells NServiceBus where to send a specific command.
+    // We are sending PlaceOrder commands to the "ServerEndpoint".
+    var routing = transport.Routing();
+    routing.RouteToEndpoint(typeof(PlaceOrder), "ServerEndpoint");
+
+    // Start the NServiceBus endpoint
+    var endpointInstance = await Endpoint.Start(endpointConfiguration);
+
+    Console.WriteLine("Press 'P' to place an order, or 'Q' to quit.");
+
+    while (true)
+    {
+        var key = Console.ReadKey(true).Key;
+
+        if (key == ConsoleKey.P)
+        {
+            var orderId = Guid.NewGuid().ToString("N").Substring(0, 8);
+            var command = new PlaceOrder
+            {
+                OrderId = orderId,
+                ProductIds = new List<string> { "P-123", "P-456" }
+            };
+
+            await endpointInstance.Send(command);
+            Console.WriteLine($"Sent a PlaceOrder command with OrderId: {orderId}");
+        }
+        else if (key == ConsoleKey.Q)
+        {
+            break;
+        }
+    }
+
+    // Stop the endpoint gracefully
+    await endpointInstance.Stop();
+    ```
+    **Important:** Replace `YOUR_AZURE_SERVICE_BUS_CONNECTION_STRING` with your actual connection string.
+
+---
+
+### Step 5: Run the Solution
+
+1.  **Start the Server:**
+    *   Open a terminal in the `ServerEndpoint` folder.
+    *   Run `func start`.
+    *   The function host will start, and NServiceBus will connect to Azure Service Bus. Because we enabled installers, it will create the `ServerEndpoint` queue and the topic for `OrderPlaced` events if they don't exist.
+
+2.  **Start the Client:**
+    *   Open a *second* terminal in the `ClientEndpoint` folder.
+    *   Run `dotnet run`.
+
+3.  **Test it:**
+    *   In the ClientEndpoint terminal, press the **`P`** key.
+    *   You will see "Sent a PlaceOrder command..."
+    *   Switch to the ServerEndpoint (Azure Function) terminal. You will see two log entries appear almost instantly:
+        1.  `[Information] Processing order {OrderId}...` from `PlaceOrderHandler`.
+        2.  `[Warning] Order {OrderId} has been placed. Initiating shipping process.` from `OrderPlacedHandler`.
+
+This confirms the entire flow worked correctly: Command Sent -> Command Handled -> Event Published -> Event Handled.
+***

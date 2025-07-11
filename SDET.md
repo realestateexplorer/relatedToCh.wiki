@@ -180,3 +180,183 @@ In Visual Studio, you can open the **Test Explorer** (View -> Test Explorer). It
 
 A **test case** is a structured procedure to validate a piece of functionality. In C#, we automate these using testing frameworks like MSTest, writing methods that **Arrange** data, **Act** by calling our code, and **Assert** that the outcome is correct. This practice is fundamental to building reliable and high-quality software.
 ***
+give example using NTest
+***
+Excellent! Let's go through the same concept using **NUnit**, another extremely popular and powerful testing framework for C#.
+
+NUnit has a slightly different syntax for its attributes and assertions, and it offers some very powerful features like data-driven tests, which we'll explore.
+
+---
+
+### A Quick Recap: What is a Test Case?
+
+As a reminder, a test case is a structured procedure with specific inputs, execution steps, and an expected outcome, designed to verify a piece of functionality. We still use the **Arrange-Act-Assert** pattern.
+
+---
+
+### C# Example using NUnit
+
+We'll use the same `SimpleCalculator` class as before to highlight the differences in the testing framework, not the code being tested.
+
+#### 1. The Code to be Tested (The "System Under Test")
+
+This remains the same. Put this in a C# Class Library project.
+
+**`SimpleCalculator.cs`**
+```csharp
+namespace MyMathLib
+{
+    public class SimpleCalculator
+    {
+        public int Add(int a, int b)
+        {
+            // Contains the same deliberate bug to be caught by our tests.
+            return a + b;
+        }
+
+        public double Divide(double a, double b)
+        {
+            if (b == 0)
+            {
+                throw new ArgumentException("Cannot divide by zero.");
+            }
+            return a / b;
+        }
+    }
+}
+```
+
+#### 2. The NUnit Test Project and Test Cases
+
+1.  Create a new **NUnit Test Project** in your solution. (Visual Studio has a template for this).
+2.  If you create a standard Class Library, you must add these NuGet packages:
+    *   `NUnit`
+    *   `NUnit3TestAdapter` (This allows Visual Studio's Test Explorer to discover and run NUnit tests).
+3.  Add a project reference to your `MyMathLib` project.
+
+Now, let's write the test class. Notice the different attributes and assertion syntax.
+
+**`CalculatorTests.cs`**
+```csharp
+using NUnit.Framework; // NUnit's main namespace
+using MyMathLib;      // Your project with the Calculator class
+
+[TestFixture] // In NUnit, [TestFixture] marks a class that contains tests.
+public class CalculatorTests
+{
+    // Test Case 1: Positive Test Case (Happy Path)
+    [Test] // In NUnit, [Test] marks a method as a single test case.
+    public void Add_TwoPositiveNumbers_ReturnsCorrectSum()
+    {
+        // Arrange
+        var calculator = new SimpleCalculator();
+        int number1 = 5;
+        int number2 = 10;
+        int expected = 15;
+
+        // Act
+        int actual = calculator.Add(number1, number2);
+
+        // Assert - NUnit uses a "constraint model" which is very readable.
+        // It reads like a sentence: "Assert that actual is equal to expected."
+        Assert.That(actual, Is.EqualTo(expected));
+    }
+
+    // Test Case 2: Negative Test Case (Testing for an expected error)
+    [Test]
+    public void Divide_ByZero_ThrowsArgumentException()
+    {
+        // Arrange
+        var calculator = new SimpleCalculator();
+        double number1 = 10;
+        double number2 = 0;
+
+        // Act & Assert
+        // NUnit's syntax for asserting an exception is very clean.
+        Assert.Throws<System.ArgumentException>(() => calculator.Divide(number1, number2));
+    }
+
+    // Test Case 3: A failing test that finds our bug
+    [Test]
+    public void Add_MaxValueAndOne_ThrowsOverflowException()
+    {
+        // Arrange
+        var calculator = new SimpleCalculator();
+        int number1 = int.MaxValue;
+        int number2 = 1;
+
+        // Act & Assert
+        // This test will FAIL, because our simple `Add` method doesn't
+        // handle overflow. It wraps around to a negative number.
+        // The test correctly identifies this bug.
+        Assert.Throws<System.OverflowException>(() =>
+        {
+            checked // Use a checked context to force an OverflowException on integer overflow
+            {
+                calculator.Add(number1, number2);
+            }
+        });
+    }
+}
+```
+
+### The Power of NUnit: Data-Driven Tests with `[TestCase]`
+
+One of NUnit's most beloved features is the `[TestCase]` attribute. It allows you to run the *same test method* with multiple different sets of data, dramatically reducing repetitive code.
+
+Here is how we could rewrite our addition tests using this feature.
+
+```csharp
+[TestFixture]
+public class AdvancedCalculatorTests
+{
+    // This single method represents FOUR different test cases.
+    // NUnit will run this method four times, once for each [TestCase] attribute.
+    [TestCase(5, 10, 15, TestName = "Add_TwoPositiveNumbers_ReturnsSum")]
+    [TestCase(-2, -8, -10, TestName = "Add_TwoNegativeNumbers_ReturnsSum")]
+    [TestCase(-5, 10, 5, TestName = "Add_PositiveAndNegative_ReturnsSum")]
+    [TestCase(100, 0, 100, TestName = "Add_NumberAndZero_ReturnsNumber")]
+    public void Add_WithVariousInputs_ReturnsCorrectSum(int a, int b, int expectedResult)
+    {
+        // Arrange
+        var calculator = new SimpleCalculator();
+
+        // Act
+        int actualResult = calculator.Add(a, b);
+
+        // Assert
+        Assert.That(actualResult, Is.EqualTo(expectedResult));
+    }
+}
+```
+
+When you run this in the **Test Explorer**, you will see four separate tests listed, each with the `TestName` you provided. This is incredibly efficient for testing multiple boundary and edge cases without writing a new method for each one.
+
+### How to Run the Tests
+
+The process is the same as with MSTest:
+
+1.  Open the **Test Explorer** in Visual Studio (View -> Test Explorer).
+2.  The explorer, powered by the `NUnit3TestAdapter`, will find all methods marked with `[Test]` and `[TestCase]`.
+3.  Click **Run All Tests**.
+
+#### Expected Outcome from Test Explorer:
+
+*   `Add_TwoPositiveNumbers_ReturnsCorrectSum` -> **Pass**
+*   `Divide_ByZero_ThrowsArgumentException` -> **Pass**
+*   `Add_MaxValueAndOne_ThrowsOverflowException` -> **Fail** (Finds our bug!)
+*   `Add_TwoPositiveNumbers_ReturnsSum` (from `[TestCase]`) -> **Pass**
+*   `Add_TwoNegativeNumbers_ReturnsSum` (from `[TestCase]`) -> **Pass**
+*   And so on for the other `[TestCase]` attributes.
+
+### Summary: NUnit vs. MSTest
+
+| Feature | MSTest | NUnit | Notes |
+| :--- | :--- | :--- | :--- |
+| **Test Class** | `[TestClass]` | `[TestFixture]` | Marks a class as containing tests. |
+| **Test Method** | `[TestMethod]` | `[Test]` | Marks a method as a test. |
+| **Assertions** | `Assert.AreEqual()`<br>`Assert.IsTrue()` | `Assert.That(actual, Is.EqualTo(expected))`<br>`Assert.That(bool, Is.True)` | NUnit's "constraint model" is often preferred for readability. |
+| **Exception Test**| `Assert.ThrowsException<T>()` | `Assert.Throws<T>()` | Very similar, NUnit is slightly more concise. |
+| **Data-Driven** | `[DataTestMethod]` with `[DataRow]` | `[TestCase]` | NUnit's `[TestCase]` is widely considered simpler and more powerful for this task. |
+
+NUnit is a fantastic choice for writing clean, readable, and powerful automated tests in C#.

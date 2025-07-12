@@ -360,3 +360,385 @@ The process is the same as with MSTest:
 | **Data-Driven** | `[DataTestMethod]` with `[DataRow]` | `[TestCase]` | NUnit's `[TestCase]` is widely considered simpler and more powerful for this task. |
 
 NUnit is a fantastic choice for writing clean, readable, and powerful automated tests in C#.
+***
+create examples of SDET test cases in c#
+***
+Of course! Here are comprehensive examples of SDET (Software Development Engineer in Test) test cases in C#, covering different layers of an application: Unit, API/Integration, and UI.
+
+An SDET's role goes beyond just writing tests; it involves a deep understanding of the code, architecture, and applying software development principles to testing. These examples reflect that mindset.
+
+### Core Concepts & Tools Used
+
+*   **Test Framework:** **NUnit** is used here. It's a popular, powerful, and flexible framework. Other great options are xUnit and MSTest.
+*   **Assertion Library:** NUnit's built-in `Assert` class.
+*   **Key Pattern:** **Arrange, Act, Assert (AAA)**. This structures tests to be clear and maintainable.
+    *   **Arrange:** Set up the test conditions (create objects, mock dependencies, prepare data).
+    *   **Act:** Execute the method or functionality being tested.
+    *   **Assert:** Verify that the outcome is as expected.
+*   **Project Setup:** To run these examples, you would create a C# Class Library project (.NET) and add the following NuGet packages:
+    *   `NUnit`
+    *   `NUnit3TestAdapter`
+    *   `Microsoft.NET.Test.Sdk`
+    *   For API tests: `Microsoft.AspNetCore.Mvc.Testing`
+    *   For UI tests: `Selenium.WebDriver`, `Selenium.Support`, `Selenium.WebDriver.ChromeDriver`
+
+---
+
+### Example 1: Unit Tests
+
+Unit tests focus on the smallest piece of logic (a method or a class) in isolation.
+
+#### System Under Test (SUT)
+
+Imagine we have a simple `CustomerDiscountCalculator` class in our main application.
+
+```csharp
+// In your main application project (e.g., MyWebApp.Core)
+public enum CustomerType
+{
+    Standard,
+    Premium,
+    Vip
+}
+
+public class CustomerDiscountCalculator
+{
+    public decimal CalculateDiscount(decimal orderTotal, CustomerType type)
+    {
+        if (orderTotal <= 0)
+        {
+            throw new ArgumentException("Order total must be positive.", nameof(orderTotal));
+        }
+
+        decimal discount = 0;
+        switch (type)
+        {
+            case CustomerType.Standard:
+                discount = orderTotal > 100 ? 0.05m : 0; // 5% if over $100
+                break;
+            case CustomerType.Premium:
+                discount = 0.10m; // Flat 10%
+                break;
+            case CustomerType.Vip:
+                discount = 0.20m; // Flat 20%
+                break;
+        }
+        return orderTotal * discount;
+    }
+}
+```
+
+#### C# Test Cases (using NUnit)
+
+Here's how an SDET would test this class thoroughly.
+
+```csharp
+using NUnit.Framework;
+using System;
+
+// Assume the SUT classes are referenced from the main project
+// using MyWebApp.Core;
+
+[TestFixture]
+public class CustomerDiscountCalculatorTests
+{
+    private CustomerDiscountCalculator _calculator;
+
+    [SetUp]
+    public void Setup()
+    {
+        // ARRANGE: This runs before each test.
+        _calculator = new CustomerDiscountCalculator();
+    }
+
+    // Test Case 1: A simple "happy path" test
+    [Test]
+    public void CalculateDiscount_PremiumCustomer_ReturnsCorrectDiscount()
+    {
+        // ARRANGE
+        var orderTotal = 200m;
+        var customerType = CustomerType.Premium;
+
+        // ACT
+        var discount = _calculator.CalculateDiscount(orderTotal, customerType);
+
+        // ASSERT
+        Assert.That(discount, Is.EqualTo(20.0m)); // 10% of 200 is 20
+    }
+
+    // Test Case 2: Using [TestCase] for data-driven testing (a key SDET skill)
+    [TestCase(50.0, CustomerType.Standard, 0.0)] // Below threshold
+    [TestCase(100.0, CustomerType.Standard, 0.0)] // At threshold
+    [TestCase(100.01, CustomerType.Standard, 5.0005)] // Just above threshold
+    [TestCase(200.0, CustomerType.Vip, 40.0)]
+    public void CalculateDiscount_VariousScenarios_ReturnsExpectedDiscount(
+        decimal orderTotal, CustomerType type, decimal expectedDiscount)
+    {
+        // ACT
+        var discount = _calculator.CalculateDiscount(orderTotal, type);
+
+        // ASSERT
+        // Using a tolerance for decimal comparisons is a good practice
+        Assert.That(discount, Is.EqualTo(expectedDiscount).Within(0.001));
+    }
+
+    // Test Case 3: Testing for expected exceptions (edge case)
+    [Test]
+    public void CalculateDiscount_NegativeOrderTotal_ThrowsArgumentException()
+    {
+        // ARRANGE
+        var orderTotal = -50m;
+        var customerType = CustomerType.Standard;
+
+        // ACT & ASSERT
+        // Verify that a specific exception is thrown
+        var ex = Assert.Throws<ArgumentException>(() =>
+            _calculator.CalculateDiscount(orderTotal, customerType));
+
+        // Optionally, assert on the exception message for more specific tests
+        Assert.That(ex.Message, Does.Contain("Order total must be positive."));
+    }
+}
+```
+
+---
+
+### Example 2: API / Integration Tests
+
+These tests verify that different components work together correctly, often by calling API endpoints. We will test a simple ASP.NET Core Web API controller.
+
+#### System Under Test (SUT)
+
+An `UsersController` in an ASP.NET Core project.
+
+```csharp
+// In your ASP.NET Core Web API project
+
+[ApiController]
+[Route("api/[controller]")]
+public class UsersController : ControllerBase
+{
+    private static readonly Dictionary<int, User> _users = new()
+    {
+        [1] = new User { Id = 1, Name = "Alice", Email = "alice@example.com" },
+        [2] = new User { Id = 2, Name = "Bob", Email = "bob@example.com" }
+    };
+
+    [HttpGet("{id}")]
+    public IActionResult GetUser(int id)
+    {
+        if (_users.TryGetValue(id, out var user))
+        {
+            return Ok(user);
+        }
+        return NotFound();
+    }
+}
+
+public class User
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public string Email { get; set; }
+}
+```
+
+#### C# Test Cases (using `WebApplicationFactory`)
+
+`WebApplicationFactory` is a powerful tool for in-memory integration testing of ASP.NET Core apps without deploying to a real web server.
+
+```csharp
+using NUnit.Framework;
+using System.Net;
+using System.Net.Http.Json; // Requires System.Net.Http.Json NuGet package
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+// using MyWebApp; // Reference to the API project
+
+[TestFixture]
+public class UsersControllerTests
+{
+    private WebApplicationFactory<Program> _factory; // Or WebApplicationFactory<Startup> for older .NET
+    private HttpClient _client;
+
+    [OneTimeSetUp]
+    public void OneTimeSetup()
+    {
+        // ARRANGE: Create an in-memory test server once for all tests in this class
+        _factory = new WebApplicationFactory<Program>();
+    }
+
+    [SetUp]
+    public void Setup()
+    {
+        _client = _factory.CreateClient();
+    }
+
+    // Test Case 1: Successful GET request (Happy Path)
+    [Test]
+    public async Task GetUser_WithExistingId_ReturnsOkAndCorrectUser()
+    {
+        // ACT
+        // Call the API endpoint
+        var response = await _client.GetAsync("/api/users/1");
+
+        // ASSERT - Status Code
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+        // ASSERT - Response Body
+        var user = await response.Content.ReadFromJsonAsync<User>();
+        Assert.IsNotNull(user);
+        Assert.That(user.Id, Is.EqualTo(1));
+        Assert.That(user.Name, Is.EqualTo("Alice"));
+    }
+
+    // Test Case 2: Not Found GET request (Sad Path)
+    [Test]
+    public async Task GetUser_WithNonExistentId_ReturnsNotFound()
+    {
+        // ACT
+        var response = await _client.GetAsync("/api/users/99");
+
+        // ASSERT
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+    }
+
+    [TearDown]
+    public void Teardown()
+    {
+        _client.Dispose();
+    }
+
+    [OneTimeTearDown]
+    public void OneTimeTeardown()
+    {
+        _factory.Dispose();
+    }
+}
+```
+
+---
+
+### Example 3: UI / End-to-End Tests
+
+These tests automate a browser to simulate user interaction with the application's user interface. **Page Object Model (POM)** is a critical design pattern for making UI tests maintainable.
+
+#### System Under Test (SUT)
+
+We'll automate a search on `wikipedia.org`.
+
+#### Page Object Model (POM)
+
+First, create classes that represent the pages of the application.
+
+```csharp
+// In a folder like "PageObjects"
+
+using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
+
+// Represents the Wikipedia Home Page
+public class WikipediaHomePage
+{
+    private readonly IWebDriver _driver;
+    private readonly WebDriverWait _wait;
+
+    // Locators for elements on the page
+    private By SearchInput => By.Id("searchInput");
+    private By SearchButton => By.CssSelector("button[type='submit']");
+
+    public WikipediaHomePage(IWebDriver driver)
+    {
+        _driver = driver;
+        _wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
+    }
+
+    public void GoToPage()
+    {
+        _driver.Navigate().GoToUrl("https://www.wikipedia.org/");
+    }
+
+    public void Search(string searchText)
+    {
+        // Wait for the element to be visible before interacting
+        _wait.Until(d => d.FindElement(SearchInput)).SendKeys(searchText);
+        _driver.FindElement(SearchButton).Click();
+    }
+}
+
+// Represents the Wikipedia Article Page (the result page)
+public class WikipediaArticlePage
+{
+    private readonly IWebDriver _driver;
+
+    private By FirstHeading => By.Id("firstHeading");
+
+    public WikipediaArticlePage(IWebDriver driver)
+    {
+        _driver = driver;
+    }
+
+    public string GetArticleTitle()
+    {
+        // Wait for the page to load and the heading to be present
+        new WebDriverWait(_driver, TimeSpan.FromSeconds(10))
+            .Until(d => d.FindElement(FirstHeading));
+
+        return _driver.FindElement(FirstHeading).Text;
+    }
+}
+```
+
+#### C# Test Case (using Selenium and POM)
+
+The test itself becomes very clean and readable because all the Selenium logic is hidden in the page objects.
+
+```csharp
+using NUnit.Framework;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
+
+[TestFixture]
+public class WikipediaSearchTests
+{
+    private IWebDriver _driver;
+    private WikipediaHomePage _homePage;
+    private WikipediaArticlePage _articlePage;
+
+    [SetUp]
+    public void Setup()
+    {
+        // ARRANGE: Initialize the WebDriver and Page Objects
+        _driver = new ChromeDriver();
+        _driver.Manage().Window.Maximize();
+        _homePage = new WikipediaHomePage(_driver);
+        _articlePage = new WikipediaArticlePage(_driver);
+    }
+
+    [Test]
+    public void SearchForQuery_LoadsCorrectArticlePage()
+    {
+        // ARRANGE
+        string searchQuery = "Software testing";
+        _homePage.GoToPage();
+
+        // ACT
+        _homePage.Search(searchQuery);
+
+        // ASSERT
+        // The test asserts on the behavior, not the implementation details
+        string articleTitle = _articlePage.GetArticleTitle();
+        Assert.That(articleTitle, Is.EqualTo(searchQuery));
+    }
+
+    [TearDown]
+    public void Teardown()
+    {
+        // Clean up the browser instance after each test
+        _driver?.Quit();
+        _driver?.Dispose();
+    }
+}
+```
+***

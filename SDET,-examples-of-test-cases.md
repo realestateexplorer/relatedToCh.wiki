@@ -1,3 +1,7 @@
+<PropertyGroup>
+<PreserveCompilationContext>true</PreserveCompilationContext>
+</PropertyGroup>
+
 [minimal api testing example](https://github.com/DamianEdwards/MinimalApiPlayground/blob/main/src/MinimalApiPlayground/Program.cs)
 
 [https://github.com/DamianEdwards/MinimalApiPlayground/blob/main/src/MinimalApiPlayground/Program.cs](https://github.com/DamianEdwards/MinimalApiPlayground/blob/main/src/MinimalApiPlayground/Program.cs)

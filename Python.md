@@ -355,3 +355,277 @@ print(f"Does {my_list1} have duplicates? {solver.hasDuplicate(my_list1)}") # -> 
 print(f"Does {my_list2} have duplicates? {solver.hasDuplicate(my_list2)}") # -> True
 ```
 ***
+create Python interview questions and answers
+***
+Of course! Here is a comprehensive list of Python interview questions and answers, categorized by difficulty level. This guide covers fundamentals, intermediate concepts, advanced topics, and practical coding challenges.
+
+### I. Beginner / Fundamental Questions
+
+These questions test the candidate's basic knowledge of Python syntax and core data structures.
+
+---
+
+#### **1. What is the difference between a list and a tuple?**
+
+**Answer:**
+
+The core difference is **mutability**.
+
+*   **List:** Mutable. You can change its contents—add, remove, or modify elements after it has been created.
+    *   Syntax: `my_list = [1, 'a', 3.14]`
+    *   Use Case: For a collection of items that you expect to change over time, like a list of users or tasks.
+
+*   **Tuple:** Immutable. Once a tuple is created, you cannot change its contents.
+    *   Syntax: `my_tuple = (1, 'a', 3.14)`
+    *   Use Case: For fixed data that should not be changed, like coordinates `(x, y)`, RGB color values, or constants.
+
+Because they are immutable, tuples can be used as keys in a dictionary, while lists cannot.
+
+---
+
+#### **2. How do you handle a missing key in a dictionary?**
+
+**Answer:**
+
+There are two main ways:
+
+1.  **Using `try...except KeyError` block:** This is the most explicit way.
+    ```python
+    my_dict = {'name': 'Alice', 'age': 25}
+    try:
+        print(my_dict['city'])
+    except KeyError:
+        print("City key not found!")
+    ```
+
+2.  **Using the `.get()` method:** This is often the preferred "Pythonic" way. It returns `None` if the key is not found, or a specified default value, without raising an error.
+    ```python
+    my_dict = {'name': 'Alice', 'age': 25}
+    # Returns None if 'city' is not found
+    city = my_dict.get('city')
+    print(city) # Output: None
+
+    # Returns 'Unknown' if 'city' is not found
+    city = my_dict.get('city', 'Unknown')
+    print(city) # Output: Unknown
+    ```
+
+---
+
+#### **3. What are `*args` and `**kwargs`?**
+
+**Answer:**
+
+They are used to pass a variable number of arguments to a function.
+
+*   `*args` (Non-Keyword Arguments): Collects extra positional arguments into a **tuple**. The name `args` is a convention; the `*` is the important part.
+*   `**kwargs` (Keyword Arguments): Collects extra keyword arguments into a **dictionary**. The name `kwargs` is also a convention; the `**` is what matters.
+
+**Example:**
+```python
+def print_everything(*args, **kwargs):
+    print("Positional arguments (args):", args) # This will be a tuple
+    print("Keyword arguments (kwargs):", kwargs)   # This will be a dictionary
+
+print_everything('apple', 'banana', 'cat', name='Alice', country='USA')
+
+# Output:
+# Positional arguments (args): ('apple', 'banana', 'cat')
+# Keyword arguments (kwargs): {'name': 'Alice', 'country': 'USA'}
+```
+
+---
+
+### II. Intermediate Questions
+
+These questions probe deeper into Python's features and design patterns.
+
+---
+
+#### **4. What is a decorator in Python? Provide a simple example.**
+
+**Answer:**
+
+A decorator is a function that takes another function as an argument, adds some functionality (without modifying the original function's code), and returns another function. They are a great example of higher-order functions.
+
+A common use case is for logging, timing, or authentication checks.
+
+**Example: A timing decorator**
+```python
+import time
+
+def timing_decorator(func):
+    """A decorator that prints the execution time of a function."""
+    def wrapper(*args, **kwargs):
+        start_time = time.time()
+        result = func(*args, **kwargs) # Call the original function
+        end_time = time.time()
+        print(f"'{func.__name__}' took {end_time - start_time:.4f} seconds to run.")
+        return result
+    return wrapper
+
+@timing_decorator
+def slow_function(delay):
+    """A function that simulates a slow operation."""
+    print("Running slow function...")
+    time.sleep(delay)
+    print("Slow function finished.")
+    return "Done"
+
+slow_function(2)
+
+# Output:
+# Running slow function...
+# Slow function finished.
+# 'slow_function' took 2.0023 seconds to run.
+```
+
+---
+
+#### **5. What is the difference between a generator and a regular function? Explain `yield`.**
+
+**Answer:**
+
+A regular function computes all its results at once, stores them in memory (e.g., in a list), and then returns them.
+
+A **generator**, on the other hand, produces a sequence of values lazily, one at a time. It uses the `yield` keyword instead of `return`.
+
+*   **`yield`:** When a generator function is called, it returns a generator object but doesn't start execution. The code in the function is only executed when `next()` is called on the generator object. Each time `yield` is encountered, it "pauses" the function's execution and sends a value back to the caller. The function's state (local variables, instruction pointer) is saved. The next time `next()` is called, it resumes right where it left off.
+
+**Key Advantage:** Memory efficiency. Generators are perfect for working with very large data streams or sequences, as they don't need to hold all the data in memory at once.
+
+**Example:**
+```python
+# Regular function (memory-intensive)
+def get_cubes_list(n):
+    cubes = []
+    for i in range(n):
+        cubes.append(i**3)
+    return cubes
+
+# Generator function (memory-efficient)
+def get_cubes_generator(n):
+    for i in range(n):
+        yield i**3 # 'yield' makes this a generator
+
+# Using the generator
+cubes_gen = get_cubes_generator(1000000)
+# print(cubes_gen) # <generator object ...>
+# The generator hasn't computed anything yet.
+
+# You can iterate over it
+for x in cubes_gen:
+    if x > 100:
+        break # The generator stops here and doesn't compute the remaining 999,990+ cubes.
+    print(x)
+```
+
+---
+
+#### **6. What is the GIL (Global Interpreter Lock) and how does it affect Python programs?**
+
+**Answer:**
+
+The **Global Interpreter Lock (GIL)** is a mutex (a lock) that allows only one native thread to execute Python bytecode at a time within a single process. This means that even on a multi-core processor, a single Python process cannot run multiple threads in parallel on different cores.
+
+**Impact:**
+
+*   **CPU-bound tasks:** For programs that are heavy on computation (e.g., matrix multiplication, image processing), the GIL becomes a bottleneck. Multi-threading provides no performance benefit for these tasks and can even make them slower due to the overhead of lock acquisition and release. The solution here is to use the `multiprocessing` module, which uses separate processes, each with its own Python interpreter and memory space (and thus its own GIL).
+
+*   **I/O-bound tasks:** For programs that spend most of their time waiting for external operations (e.g., network requests, disk reads/writes), the GIL is not a problem. When one thread is waiting for I/O, the GIL is released, allowing another thread to run. Therefore, `threading` is very effective for improving the performance of I/O-bound applications.
+
+---
+
+### III. Advanced / Expert Questions
+
+These questions test deep knowledge of Python's internals and object model.
+
+---
+
+#### **7. Explain how the `with` statement and context managers work.**
+
+**Answer:**
+
+The `with` statement is used to wrap the execution of a block of code with methods defined by a context manager. It simplifies resource management by ensuring that resources are properly acquired and released, even if errors occur.
+
+The **Context Management Protocol** consists of two special methods that an object must implement:
+
+1.  `__enter__(self)`: This method is executed when entering the `with` block. Its return value is optionally bound to the variable specified in the `as` clause.
+2.  `__exit__(self, exc_type, exc_value, traceback)`: This method is executed when the block is exited, either normally or due to an exception. If an exception occurred, its type, value, and traceback are passed as arguments. If the method returns `True`, the exception is suppressed.
+
+**Example:** Opening a file is the classic use case.
+```python
+# Without the 'with' statement (error-prone)
+f = open('my_file.txt', 'w')
+try:
+    f.write('hello')
+finally:
+    f.close() # You must remember to close it
+
+# With the 'with' statement (clean and safe)
+with open('my_file.txt', 'w') as f:
+    f.write('hello')
+# The file is automatically closed here, even if an error happened inside the block.
+```
+The file object returned by `open()` is its own context manager, implementing `__enter__` and `__exit__`.
+
+---
+
+#### **8. What are metaclasses in Python?**
+
+**Answer:**
+
+In Python, everything is an object. Classes are objects, too. A **metaclass** is the "class of a class." It defines how a class behaves. A class is an instance of a metaclass.
+
+The default metaclass is `type`. When you write `class MyClass: ...`, Python is internally doing `MyClass = type('MyClass', (), {})`.
+
+You can create your own metaclass to modify classes automatically at the time of their creation. This is advanced, "framework-level" magic.
+
+**Use Cases:**
+*   **APIs and Frameworks:** Django's ORM uses metaclasses to convert model class definitions into database table mappings and field objects.
+*   **Automatic property registration:** Automatically adding methods or attributes to a class.
+*   **Enforcing coding standards:** Ensuring all subclasses of a certain base class implement specific methods.
+
+---
+
+### IV. Practical Coding Challenge
+
+---
+
+#### **9. Write a Python function that takes a list of numbers and returns a new list containing only the unique numbers from the original list, preserving their original order.**
+
+**Answer:**
+
+There are a few ways to solve this. The most efficient and Pythonic solution uses a `set` for tracking seen elements while building a new list to preserve order.
+
+```python
+def get_unique_ordered(numbers):
+    """
+    Returns a new list with unique numbers from the input list,
+    preserving the original order.
+    """
+    seen = set()
+    unique_list = []
+    for num in numbers:
+        if num not in seen:
+            seen.add(num)
+            unique_list.append(num)
+    return unique_list
+
+# Example usage:
+my_list = [1, 5, 2, 1, 9, 1, 5, 10]
+unique_numbers = get_unique_ordered(my_list)
+print(unique_numbers) # Output: [1, 5, 2, 9, 10]
+
+# A more concise version using a dictionary in Python 3.7+
+# (where dictionaries preserve insertion order)
+def get_unique_ordered_concise(numbers):
+    return list(dict.fromkeys(numbers))
+
+print(get_unique_ordered_concise(my_list)) # Output: [1, 5, 2, 9, 10]
+```
+**Discussion Points:**
+*   **Why a `set`?** Checking for `num in seen` is an O(1) (average case) operation for a set, making the overall algorithm O(n).
+*   **Why not just `list(set(numbers))`?** Using `set()` directly would remove duplicates but does *not* preserve the original order of the elements.
+*   The `dict.fromkeys()` method is a clever and concise alternative for Python 3.7+, as dictionaries are now order-preserving by default. It's a great "pro" tip to mention.
+***

@@ -1,3 +1,9 @@
+[https://github.com/hellotinah/financial_agent](https://github.com/hellotinah/financial_agent)
+
+[Build an AI Chatbot with Python | Start-to-finish beginner friendly project walkthrough](https://www.youtube.com/watch?v=9REJ66cRlCM)
+[https://github.com/acstrahl/chatbot_demo/blob/main/README.md](https://github.com/acstrahl/chatbot_demo/blob/main/README.md)
+
+***
 create chatbot window that can communicate with backend API in React
 ***
 Of course! Here is a comprehensive guide to creating a functional and good-looking chatbot window in React that communicates with a backend API.

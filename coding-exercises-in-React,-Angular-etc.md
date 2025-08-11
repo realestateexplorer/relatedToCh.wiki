@@ -6055,3 +6055,251 @@ export default DashboardFetch;
 ```
 
 While the `fetch` wrapper works, **`axios` is generally preferred** for complex applications because its interceptor API is more robust, cleaner, and handles many edge cases for you.
+***
+provide examples of React API call using axios interceptors in React
+***
+Of course. Here is a detailed, practical example of using `axios` interceptors in a React application.
+
+We'll build a small app that does the following:
+1.  Has a "Login" button that simulates getting an authentication token and storing it.
+2.  Has a "Fetch User Data" button that makes an API call.
+3.  Uses a **request interceptor** to automatically add the authentication token to the API call's headers.
+4.  Uses a **response interceptor** to globally handle `401 Unauthorized` errors by logging the user out.
+
+This is the most common and powerful use case for interceptors.
+
+---
+
+### Step 1: Project Setup & Installing Axios
+
+First, make sure you have a React project and install `axios`:
+
+```bash
+npx create-react-app react-interceptors-example
+cd react-interceptors-example
+npm install axios
+```
+
+---
+
+### Step 2: Create a Centralized Axios Client with Interceptors
+
+This is the most important step. It's a best practice to create a dedicated file for your `axios` instance so you can configure it in one place and import it throughout your app.
+
+Create a new file: **`src/api/axiosClient.js`**
+
+```javascript
+import axios from 'axios';
+
+// Create a new Axios instance with a custom configuration
+const axiosClient = axios.create({
+  // Use a public API for this example
+  baseURL: 'https://jsonplaceholder.typicode.com',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// =================================================================
+// ✨ REQUEST INTERCEPTOR
+// =================================================================
+// This function will be called before every request is sent
+axiosClient.interceptors.request.use(
+  (config) => {
+    // We get the token from localStorage
+    const token = localStorage.getItem('authToken');
+
+    console.log('Request Interceptor: Found token, adding to headers.');
+
+    // If a token exists, add it to the Authorization header
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    // IMPORTANT: You must return the config object, otherwise the request will be blocked
+    return config;
+  },
+  (error) => {
+    // This function will be called if the request has an error
+    // For example, a network error
+    console.error('Request Interceptor Error:', error);
+    return Promise.reject(error);
+  }
+);
+
+
+// =================================================================
+// ✨ RESPONSE INTERCEPTOR
+// =================================================================
+// This function will be called for every response that is received
+axiosClient.interceptors.response.use(
+  (response) => {
+    // Any status code within the range of 2xx will trigger this function.
+    // We can directly return the response data to simplify component logic
+    console.log('Response Interceptor: Request was successful.');
+    return response.data; // Return just the data part of the response
+  },
+  (error) => {
+    // Any status codes that falls outside the range of 2xx cause this function to trigger
+    const { response } = error;
+
+    // Handle specific error cases here
+    if (response && response.status === 401) {
+      // This is a critical part of the interceptor.
+      // If we get a 401 (Unauthorized), it means the token is invalid or expired.
+      console.error('Response Interceptor: Unauthorized (401). Logging out.');
+      
+      // Clear the invalid token
+      localStorage.removeItem('authToken');
+      
+      // Redirect to the login page. The hard refresh clears all React state.
+      // In a real app with React Router, you might use a navigate function.
+      window.location.href = '/login'; 
+      
+      // We can also show a notification to the user here.
+    }
+
+    console.error('Response Interceptor Error:', error);
+    // IMPORTANT: You must return a rejected promise for the .catch() block in the component to work
+    return Promise.reject(error);
+  }
+);
+
+export default axiosClient;
+```
+
+---
+
+### Step 3: Use the Client in a React Component
+
+Now, let's create a component that uses our `axiosClient` to make an API call.
+
+Create a file: **`src/components/UserProfile.js`**
+
+```jsx
+import React, { useState } from 'react';
+// 👇 Import our configured client, NOT the default axios
+import axiosClient from '../api/axiosClient';
+
+const UserProfile = () => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleFetchUser = async () => {
+    setLoading(true);
+    setError('');
+    setUser(null);
+
+    try {
+      // Our interceptors will automatically handle headers and errors!
+      // We are fetching user with ID 1 from the dummy API.
+      // Notice how we get the data directly because the response interceptor returns `response.data`.
+      const userData = await axiosClient.get('/users/1');
+      setUser(userData);
+    } catch (err) {
+      // The response interceptor handles the 401 redirect globally.
+      // This catch block will handle other errors (e.g., 404 Not Found, 500 Server Error).
+      console.log("Error caught in component:", err);
+      setError(`Failed to fetch user. Status: ${err.response?.status || 'Network Error'}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div>
+      <h3>User Profile Component</h3>
+      <button onClick={handleFetchUser} disabled={loading}>
+        {loading ? 'Fetching...' : 'Fetch User Data'}
+      </button>
+
+      {error && <p style={{ color: 'red', marginTop: '10px' }}>{error}</p>}
+
+      {user && (
+        <div style={{ background: '#f0f0f0', padding: '10px', marginTop: '10px', borderRadius: '5px' }}>
+          <h4>User Data:</h4>
+          <p><strong>Name:</strong> {user.name}</p>
+          <p><strong>Email:</strong> {user.email}</p>
+          <p><strong>Website:</strong> {user.website}</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default UserProfile;
+```
+
+---
+
+### Step 4: Put it all together in `App.js`
+
+Finally, let's set up the main `App.js` to simulate login/logout and render our component.
+
+Modify your **`src/App.js`**:
+
+```jsx
+import React, { useState, useEffect } from 'react';
+import UserProfile from './components/UserProfile';
+import './App.css';
+
+function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('authToken'));
+
+  const handleLogin = () => {
+    // In a real app, you would get this token from your auth API
+    const fakeToken = 'THIS_IS_A_FAKE_BUT_VALID_JWT_TOKEN_12345';
+    localStorage.setItem('authToken', fakeToken);
+    setIsLoggedIn(true);
+    console.log('Logged In: Token set in localStorage.');
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('authToken');
+    setIsLoggedIn(false);
+    console.log('Logged Out: Token removed from localStorage.');
+  };
+
+  return (
+    <div className="App">
+      <header className="App-header">
+        <h1>Axios Interceptor Demo</h1>
+
+        <div className="auth-controls">
+          {isLoggedIn ? (
+            <button onClick={handleLogout}>Logout</button>
+          ) : (
+            <button onClick={handleLogin}>Login</button>
+          )}
+        </div>
+
+        <p>
+          Current Status: <strong>{isLoggedIn ? 'Logged In' : 'Logged Out'}</strong>
+        </p>
+
+        <hr />
+
+        <UserProfile />
+        
+        <div className="instructions">
+          <h4>How to Test:</h4>
+          <ol>
+            <li>Open the browser's Developer Tools (F12) to see console logs and the Network tab.</li>
+            <li><strong>Click "Login"</strong>. A fake token will be stored.</li>
+            <li><strong>Click "Fetch User Data"</strong>. Check the Network tab. You'll see an API call to `jsonplaceholder`, and in the "Request Headers", you'll find the `Authorization: Bearer ...` header added by our interceptor.</li>
+            <li><strong>Click "Logout"</strong>. The token will be cleared.</li>
+            <li><strong>Click "Fetch User Data" again</strong>. The interceptor will still run, but since there's no token, it won't add the header. The API call will still succeed in this example because the dummy API is public.</li>
+            <li>To test the <strong>401 error interceptor</strong>, you would need to point the `baseURL` to a real API that returns a 401 error for an invalid token. The interceptor would then catch it and redirect you.</li>
+          </ol>
+        </div>
+      </header>
+    </div>
+  );
+}
+
+export default App;
+```
+
+Now, run your app (`npm start`) and follow the instructions on the screen to see the interceptors in action
+***

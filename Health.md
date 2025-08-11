@@ -231,3 +231,196 @@ Angular uses Observables extensively (especially in the `HttpClient` and the `Ro
 *   The ability to give a concrete example of why an Observable is better (e.g., type-ahead search, router events).
 *   Correctly identifying that Angular's `HttpClient` returns Observables.
 ***
+Create interview questions and answers on Razor
+***
+Of course! Here is a set of interview questions and answers dedicated specifically to **Razor**, the markup syntax for embedding server-side C# code into webpages.
+
+These questions are designed to assess a candidate's understanding from the fundamentals of syntax to more advanced architectural concepts within the ASP.NET Core ecosystem.
+
+---
+
+### **Introduction for the Interviewer**
+
+Razor is a core technology for any developer building server-rendered web UIs with ASP.NET Core (using either MVC or Razor Pages). A strong candidate should not only know the syntax but also understand *how* and *when* to use its features to create clean, maintainable, and reusable UI code. These questions will help you evaluate that understanding.
+
+---
+
+### **Question 1 (Junior): What is Razor, and what is its primary purpose? What character is used to transition from HTML to C# code?**
+
+**Answer:**
+Razor is a server-side markup syntax for embedding .NET code (primarily C#) into webpages. Its primary purpose is to enable developers to dynamically generate HTML content on the server based on application data and logic.
+
+It is designed to be compact, expressive, and easy to learn, with a syntax that minimizes the friction between writing HTML and C#. The character used to signal a transition from HTML to C# code is the **`@`** symbol. Razor is smart enough to understand when the code expression ends, allowing it to seamlessly transition back to HTML.
+
+**Example:**
+```razor
+<h1>Welcome, @Model.UserName!</h1>
+<p>The current time is: @DateTime.Now</p>
+```
+
+**What to look for:**
+*   A clear definition: "a syntax for embedding C# in HTML."
+*   The key purpose: "to dynamically generate HTML on the server."
+*   Correctly identifying the **`@`** symbol as the magic character.
+
+---
+
+### **Question 2 (Junior/Mid): Explain the difference between a Razor code expression and a Razor code block. Provide a simple example of each.**
+
+**Answer:**
+The main difference is that a code expression evaluates to a value that gets rendered directly into the HTML, while a code block is used for executing one or more C# statements that don't necessarily render an output.
+
+*   **Razor Code Expression:** Starts with `@` and is followed by a variable or a single-line C# expression. The result is HTML-encoded and written to the response.
+    *   **Example:** `<span>@Model.OrderTotal</span>`
+
+*   **Razor Code Block:** Enclosed in `@{ ... }`. This is used for more complex logic, such as declaring variables, loops, or conditional statements. The code inside the block is executed, but nothing is rendered unless you explicitly use HTML or other Razor expressions inside it.
+    *   **Example:**
+    ```razor
+    @{
+        var message = "Hello, World!";
+        var discount = 0.10;
+        var finalPrice = Model.OrderTotal * (1 - discount);
+    }
+    <p>@message</p>
+    <p>Your final price after discount is: @finalPrice</p>
+    ```
+
+**What to look for:**
+*   The candidate must distinguish between an expression (evaluates to a value for output) and a block (executes statements).
+*   Correct syntax for both (`@variable` vs. `@{ ... }`).
+*   Ability to provide a simple, correct example for each.
+
+---
+
+### **Question 3 (Mid-Level): What are the three primary ways to pass data from a Controller Action to a Razor View in ASP.NET Core MVC? Which one is considered best practice and why?**
+
+**Answer:**
+The three primary ways to pass data from a controller to a view are:
+
+1.  **`ViewData`:** A dictionary-like object (`ViewDataDictionary`) where data is stored using string keys. It requires casting to the correct type in the view, which is error-prone (magic strings, null reference exceptions if the key is wrong or data isn't set).
+    *   *Controller:* `ViewData["PageTitle"] = "Product Details";`
+    *   *View:* `<h2>@(ViewData["PageTitle"])</h2>`
+
+2.  **`ViewBag`:** A dynamic wrapper around `ViewData`. It allows you to create dynamic properties, avoiding the need for string keys and casting. However, it still lacks compile-time type checking and offers poor IntelliSense support.
+    *   *Controller:* `ViewBag.PageTitle = "Product Details";`
+    *   *View:* `<h2>@ViewBag.PageTitle</h2>`
+
+3.  **Strongly-Typed Model:** This involves passing a specific model object (a POCO - Plain Old C# Object) to the view. This is the **best practice**.
+
+**Why Strongly-Typed Models are Best Practice:**
+*   **Compile-Time Safety:** The compiler will catch errors if you try to access a property that doesn't exist.
+*   **IntelliSense Support:** You get full code completion and property suggestions in the Razor view, which drastically reduces typos and development time.
+*   **Maintainability:** The code is cleaner, more self-documenting, and easier to refactor. The `@model` directive at the top of the view clearly states what data the view expects.
+
+**Example (Best Practice):**
+*   *Controller:*
+    ```csharp
+    public IActionResult Details(int id) {
+        var product = _repository.GetProduct(id);
+        return View(product); // Pass the model object
+    }
+    ```
+*   *View:*
+    ```razor
+    @model ProductViewModel
+    
+    <h1>@Model.Name</h1>
+    <p>Price: @Model.Price.ToString("c")</p>
+    ```
+
+**What to look for:**
+*   Ability to name and describe all three: `ViewData`, `ViewBag`, and strongly-typed models.
+*   A clear and decisive statement that strongly-typed models are the best practice.
+*   A strong justification for *why* (compile-time safety, IntelliSense, maintainability).
+
+---
+
+### **Question 4 (Mid-Level): Explain the difference between a Partial View and a View Component. In what scenario would you choose one over the other?**
+
+**Answer:**
+Both Partial Views and View Components are used for reusing UI markup, but they have different capabilities and use cases.
+
+*   **Partial View (`_Partial.cshtml`):**
+    *   Is essentially a "view within a view." It's a `.cshtml` file that can be rendered inside another view.
+    *   It does **not** have its own dedicated logic. It directly depends on the model passed to it from the parent view.
+    *   It's like a function call—it renders itself in place using the data it's given.
+    *   **Use Case:** Ideal for simple, presentation-only reusable chunks of HTML, like a standard address display form that is used in multiple places. You render it using `@await Html.PartialAsync("_AddressForm", Model.Address)`.
+
+*   **View Component:**
+    *   Is more powerful and self-contained. It's like a mini-controller.
+    *   It consists of two parts: a C# class (that inherits from `ViewComponent`) and a Razor view.
+    *   The class can have its own logic to fetch data from a database, call a service, etc., completely independent of the parent view's controller.
+    *   **Use Case:** Perfect for complex, self-contained UI widgets that require their own data and logic, such as a shopping cart summary in the header, a "latest news" panel, or a tag cloud. You invoke it using `@await Component.InvokeAsync("ShoppingCart")`.
+
+**When to Choose:**
+*   Choose a **Partial View** when you just want to break up a large view into smaller, manageable pieces and the UI chunk doesn't need its own backend logic.
+*   Choose a **View Component** when the UI chunk is self-contained, needs to perform its own logic (like a database call), and needs to be reusable across different parts of the application without tightly coupling it to a specific controller's model.
+
+**What to look for:**
+*   The key differentiator: View Components have their own logic and can fetch their own data; Partial Views cannot.
+*   Clear and appropriate examples for each (e.g., address form vs. shopping cart).
+*   Correct invocation syntax (`Html.PartialAsync` vs. `Component.InvokeAsync`).
+
+---
+
+### **Question 5 (Senior): What are Tag Helpers and why are they generally preferred over the older HTML Helpers? Provide an example.**
+
+**Answer:**
+**Tag Helpers** are server-side C# components that participate in the rendering of HTML elements in Razor files. They allow you to attach server-side behavior to standard HTML tags or create custom tags. They look and feel like standard HTML, which makes the Razor markup cleaner and more readable.
+
+**Why they are preferred over HTML Helpers:**
+*   **Natural HTML-like Syntax:** Tag Helpers use attributes on standard HTML tags (e.g., `<a asp-action="Index">`). HTML Helpers use C# method calls (`@Html.ActionLink("Home", "Index")`). The Tag Helper syntax is much more familiar to front-end developers and designers.
+*   **Better Tooling and Readability:** The HTML-like syntax is easier to read, write, and maintain. Visual Studio provides rich IntelliSense for Tag Helper attributes.
+*   **Robustness:** You can easily mix server-side attributes (`asp-*`) with standard HTML attributes (`class`, `id`, `data-*`) on the same element, whereas combining them with HTML Helpers can be clumsy (requiring anonymous objects for HTML attributes).
+
+**Example:**
+Creating a link to a controller action.
+
+*   **HTML Helper (Older way):**
+    ```razor
+    @Html.ActionLink("About this Company", "About", "Home", null, new { @class = "btn btn-primary" })
+    ```
+
+*   **Tag Helper (Modern way):**
+    ```razor
+    <a asp-controller="Home" asp-action="About" class="btn btn-primary">About this Company</a>
+    ```
+The Tag Helper version looks almost exactly like the final rendered HTML, making it far more intuitive.
+
+**What to look for:**
+*   A clear definition of what Tag Helpers are (server-side code attached to HTML tags).
+*   A strong comparison against HTML Helpers, focusing on the benefits: readability, HTML-like syntax, and better tooling.
+*   The ability to provide a clear before-and-after example, like the `ActionLink` vs. `<a>` tag with `asp-*` attributes.
+
+---
+
+### **Question 6 (Senior): Explain what the `@inject` directive does in a Razor view. What architectural benefit does it provide?**
+
+**Answer:**
+The **`@inject`** directive is used to inject a service from the application's Dependency Injection (DI) container directly into a Razor view. This allows the view to access service-layer logic without having to pass the service through the controller and model.
+
+**Syntax:**
+```razor
+@inject IMyService MyService
+@inject IOptions<MyApplicationSettings> AppSettings
+
+<h1>@MyService.GetWelcomeMessage()</h1>
+<p>The application version is: @AppSettings.Value.Version</p>
+```
+In this example, an instance of `IMyService` is resolved from the DI container and assigned to the `MyService` property, making it available for use anywhere in the view.
+
+**Architectural Benefit:**
+The primary benefit is **decoupling** and **separation of concerns**. Some UI elements are cross-cutting concerns (e.g., displaying application version, user-specific navigation items, feature flags) that don't belong to the core model of a specific page.
+
+*   Instead of polluting every single view model with properties for this shared data, `@inject` allows the view to request the dependencies it needs directly.
+*   It keeps controllers and models focused on their primary responsibility. For example, a `ProductController` shouldn't need to know about fetching navigation menu data. The layout view can inject a `NavigationService` itself to handle that.
+*   It makes views and layouts more self-contained and reusable.
+
+**Caution:** Overuse of `@inject` can lead to views with too much logic, which violates the principle of keeping views simple. It's best used for cross-cutting or UI-specific services within a layout or a very specific, isolated view. For more complex logic, a View Component is often a better choice.
+
+**What to look for:**
+*   A correct definition: "It injects a service from the DI container into a view."
+*   A strong understanding of the architectural benefit: decoupling views from controllers/models for cross-cutting concerns.
+*   The ability to provide a good use case (e.g., a settings service, a feature flag service in `_Layout.cshtml`).
+*   Bonus points for mentioning the potential for misuse and suggesting View Components as an alternative for more complex logic.
+***

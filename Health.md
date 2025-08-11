@@ -1,0 +1,233 @@
+Create interview questions and answers on the following topics - Develop and maintain applications using C#, .Net, SQL Server, MVC, Angular, and Razor.
+***
+Of course! Here is a comprehensive set of interview questions and answers covering the requested technologies: C#, .NET, SQL Server, MVC, Angular, and Razor.
+
+The questions are broken down by technology and include a range of difficulties, from junior to senior level. For each question, I've provided a detailed answer and a "What to look for" section to help the interviewer evaluate the candidate's response.
+
+---
+
+### **Section 1: C# & General .NET Concepts**
+
+These questions test the foundational language and framework knowledge.
+
+#### **Question 1 (Junior/Mid): Explain the difference between `IQueryable<T>` and `IEnumerable<T>`. When would you use each?**
+
+**Answer:**
+Both `IQueryable<T>` and `IEnumerable<T>` are interfaces used for querying collections of data. The key difference lies in *where* the query is executed.
+
+*   **`IEnumerable<T>`:** Represents an in-memory collection. When you use LINQ methods (like `Where`, `OrderBy`) on an `IEnumerable`, it loads the *entire collection* into memory from the data source first, and then applies the filters and sorting on the client-side application. This is known as "client-side filtering."
+*   **`IQueryable<T>`:** Represents a query that will be executed on a remote data source (like a SQL database). It builds up an expression tree from the LINQ methods. This expression tree is then translated into a native query language (e.g., SQL) and executed on the data source. This is "server-side filtering."
+
+**When to use:**
+*   Use **`IQueryable<T>`** when querying data from a database (e.g., with Entity Framework). This is far more efficient as it only retrieves the data you need from the database server, minimizing network traffic and memory usage on your application server.
+*   Use **`IEnumerable<T>`** when you are working with a collection that is already in memory (like a `List<T>`) or when you explicitly want to pull all data from the source and process it in your application.
+
+**What to look for:**
+*   A clear understanding of server-side vs. client-side execution.
+*   Mention of performance implications (network traffic, memory).
+*   Correct association of `IQueryable` with Entity Framework and databases.
+*   The phrase "expression tree" is a strong indicator of a deeper understanding.
+
+---
+
+#### **Question 2 (Mid/Senior): Explain `async` and `await` in C#. How do they work under the hood?**
+
+**Answer:**
+`async` and `await` are C# keywords that simplify asynchronous programming. They allow you to write non-blocking code that looks and reads like synchronous code.
+
+*   **`async`:** This keyword is used to mark a method as asynchronous. It enables the use of the `await` keyword within that method. An `async` method must return `void`, `Task`, or `Task<T>`.
+*   **`await`:** This operator is applied to a `Task`. It tells the application to suspend the execution of the current method until the awaited task is complete. While suspended, the thread is released back to the thread pool to do other work. It does *not* block the thread.
+
+**Under the Hood:**
+When the compiler encounters an `await`, it transforms the method into a state machine.
+1.  When an `await` is hit on an incomplete `Task`, the method captures the current context (`SynchronizationContext`) and returns an incomplete `Task` to its caller.
+2.  The rest of the method after the `await` is packaged up as a "continuation."
+3.  When the awaited operation completes, it calls the continuation. The state machine then restores the context and resumes execution of the method from where it left off. This is why it feels sequential but is non-blocking.
+
+**What to look for:**
+*   The candidate must state that `await` does **not** block the thread; it releases it. This is the most critical point.
+*   Mention of `Task` or `Task<T>` as the return type for async methods.
+*   Bonus points for mentioning the "state machine" transformation, continuations, or `SynchronizationContext`.
+
+---
+
+### **Section 2: ASP.NET Core MVC & Razor**
+
+These questions focus on the server-side web framework.
+
+#### **Question 3 (Junior): What is the request pipeline in ASP.NET Core, and what is the role of Middleware?**
+
+**Answer:**
+The request pipeline in ASP.NET Core defines how an application responds to an HTTP request. It's a sequence of components called **middleware**, where each component has a chance to process the incoming request and the outgoing response.
+
+Each middleware can:
+1.  Pass the request to the next middleware in the pipeline.
+2.  Perform work before and after the next middleware is invoked.
+3.  Short-circuit the pipeline and generate a response immediately (e.g., for handling errors or serving static files).
+
+**Example Middleware:**
+*   `UseAuthentication()`: Tries to identify the user.
+*   `UseAuthorization()`: Checks if the identified user is allowed to access a resource.
+*   `UseStaticFiles()`: Serves static files like CSS, JavaScript, and images.
+*   `UseRouting()`: Matches the request URL to an endpoint.
+*   `UseEndpoints()`: Executes the matched endpoint (e.g., an MVC controller action).
+
+The order of middleware in the `Program.cs` file (or `Startup.cs` in older versions) is crucial. For example, `UseAuthentication` must come before `UseAuthorization`.
+
+**What to look for:**
+*   A clear definition of a pipeline of components.
+*   The understanding that each middleware can act on the request and/or response.
+*   The ability to name a few common middleware components and explain their purpose.
+*   Mentioning that the order is important.
+
+---
+
+#### **Question 4 (Mid-Level): What are the differences between Razor Pages and MVC? When would you choose one over the other?**
+
+**Answer:**
+Both Razor Pages and MVC are frameworks for building web apps in ASP.NET Core, and both use the Razor view engine. The main difference is their architectural approach.
+
+*   **ASP.NET Core MVC:**
+    *   Follows the Model-View-Controller pattern.
+    *   Responsibilities are separated: The Controller handles user input and logic, the Model represents the data, and the View displays the UI.
+    *   A single controller can have multiple action methods, each handling a different request.
+    *   It's often better for complex applications with a rich set of controller actions and a clear separation of concerns.
+
+*   **ASP.NET Core Razor Pages:**
+    *   Is a page-centric model.
+    *   The code and the UI for a specific page are tightly coupled. Each Razor Page (`.cshtml`) has an associated page model class (`.cshtml.cs`) that acts as its "code-behind."
+    *   This model is simpler and more focused. Each page handles its own GET, POST, etc., requests with handler methods like `OnGet()` and `OnPost()`.
+    *   It's generally easier to get started with and is great for simple, page-focused or form-based applications (e.g., contact forms, admin dashboards, CRUD operations).
+
+**When to choose:**
+*   **Choose Razor Pages** for simpler, page-oriented scenarios. It reduces the number of files and folders needed, making the project structure cleaner for smaller tasks.
+*   **Choose MVC** for larger, more complex applications where you have multiple related actions that can be grouped logically within a single controller. It provides a better structure when the logic is more complex than simple page handling.
+
+**What to look for:**
+*   The key distinction: MVC is controller-centric, while Razor Pages are page-centric.
+*   Understanding that Razor Pages lead to less "ceremony" (fewer files) for simple tasks.
+*   The ability to provide use-case examples for each framework.
+
+---
+
+### **Section 3: SQL Server & Entity Framework Core**
+
+These questions test data persistence and database interaction skills.
+
+#### **Question 5 (Mid-Level): You are experiencing a performance issue where loading a list of "Posts" and their "Authors" is very slow. What is the "N+1 query problem" in Entity Framework, and how would you solve it?**
+
+**Answer:**
+The **N+1 query problem** occurs when you query for a list of parent entities (the "1" query) and then, in a loop, execute a separate query for a related child entity for *each* parent (the "N" queries).
+
+For example, if you fetch 100 posts and then loop through them to get each post's author, you will execute 1 initial query for the posts and 100 subsequent queries for the authors, totaling 101 database queries. This is extremely inefficient.
+
+**How to solve it:**
+You solve this by using **eager loading**. Eager loading tells Entity Framework to fetch the related data in a single, more complex query. In EF Core, this is done using the `.Include()` method.
+
+**Example Code:**
+
+```csharp
+// BAD: N+1 Problem
+var posts = await _context.Posts.ToListAsync(); // 1 query
+foreach (var post in posts)
+{
+    // This line triggers a separate query for each post
+    var authorName = post.Author.Name;
+}
+
+// GOOD: Eager Loading with .Include()
+// This generates a single SQL query with a JOIN
+var postsWithAuthors = await _context.Posts
+                                     .Include(p => p.Author)
+                                     .ToListAsync(); // 1 query
+```
+
+Another option is **explicit loading**, where you load related data on demand, but this is less common for collections. **Projection** with `Select()` is also a highly efficient solution, as it only pulls the exact data fields you need.
+
+**What to look for:**
+*   A perfect definition of the N+1 problem (1 query for parents, N queries for children).
+*   The primary solution should be **eager loading** using `.Include()`.
+*   Mentioning `JOIN` in the underlying SQL is a sign of a strong answer.
+*   Bonus points for mentioning projection (`.Select(p => new { ... })`) as an alternative, often even more performant, solution.
+
+---
+
+#### **Question 6 (Senior): Explain the difference between a clustered and a non-clustered index in SQL Server. How does a primary key relate to this?**
+
+**Answer:**
+Indexes are special lookup tables that the database search engine can use to speed up data retrieval.
+
+*   **Clustered Index:**
+    *   Determines the physical order of data in a table. The leaf nodes of the clustered index contain the actual data pages.
+    *   Because it dictates the physical storage, a table can have **only one** clustered index.
+    *   Think of it like a phone book sorted alphabetically by last name. The data itself is in that order.
+
+*   **Non-Clustered Index:**
+    *   Has a structure separate from the data rows. The leaf nodes of a non-clustered index contain pointers to the data rows.
+    *   A table can have **multiple** (up to 999) non-clustered indexes.
+    *   Think of it like the index at the back of a book. It's sorted by topic and points you to the page number where the information is located. It doesn't change the physical order of the book's content.
+
+**Relation to Primary Key:**
+By default, when you create a `PRIMARY KEY` on a table in SQL Server, it automatically creates a **unique clustered index** on that column(s). While this is the default and most common configuration, it is not a strict requirement. You can define a primary key as non-clustered, but you must then define a clustered index on another column or make the table a "heap" (a table without a clustered index).
+
+**What to look for:**
+*   The key distinction: clustered index defines the **physical order** of the data.
+*   The candidate must know you can only have **one clustered index** but **many non-clustered** ones.
+*   A good analogy (phone book, book index) shows strong conceptual understanding.
+*   A precise explanation of the relationship with the Primary Key constraint (it's the default, but not a hard rule).
+
+---
+
+### **Section 4: Angular**
+
+These questions cover the client-side framework.
+
+#### **Question 7 (Junior/Mid): What are the core building blocks of an Angular application? Briefly describe each.**
+
+**Answer:**
+The main building blocks of an Angular application are:
+
+1.  **Components:** The fundamental UI building block. A component controls a patch of the screen called a view. It consists of a TypeScript class (for logic), an HTML template (for the UI), and CSS styles (for look and feel).
+2.  **Modules (`NgModule`):** A container for a group of related components, directives, pipes, and services. The root module, `AppModule`, bootstraps the application. Modules help organize an application and can be lazy-loaded to improve performance.
+3.  **Services:** A broad category for any value, function, or feature that your application needs. Services are typically TypeScript classes with a narrow, well-defined purpose (e.g., fetching data from a server, logging). They are made available to components through **Dependency Injection**.
+4.  **Templates:** The HTML that defines a component's view. Angular extends HTML with its own syntax for data binding, directives like `*ngIf` and `*ngFor`, and more.
+5.  **Directives:** Classes that add extra behavior to elements in your templates. There are three kinds: Components (directives with a template), Attribute directives (`ngStyle`, `ngClass`), and Structural directives (`*ngIf`, `*ngFor`).
+
+**What to look for:**
+*   The candidate should be able to list at least Components, Modules, and Services.
+*   A clear, concise definition for each part.
+*   Mentioning dependency injection in the context of services is a good sign.
+*   Understanding that a component is a type of directive.
+
+---
+
+#### **Question 8 (Mid/Senior): Explain the difference between an `Observable` and a `Promise`. Why does Angular use RxJS and Observables so heavily?**
+
+**Answer:**
+Both `Promises` and `Observables` help us work with asynchronous operations.
+
+**Promise:**
+*   Represents a single future value.
+*   Once it resolves (or rejects), it's done. It cannot be cancelled.
+*   It is always asynchronous.
+*   Promises are native to modern JavaScript (ES6+).
+
+**Observable:**
+*   Represents a stream of zero, one, or many values over time.
+*   Can be cancelled via a subscription.
+*   Can be synchronous or asynchronous.
+*   Provides many powerful operators (like `map`, `filter`, `retry`, `debounceTime`) to transform, combine, and manipulate the stream of data.
+*   Observables are not native to JavaScript; they come from a library like RxJS.
+
+**Why Angular uses Observables:**
+Angular uses Observables extensively (especially in the `HttpClient` and the `Router`) because they are much more powerful for handling complex asynchronous scenarios common in web applications:
+1.  **Handling Multiple Values:** HTTP requests might resolve with a single value, but user events (like mouse clicks), router events, or WebSockets produce a stream of values over time, which Observables handle perfectly.
+2.  **Cancellable:** When a user navigates away from a component, you can unsubscribe from any pending HTTP requests or event streams to prevent memory leaks and unnecessary processing.
+3.  **Powerful Operators:** RxJS operators make complex tasks like debouncing user input (e.g., in a search bar), retrying a failed HTTP request, or combining data from multiple API calls much easier and more declarative than using Promises.
+
+**What to look for:**
+*   The core difference: Promise is a **single value**, Observable is a **stream of values**.
+*   Key features: Observables are cancellable and have powerful operators.
+*   The ability to give a concrete example of why an Observable is better (e.g., type-ahead search, router events).
+*   Correctly identifying that Angular's `HttpClient` returns Observables.
+***

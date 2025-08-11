@@ -424,3 +424,381 @@ The primary benefit is **decoupling** and **separation of concerns**. Some UI el
 *   The ability to provide a good use case (e.g., a settings service, a feature flag service in `_Layout.cshtml`).
 *   Bonus points for mentioning the potential for misuse and suggesting View Components as an alternative for more complex logic.
 ***
+provide examples of .Net Core Razor Pages and MVC applications
+***
+Of course! Here are practical examples of the same simple application built using both **ASP.NET Core MVC** and **.NET Core Razor Pages**.
+
+This comparison will make the architectural and syntactical differences very clear.
+
+---
+
+### The Scenario: A Simple Product Catalog
+
+We will build an application that does two things:
+1.  **Displays a list of products.** (URL: `/Products`)
+2.  **Displays the details for a single product.** (URL: `/Products/Details/1`)
+
+To keep things simple, we'll use an in-memory "database" via a service.
+
+#### Common Code (Used by both examples)
+
+Both applications will use this simple `Product` model and a service to provide the data.
+
+**1. The Model (`Product.cs`)**
+This class represents our data.
+```csharp
+namespace App.Models
+{
+    public class Product
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public decimal Price { get; set; }
+        public string Description { get; set; }
+    }
+}
+```
+
+**2. The Data Service (`ProductService.cs`)**
+This service simulates fetching data from a database.
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+namespace App.Models
+{
+    public class ProductService
+    {
+        private readonly List<Product> _products = new List<Product>
+        {
+            new Product { Id = 1, Name = "Laptop Pro", Price = 1299.99m, Description = "High-performance laptop for professionals." },
+            new Product { Id = 2, Name = "Wireless Mouse", Price = 25.50m, Description = "Ergonomic and reliable wireless mouse." },
+            new Product { Id = 3, Name = "Mechanical Keyboard", Price = 75.00m, Description = "RGB mechanical keyboard for gaming and typing." }
+        };
+
+        public List<Product> GetAll() => _products;
+
+        public Product? GetById(int id) => _products.FirstOrDefault(p => p.Id == id);
+    }
+}
+```
+
+---
+
+### Example 1: The ASP.NET Core MVC Application
+
+In MVC, the focus is on the **Controller**. A request comes in, the controller fetches data (the Model), and then selects a View to render that data.
+
+#### File Structure
+The files are organized by their *type* or *concern*.
+```
+MyMvcApp/
+├── Controllers/
+│   └── ProductsController.cs
+├── Models/
+│   ├── Product.cs
+│   └── ProductService.cs
+└── Views/
+    ├── Products/
+    │   ├── Index.cshtml
+    │   └── Details.cshtml
+    └── Shared/
+        └── _Layout.cshtml
+```
+
+#### Code Implementation
+
+**1. `Controllers/ProductsController.cs`**
+This controller handles all incoming requests related to products. It has separate `Action` methods for listing products (`Index`) and showing details (`Details`).
+
+```csharp
+using App.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace MyMvcApp.Controllers
+{
+    public class ProductsController : Controller
+    {
+        private readonly ProductService _productService;
+
+        // The service is injected via Dependency Injection
+        public ProductsController()
+        {
+            _productService = new ProductService(); 
+        }
+
+        // Handles GET /Products
+        public IActionResult Index()
+        {
+            // Get all products from the service
+            var products = _productService.GetAll();
+            // Pass the list of products (the model) to the view
+            return View(products); 
+        }
+
+        // Handles GET /Products/Details/1
+        public IActionResult Details(int id)
+        {
+            var product = _productService.GetById(id);
+            if (product == null)
+            {
+                return NotFound(); // Return 404 if not found
+            }
+            // Pass the single product object to the view
+            return View(product);
+        }
+    }
+}
+```
+**What to Notice:**
+*   One controller class contains multiple related actions.
+*   Each action method is responsible for fetching the model and returning a `View()` result with that model.
+
+**2. `Views/Products/Index.cshtml` (The List View)**
+This view receives a list of products and displays them.
+
+```razor
+@model IEnumerable<App.Models.Product>
+
+@{
+    ViewData["Title"] = "Our Products";
+}
+
+<h1>Our Products</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var product in Model)
+        {
+            <tr>
+                <td>@product.Name</td>
+                <td>@product.Price.ToString("c")</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-info">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+```
+**What to Notice:**
+*   `@model IEnumerable<App.Models.Product>` declares the type of data this view expects.
+*   The `Model` keyword is used to access the data passed from the controller.
+*   Tag Helpers (`asp-action`, `asp-route-id`) generate correct links to the `Details` action.
+
+**3. `Views/Products/Details.cshtml` (The Details View)**
+This view receives a single product and displays its properties.
+
+```razor
+@model App.Models.Product
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<h1>@Model.Name</h1>
+<hr />
+<div>
+    <dl class="row">
+        <dt class="col-sm-2">Description</dt>
+        <dd class="col-sm-10">@Model.Description</dd>
+        
+        <dt class="col-sm-2">Price</dt>
+        <dd class="col-sm-10">@Model.Price.ToString("c")</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+```
+**What to Notice:**
+*   `@model App.Models.Product` declares it expects a single `Product` object.
+*   It directly accesses properties of the `Model` like `Model.Name`.
+
+---
+
+### Example 2: The .NET Core Razor Pages Application
+
+In Razor Pages, the focus is on the **Page**. Each page is self-contained with a Razor file for markup (`.cshtml`) and a C# "code-behind" file for logic (`.cshtml.cs`).
+
+#### File Structure
+Files are organized by *feature* or *page*. The logic and view for a page are co-located.
+```
+MyRazorPagesApp/
+├── Pages/
+│   ├── Products/
+│   │   ├── Index.cshtml
+│   │   ├── Index.cshtml.cs
+│   │   ├── Details.cshtml
+│   │   └── Details.cshtml.cs
+│   └── Shared/
+│       └── _Layout.cshtml
+└── Models/
+    ├── Product.cs
+    └── ProductService.cs
+```
+
+#### Code Implementation
+
+**1. `Pages/Products/Index.cshtml.cs` (The List Page's Logic)**
+The `PageModel` handles the logic for the `Index` page.
+
+```csharp
+using App.Models;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Collections.Generic;
+
+namespace MyRazorPagesApp.Pages.Products
+{
+    public class IndexModel : PageModel
+    {
+        private readonly ProductService _productService;
+
+        // The model data is exposed as a public property
+        public List<Product> Products { get; set; }
+
+        public IndexModel()
+        {
+            _productService = new ProductService();
+        }
+
+        // OnGet is the handler for GET requests. It's like an MVC Action.
+        public void OnGet()
+        {
+            Products = _productService.GetAll();
+        }
+    }
+}
+```
+**What to Notice:**
+*   The logic is contained in a class that inherits from `PageModel`.
+*   The data (`Products` list) is a public property on the model itself.
+*   The `OnGet()` handler is executed on a GET request and populates the property.
+
+**2. `Pages/Products/Index.cshtml` (The List Page's View)**
+The view for the `Index` page. It is very similar to the MVC version.
+
+```razor
+@page
+@model MyRazorPagesApp.Pages.Products.IndexModel
+
+@{
+    ViewData["Title"] = "Our Products";
+}
+
+<h1>Our Products</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var product in Model.Products)
+        {
+            <tr>
+                <td>@product.Name</td>
+                <td>@product.Price.ToString("c")</td>
+                <td>
+                    <a asp-page="./Details" asp-route-id="@product.Id" class="btn btn-info">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+```
+**What to Notice:**
+*   `@page` is required at the top to mark this as a routable Razor Page.
+*   `@model IndexModel` declares that the model for this page is its own code-behind class.
+*   We access the product list via `Model.Products`.
+*   The Tag Helper is `asp-page="./Details"`, which points to another Razor Page.
+
+**3. `Pages/Products/Details.cshtml.cs` (The Details Page's Logic)**
+
+```csharp
+using App.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+namespace MyRazorPagesApp.Pages.Products
+{
+    public class DetailsModel : PageModel
+    {
+        private readonly ProductService _productService;
+        
+        public Product Product { get; set; }
+
+        public DetailsModel()
+        {
+            _productService = new ProductService();
+        }
+
+        // The 'id' parameter is automatically bound from the route
+        public IActionResult OnGet(int id)
+        {
+            var product = _productService.GetById(id);
+            if (product == null)
+            {
+                return NotFound();
+            }
+            Product = product; // Populate the public property
+            return Page(); // Signifies success
+        }
+    }
+}
+```
+**What to Notice:**
+*   The `OnGet(int id)` handler receives the `id` from the route (`/Products/Details/1`).
+*   It populates the public `Product` property.
+
+**4. `Pages/Products/Details.cshtml` (The Details Page's View)**
+
+```razor
+@page
+@model MyRazorPagesApp.Pages.Products.DetailsModel
+
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+<h1>@Model.Product.Name</h1>
+<hr />
+<div>
+    <dl class="row">
+        <dt class="col-sm-2">Description</dt>
+        <dd class="col-sm-10">@Model.Product.Description</dd>
+        
+        <dt class="col-sm-2">Price</dt>
+        <dd class="col-sm-10">@Model.Product.Price.ToString("c")</dd>
+    </dl>
+</div>
+<div>
+    <a asp-page="./Index">Back to List</a>
+</div>
+```
+**What to Notice:**
+*   The view accesses the product data via `Model.Product`.
+
+---
+
+### Summary of Differences
+
+| Feature                 | ASP.NET Core MVC                                      | .NET Core Razor Pages                                    |
+| ----------------------- | ----------------------------------------------------- | -------------------------------------------------------- |
+| **Architectural Focus** | **Controller-centric**. Logic is grouped in controllers. | **Page-centric**. Logic is co-located with the page.     |
+| **File Organization**   | By concern (`/Controllers`, `/Views`, `/Models`).     | By feature (`/Pages/Products/`, `/Pages/Account/`).      |
+| **Request Handling**    | A controller action method handles the request.       | `OnGet()`, `OnPost()` handlers in a `PageModel`.         |
+| **Routing**             | Convention-based (`/Controller/Action/{id}`).         | File-based (`/Products/Index` maps to `Index.cshtml`).   |
+| **Data Binding**        | Controller passes a model object to the `View()`.     | Data is exposed as public properties on the `PageModel`. |
+| **Ideal Use Case**      | Larger, more complex apps with many related actions.  | Simpler, page-focused, form-based, and CRUD apps.        |
+***

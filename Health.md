@@ -1275,3 +1275,419 @@ Before writing any new code, take an inventory of your current MVC application.
 | **`RedirectToAction()`**        | **Client-side navigation.** After a successful POST, the React code uses `navigate()` from `react-router-dom` to change the URL. |
 
 This migration is a significant but rewarding investment. It leads to a more scalable, maintainable, and modern application with a superior user experience.
+***
+provide extensive list of Angular interview questions and answers
+***
+Of course! Here is an extensive list of Angular interview questions and answers, categorized from fundamental to advanced, including modern features. This guide is designed to help both interviewees prepare and interviewers find insightful questions.
+
+***
+
+### Table of Contents
+
+1.  **Core Concepts & Fundamentals**
+2.  **Intermediate Concepts**
+3.  **Advanced & Architectural Concepts**
+4.  **RxJS (Reactive Extensions for JavaScript)**
+5.  **State Management (NgRx)**
+6.  **Modern Angular (Signals, Standalone, Control Flow)**
+7.  **Testing**
+8.  **General & Conceptual Questions**
+
+---
+
+### 1. Core Concepts & Fundamentals
+
+#### Q1: What is Angular?
+**Answer:** Angular is a TypeScript-based, open-source web application framework developed by Google. It's a component-based framework for building scalable, single-page applications (SPAs). It provides a comprehensive set of tools and libraries for development, including routing, forms management, and an HTTP client, making it a "batteries-included" framework.
+
+---
+#### Q2: What are the key building blocks of an Angular application?
+**Answer:** The main building blocks are:
+*   **Components:** The fundamental UI building block. A component controls a patch of the screen called a view. It consists of a TypeScript class, an HTML template, and CSS styles.
+*   **Modules (NgModules):** A container for a cohesive block of code dedicated to an application domain, a workflow, or a closely related set of capabilities. They are used to organize an application into distinct blocks of functionality. *(Note: Less central with the rise of Standalone Components, but still crucial in many existing apps).*
+*   **Services:** Classes used to share data, business logic, or functions across different components. They are typically injected into components using Dependency Injection.
+*   **Directives:** Classes that add extra behavior to elements in your templates. The most common are structural directives (`*ngIf`, `*ngFor`) and attribute directives (`ngModel`, `ngClass`).
+*   **Data Binding:** The mechanism that synchronizes data between the component's TypeScript code and its template.
+*   **Dependency Injection (DI):** A design pattern in which a class requests dependencies from external sources rather than creating them itself.
+
+---
+#### Q3: What is the difference between a Component and a Directive?
+**Answer:**
+A **Component** is a special type of directive with a template. It's designed to be the main building block of a UI. You can think of a component as a directive that is always associated with an HTML template.
+
+A **Directive** is a more general-purpose class that adds behavior to DOM elements. There are three types:
+1.  **Components:** Directives with a template.
+2.  **Attribute Directives:** Change the appearance or behavior of an element, component, or another directive (e.g., `ngStyle`, `ngClass`).
+3.  **Structural Directives:** Shape or reshape the DOM's structure by adding, removing, or manipulating elements (e.g., `*ngIf`, `*ngFor`). They are recognizable by the `*` prefix.
+
+In short: **Every component is a directive, but not every directive is a component.**
+
+---
+#### Q4: Explain the different types of Data Binding in Angular.
+**Answer:** Data binding is the communication between your component's logic (TypeScript class) and its view (HTML template). There are four types:
+
+1.  **Interpolation `{{ data }}`:** One-way binding from component to view. It displays component data in the template.
+    *   `<h2>{{ pageTitle }}</h2>`
+
+2.  **Property Binding `[property]="data"`:** One-way binding from component to view. It binds a property of a DOM element (like `src` or `disabled`) to a component property.
+    *   `<img [src]="imageUrl">`
+    *   `<button [disabled]="isUnchanged">Save</button>`
+
+3.  **Event Binding `(event)="handler()"`:** One-way binding from view to component. It allows the component to respond to user actions (like clicks, key presses).
+    *   `<button (click)="saveData()">Save</button>`
+
+4.  **Two-Way Binding `[(property)]="data"`:** A combination of property and event binding. It synchronizes data in both directions—from component to view and view to component. It's often used with forms.
+    *   `<input [(ngModel)]="userName">`
+    *   This is syntactic sugar for `<input [ngModel]="userName" (ngModelChange)="userName = $event">`.
+
+---
+#### Q5: What is Dependency Injection (DI) and how does it work in Angular?
+**Answer:**
+Dependency Injection is a core design pattern in Angular where a class (the client) receives its dependencies from an external source (the injector) rather than creating them itself.
+
+**How it works:**
+1.  **Provider:** A provider is an instruction to the DI system on how to obtain or create a dependency. You typically register providers in the `@Injectable`, `@Component`, or `NgModule` metadata.
+2.  **Injector:** Angular creates an application-wide injector during bootstrap. It also creates child injectors for each lazy-loaded module and component. The injector is responsible for creating service instances and injecting them into classes like components and other services.
+3.  **Consumer:** A class (like a component or service) declares its dependencies in its constructor.
+    ```typescript
+    import { Component } from '@angular/core';
+    import { UserService } from './user.service';
+
+    @Component({ ... })
+    export class UserProfileComponent {
+      // Angular's injector "sees" this and provides an instance of UserService
+      constructor(private userService: UserService) {}
+    }
+    ```
+The `@Injectable()` decorator on a service marks it as a class that can be managed by the injector.
+
+---
+### 2. Intermediate Concepts
+
+#### Q6: What are Component Lifecycle Hooks? Name some important ones and their order.
+**Answer:**
+Lifecycle hooks are methods that Angular calls on components and directives as it creates, changes, and destroys them. They allow you to tap into these key moments to perform actions.
+
+**Key Hooks in Order of Execution:**
+1.  **`ngOnChanges`:** Called before `ngOnInit()` and whenever one or more data-bound input properties change.
+2.  **`ngOnInit`:** Called once, after the first `ngOnChanges`. It's the best place for component initialization logic.
+3.  **`ngDoCheck`:** Called during every change detection run. Used for custom change detection logic. Use with caution as it runs frequently.
+4.  **`ngAfterContentInit`:** Called once after Angular projects external content into the component's view (`<ng-content>`).
+5.  **`ngAfterContentChecked`:** Called after `ngAfterContentInit` and every subsequent `ngDoCheck`.
+6.  **`ngAfterViewInit`:** Called once after Angular initializes the component's views and child views. This is where you can safely interact with template elements (`@ViewChild`).
+7.  **`ngAfterViewChecked`:** Called after `ngAfterViewInit` and every subsequent `ngAfterContentChecked`.
+8.  **`ngOnDestroy`:** Called just before Angular destroys the component. This is the place to perform cleanup, like unsubscribing from observables to prevent memory leaks.
+
+---
+#### Q7: What is the difference between Template-Driven and Reactive Forms?
+**Answer:**
+
+| Feature | Template-Driven Forms | Reactive Forms |
+| :--- | :--- | :--- |
+| **Setup** | Minimal setup in the component class. Logic is mainly in the template. | More explicit setup in the component class. The "source of truth" is the component. |
+| **Data Model** | Unstructured. Managed by Angular directives like `ngModel`. | Structured. `FormControl`, `FormGroup`, and `FormArray` are used to build the model. |
+| **Validation** | Validation logic is placed on template attributes (e.g., `required`, `minlength`). | Validation logic is defined as functions in the component class. |
+| **Mutability** | Mutable. The data model changes as the user types. | Mostly immutable. Uses observable streams to provide new states. |
+| **Scalability** | Good for simple forms and prototypes. | Excellent for complex, large-scale forms with dynamic validation. |
+| **Testing** | Harder to unit test since logic is in the template. | Easier to unit test since the form model is accessible in the component. |
+
+**When to use which:**
+*   **Template-Driven:** For simple scenarios like a login form or a subscription box.
+*   **Reactive:** For complex scenarios like dynamic forms, forms with many fields, complex validation rules, or when you need to react to value changes programmatically.
+
+---
+#### Q8: How does Routing work in Angular? What are Route Guards?
+**Answer:**
+**Angular Routing** allows navigation between different views (components) as users perform tasks. The `Router` module enables navigation from one view to the next as users click links, press buttons, or enter a URL.
+
+A basic route configuration looks like this:
+```typescript
+// app-routing.module.ts
+const routes: Routes = [
+  { path: 'home', component: HomeComponent },
+  { path: 'products', component: ProductsComponent },
+  { path: 'products/:id', component: ProductDetailComponent }, // Parameterized route
+  { path: '', redirectTo: '/home', pathMatch: 'full' }, // Redirect
+  { path: '**', component: PageNotFoundComponent } // Wildcard
+];
+```
+The `<router-outlet>` directive in a component's template acts as a placeholder where the router renders the matched component.
+
+**Route Guards** are interfaces that you can implement to control access to routes. They return `true` (allow navigation) or `false` (prevent navigation).
+
+**Common Route Guards:**
+*   **`CanActivate`:** Controls if a route can be activated. (e.g., Is the user logged in?).
+*   **`CanDeactivate`:** Controls if a user can leave a route. (e.g., Does the user have unsaved changes?).
+*   **`CanActivateChild`:** Controls if child routes of a route can be activated.
+*   **`Resolve`:** Pre-fetches route data before the route is activated. This ensures data is available before the component renders.
+*   **`CanMatch`:** Controls if a route can be matched. Used to conditionally select a route configuration based on runtime checks.
+
+---
+#### Q9: What are Pipes and what is the difference between pure and impure pipes?
+**Answer:**
+A **Pipe** is a simple function that takes an input value and returns a transformed value. They are used in templates to format data for display (e.g., dates, currency, uppercase).
+
+Example: `{{ birthday | date:'fullDate' }}`
+
+**Pure Pipes:**
+*   This is the default.
+*   A pure pipe is only executed when Angular detects a "pure change" to the input value. A pure change is a change to a primitive input value (String, Number) or a changed object reference (Array, Object).
+*   They are highly performant because they don't run on every change detection cycle.
+*   Examples: `DatePipe`, `CurrencyPipe`, `JsonPipe`.
+
+**Impure Pipes:**
+*   An impure pipe is executed during every change detection cycle, regardless of whether the input value has changed.
+*   They are necessary when the pipe's output depends on an internal state that can change without the input value changing.
+*   They can cause performance issues if not used carefully.
+*   Example: `AsyncPipe` (subscribes to an observable and must keep checking for new values).
+
+---
+### 3. Advanced & Architectural Concepts
+
+#### Q10: What is Change Detection and what are the different strategies?
+**Answer:**
+**Change Detection** is the mechanism by which Angular synchronizes the state of your application data with the view (DOM). When data changes, Angular is responsible for re-rendering the view to reflect that change. This process is triggered by asynchronous events like user input, HTTP requests, or timers (`setTimeout`).
+
+Angular uses **Zones (specifically Zone.js)** to automatically detect when these events occur and trigger a change detection cycle, starting from the root component and checking every component in the tree.
+
+There are two change detection strategies:
+
+1.  **`Default` (CheckAlways):** This is the default strategy. Angular checks every component in the component tree from top to bottom on every change detection cycle, regardless of whether the component's inputs have changed. This is predictable but can be inefficient for large applications.
+
+2.  **`OnPush`:** With this strategy, Angular will only run change detection on a component if:
+    *   One of its `@Input()` properties changes (by reference, not deep mutation).
+    *   An event originating from the component or one of its children is triggered (e.g., a button click).
+    *   You manually trigger change detection (using `ChangeDetectorRef.markForCheck()`).
+    *   An observable linked to the template via the `async` pipe emits a new value.
+
+`OnPush` provides a significant performance boost because it allows Angular to skip checking entire subtrees of components that it knows haven't changed.
+
+---
+#### Q11: How can you optimize the performance of an Angular application?
+**Answer:** This is a key question for senior roles.
+1.  **Use `OnPush` Change Detection:** As discussed, this is the most effective way to reduce the number of checks Angular has to perform.
+2.  **Lazy Loading:** Configure the router to load feature modules only when the user navigates to their routes. This reduces the initial bundle size and improves startup time.
+3.  **Use `trackBy` with `*ngFor`:** When re-rendering a list, `*ngFor` can destroy and recreate all DOM elements. `trackBy` provides a function that returns a unique identifier for each item. This allows Angular to track which items have been added, moved, or removed, and only update the DOM for those specific changes.
+4.  **AOT (Ahead-of-Time) Compilation:** Compile your application at build time instead of in the browser (JIT - Just-in-Time). AOT results in smaller bundle sizes, faster rendering, and detects template errors during the build process. Production builds use AOT by default.
+5.  **Tree-Shaking:** This is a process that removes unused code from your final bundle. It's automatically handled by the Angular CLI and webpack in production builds, but it's important to write code that is tree-shakable (e.g., avoid side-effects in modules).
+6.  **Unsubscribe from Observables:** To prevent memory leaks, always unsubscribe from long-lived observables in the `ngOnDestroy` hook (e.g., using `takeUntil` or `.unsubscribe()`). The `async` pipe handles this automatically.
+7.  **Optimize Asset Sizes:** Compress images, minify CSS and JavaScript (done by default in production), and use modern image formats.
+8.  **Use Web Workers:** For CPU-intensive tasks, offload the work to a separate thread using a Web Worker to avoid blocking the main UI thread.
+
+---
+#### Q12: What are HTTP Interceptors?
+**Answer:**
+HTTP Interceptors are services that allow you to intercept and transform HTTP requests and responses globally. They sit between your `HttpClient` calls and the backend.
+
+**Common Use Cases:**
+*   **Authentication:** Adding an `Authorization` header (e.g., a JWT token) to all outgoing requests.
+*   **Logging:** Logging all HTTP requests and responses for debugging.
+*   **Caching:** Implementing a cache for certain GET requests.
+*   **Error Handling:** Globally catching HTTP errors (like 401 Unauthorized or 500 Internal Server Error) and handling them in a consistent way.
+*   **Modifying Headers:** Adding headers like `Content-Type` or `Accept`.
+
+An interceptor is a service that implements the `HttpInterceptor` interface, which has a single `intercept` method. You must provide it in your application module.
+
+```typescript
+// auth.interceptor.ts
+@Injectable()
+export class AuthInterceptor implements HttpInterceptor {
+  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    const authToken = 'your-auth-token';
+    const authReq = req.clone({
+      headers: req.headers.set('Authorization', `Bearer ${authToken}`)
+    });
+    return next.handle(authReq);
+  }
+}
+```
+
+---
+### 4. RxJS (Reactive Extensions for JavaScript)
+
+#### Q13: What is RxJS and what are Observables?
+**Answer:**
+**RxJS** is a library for reactive programming using Observables, which makes it easier to compose asynchronous or callback-based code. Angular uses RxJS extensively for handling asynchronous operations, such as HTTP requests (`HttpClient`), routing events, and in reactive forms.
+
+An **Observable** is a lazy, push-based collection of multiple future values or events.
+*   **Lazy:** It won't start producing values until something subscribes to it.
+*   **Push-based:** The producer (Observable) pushes values to the consumer (Observer), who has subscribed. This is in contrast to pull-based systems like functions, where the consumer pulls a single value from the producer.
+
+An Observer is an object with `next()`, `error()`, and `complete()` methods that gets called when the Observable produces values, errors, or completes.
+
+---
+#### Q14: What is the difference between `Promise` and `Observable`?
+**Answer:**
+
+| Feature | Promise | Observable |
+| :--- | :--- | :--- |
+| **Values** | Emits a single value (either a resolution or a rejection). | Can emit multiple values over time. |
+| **Execution** | Eager. Executes immediately when created. | Lazy. Executes only when subscribed to. |
+| **Cancellable** | Not cancellable by default. | Cancellable. You can `unsubscribe` to stop listening. |
+| **Operators** | Limited operators (`.then()`, `.catch()`, `.finally()`). | Provides a rich set of operators (`map`, `filter`, `reduce`, `switchMap`, etc.). |
+| **Sync/Async** | Always asynchronous. | Can be either synchronous or asynchronous. |
+
+---
+#### Q15: Explain some common RxJS operators you use.
+**Answer:**
+*   **`map`:** Transforms each value emitted by the source Observable. Similar to `Array.prototype.map`.
+    *   `source$.pipe(map(user => user.name))`
+*   **`filter`:** Emits only those values from the source that pass a specified condition.
+    *   `source$.pipe(filter(num => num > 10))`
+*   **`switchMap`:** A higher-order mapping operator. When the source emits a new value, it unsubscribes from the previous inner Observable and subscribes to a new one. Perfect for handling scenarios where you only care about the latest request, like search-as-you-type.
+*   **`mergeMap`:** Subscribes to every inner Observable and emits all of their values concurrently. Useful when you need to run multiple requests in parallel.
+*   **`concatMap`:** Subscribes to inner Observables in sequence, waiting for the previous one to complete before starting the next. Guarantees order.
+*   **`takeUntil`:** Emits values from a source Observable until a notifier Observable emits a value. This is a common pattern for unsubscribing on `ngOnDestroy`.
+*   **`debounceTime`:** Emits a value from the source only after a particular time span has passed without another source emission. Useful for rate-limiting user input.
+*   **`distinctUntilChanged`:** Emits only when the current value is different from the last.
+
+---
+### 5. State Management (NgRx)
+
+#### Q16: What is state management, and why would you use a library like NgRx?
+**Answer:**
+**State** is the single, definitive source of data for your application at any given time. **State Management** is the practice of managing this shared data in a predictable and centralized way.
+
+In a large application, components might need to share and modify the same data. This can lead to "prop drilling" (passing data through many layers of components) and unpredictable state changes, making the app hard to debug and maintain.
+
+**NgRx** is a state management library for Angular, inspired by Redux. It provides a robust framework for managing global state using a one-way data flow.
+
+**You would use NgRx to:**
+1.  **Centralize State:** Create a single, immutable store as the "single source of truth."
+2.  **Ensure Predictable State Changes:** All state changes are made explicitly through dispatched **Actions** and pure **Reducer** functions. This makes the flow of data easy to trace.
+3.  **Improve Performance:** By using **Selectors**, components can subscribe to only the slices of state they need, preventing unnecessary re-renders.
+4.  **Enhance Testability:** Pure reducer functions are easy to unit test.
+5.  **Enable Powerful DevTools:** The Redux DevTools allow you to time-travel debug, inspecting every action and the resulting state change.
+
+---
+#### Q17: Can you explain the main building blocks of NgRx?
+**Answer:**
+1.  **Store:** A global, centralized container for your application's state. It's an observable of the state.
+2.  **Actions:** Plain objects that express unique events that happen in your application (e.g., 'Load Users', 'Add User Success'). They are the only way to trigger a state change.
+3.  **Reducers:** Pure functions that take the current state and an action as arguments, and return a new state. They are responsible for handling state transitions. They must be pure (no side effects).
+4.  **Selectors:** Pure functions used to get slices of data from the store. They can be composed and memoized for performance, meaning they only recompute when their input state changes.
+5.  **Effects:** Handle side effects of actions, such as asynchronous operations like fetching data from an API. An effect listens for a specific action, performs a task (e.g., an HTTP call), and then dispatches a new action (e.g., a success or failure action) with the result.
+
+---
+### 6. Modern Angular (Signals, Standalone, Control Flow)
+
+#### Q18: What are Standalone Components?
+**Answer:**
+Introduced in Angular v14 and made the default in v17, **Standalone Components** are components, directives, and pipes that do not need to be declared in an `NgModule`. They manage their own dependencies directly.
+
+You make a component standalone by setting `standalone: true` in its decorator and adding an `imports` array for its dependencies (like other components, directives, or modules such as `CommonModule` or `ReactiveFormsModule`).
+
+**Benefits:**
+*   **Simpler Architecture:** Eliminates the need for `NgModules` in many cases, reducing boilerplate and complexity.
+*   **Improved Tree-Shaking:** Dependencies are more explicit and localized, which can lead to better optimization and smaller bundle sizes.
+*   **Easier to Learn:** New developers don't have to learn the complex concept of NgModules right away.
+
+```typescript
+// standalone-user.component.ts
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common'; // For ngIf, ngFor etc.
+
+@Component({
+  selector: 'app-standalone-user',
+  standalone: true,
+  imports: [CommonModule], // Dependencies are imported directly
+  template: `<p *ngIf="user">{{ user.name }}</p>`,
+})
+export class StandaloneUserComponent {
+  user = { name: 'Alice' };
+}
+```
+
+---
+#### Q19: What are Angular Signals and how do they differ from RxJS Observables?
+**Answer:**
+**Signals** are a new reactive primitive introduced in Angular v16 for managing state. A signal is a wrapper around a value that can notify interested consumers when that value changes.
+
+*   `signal(initialValue)`: Creates a writable signal.
+*   `computed(() => ...)`: Creates a signal whose value is derived from other signals. It automatically re-calculates when its dependencies change.
+*   `effect(() => ...)`: Registers a side effect that re-runs whenever any of the signals it reads from change. Perfect for DOM manipulations or logging.
+
+**Key Differences from RxJS Observables:**
+
+| Feature | Signals | RxJS Observables |
+| :--- | :--- | :--- |
+| **Primary Use Case** | Synchronous state management within components. "What is the current value?" | Handling asynchronous event streams. "What are the values over time?" |
+| **Value Access** | Synchronous, pull-based. You get the value by calling it like a function: `mySignal()`. | Asynchronous, push-based. You get values via a subscription callback. |
+| **Change Detection** | Glitch-free and granular. Only components/effects that directly depend on a changed signal are updated. | Triggers Zone.js, which runs a full change detection cycle (unless using `OnPush` + `async` pipe). |
+| **Learning Curve** | Simpler API, easier to grasp for state management. | More powerful and complex, with a vast library of operators for stream manipulation. |
+
+**Conclusion:** Signals and RxJS are complementary. Signals are excellent for managing component state, while RxJS remains the go-to for complex asynchronous orchestration (e.g., HTTP, WebSockets).
+
+---
+#### Q20: What is the new built-in control flow (`@if`, `@for`, `@switch`)?
+**Answer:**
+Introduced in Angular v17, this is a new, built-in syntax for control flow directly in templates, designed to replace the structural directives (`*ngIf`, `*ngFor`, `*ngSwitch`).
+
+**Benefits:**
+*   **More Intuitive Syntax:** It looks more like native JavaScript control flow.
+*   **Better Type-Checking:** Improved type narrowing for the compiler.
+*   **No `CommonModule` Needed:** You don't need to import `CommonModule` to use them in standalone components.
+*   **Performance:** The new `@for` block is more performant than `*ngFor` out-of-the-box, and it includes `track` as a mandatory part of its syntax, enforcing best practices.
+
+**Examples:**
+```html
+<!-- @if / @else -->
+@if (user.isLoggedIn) {
+  <p>Welcome, {{ user.name }}</p>
+} @else {
+  <p>Please log in.</p>
+}
+
+<!-- @for -->
+<ul>
+  @for (item of items; track item.id) {
+    <li>{{ item.name }}</li>
+  } @empty {
+    <li>No items found.</li>
+  }
+</ul>
+
+<!-- @switch -->
+@switch (accessLevel) {
+  @case ('admin') { <p>Admin panel</p> }
+  @case ('moderator') { <p>Moderator panel</p> }
+  @default { <p>User panel</p> }
+}
+```
+
+---
+### 7. Testing
+
+#### Q21: What are the main tools used for testing an Angular application?
+**Answer:**
+Angular CLI comes pre-configured with a robust testing setup:
+1.  **Jasmine:** A popular behavior-driven development (BDD) framework for writing tests. It provides functions like `describe()` for grouping tests, `it()` for individual test specs, and `expect()` for making assertions.
+2.  **Karma:** A test runner that executes your tests in a real browser environment. It opens a browser, runs the tests, and reports the results back in the console.
+3.  **Angular TestBed:** The primary Angular testing utility. It creates a dynamically-constructed Angular module that emulates an `@NgModule`. It allows you to create components, provide mock services, and interact with your component in a controlled test environment.
+4.  **Protractor:** (Now deprecated) Was the default end-to-end (E2E) testing framework. Modern projects often use more modern tools like **Cypress** or **Playwright** for E2E testing.
+
+---
+### 8. General & Conceptual Questions
+
+#### Q22: What are the main advantages of using Angular?
+**Answer:**
+*   **Comprehensive Framework:** It's a "batteries-included" solution with built-in tools for routing, state management, forms, and HTTP requests, providing a consistent development experience.
+*   **Opinionated Structure:** Angular's strong opinions on application structure lead to more maintainable and scalable code, especially in large teams.
+*   **TypeScript:** Built-in support for TypeScript provides benefits like static typing, cleaner code, and better tooling, which helps catch errors early.
+*   **Powerful CLI:** The Angular CLI is a best-in-class tool that automates many development tasks like creating components, building, testing, and deploying.
+*   **Cross-Platform:** You can build web apps, native mobile apps (with NativeScript), and desktop apps (with Electron).
+*   **Strong Corporate Support:** Backed by Google, ensuring long-term support and a well-defined roadmap.
+
+---
+#### Q23: What is the difference between AOT (Ahead-of-Time) and JIT (Just-in-Time) compilation?
+**Answer:**
+*   **JIT (Just-in-Time) Compilation:** This is the default for development builds (`ng serve`). The Angular compiler is shipped to the browser, and the application code is compiled in the browser at runtime.
+    *   **Pros:** Faster development rebuilds.
+    *   **Cons:** Larger bundle size (includes the compiler), slower initial application load, and template errors are only found at runtime.
+
+*   **AOT (Ahead-of-Time) Compilation:** This is the default for production builds (`ng build`). The application is compiled as part of the build process on the server. The browser receives pre-compiled code that is ready to be executed.
+    *   **Pros:** Faster rendering and startup, smaller bundle size (no compiler needed), and template errors are detected during the build process.
+    *   **Cons:** Build process is slightly longer.
+
+In summary, JIT is for development, and AOT is for production.
+***

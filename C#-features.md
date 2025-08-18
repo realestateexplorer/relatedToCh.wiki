@@ -463,3 +463,127 @@ LogMessages(myMessages); // Passing an array
 
 **Conclusion:** If you are using C# 12 and .NET 8 or later, the **spread operator (`..`)** is the preferred, modern, and most readable way to combine collections. If you are on an older framework, you should use methods like `Concat()` or `AddRange()`.
 ***
+explain name.LastIndexOf(' ') in c#
+***
+Of course. Let's break down `name.LastIndexOf(' ')` in detail.
+
+### The Simple Answer
+
+`name.LastIndexOf(' ')` searches a string (called `name`) to find the **position** (the index) of the **last occurrence** of a space character (`' '`). It searches from the end of the string towards the beginning.
+
+---
+
+### Breakdown of the Parts
+
+Let's look at each piece of the expression `name.LastIndexOf(' ')`:
+
+*   **`name`**: This is a variable of type `string`. For example, `string name = "John Fitzgerald Kennedy";`.
+*   **`.`**: The dot operator is used to access a member (a method or property) of an object. Here, we're accessing a method of the `string` object.
+*   **`LastIndexOf()`**: This is the name of the method. Its purpose is to find the index of the *last* time a specific character or substring appears within the string.
+*   **`' '`**: This is the argument passed to the method. It's a `char` (character) literal representing a single space. We are telling the method, "find the last space for me."
+
+---
+
+### How It Works: The Search Process
+
+The most important thing to remember is that an index is a number representing a character's position in a string, and **indexing always starts at 0**.
+
+`LastIndexOf` works by searching the string from **right-to-left** (from the end to the beginning).
+
+Let's use a visual example:
+
+**String:** `string name = "John F. Smith";`
+
+**Indexes:**
+```
+J  o  h  n     F  .     S  m  i  t  h
+0  1  2  3  4  5  6  7  8  9 10 11 12
+```
+
+When you call `name.LastIndexOf(' ')`:
+1.  The search starts at the end of the string (at index 12, the 'h').
+2.  It moves left, character by character.
+3.  It finds the first space it encounters at **index 7**.
+4.  Because it's searching from the end, this first space it finds is the *last* space in the overall string.
+5.  The method stops searching and **returns the index `7`**.
+
+---
+
+### Code Example
+
+```csharp
+using System;
+
+public class Program
+{
+    public static void Main()
+    {
+        string fullName = "Maria Clara Jones";
+
+        // Find the index of the last space in the string.
+        int lastSpaceIndex = fullName.LastIndexOf(' ');
+
+        Console.WriteLine($"The full name is: '{fullName}'");
+        Console.WriteLine($"The last space is at index: {lastSpaceIndex}");
+        // Output: The last space is at index: 11
+    }
+}
+```
+
+### What if the Character is Not Found?
+
+This is a crucial detail. If the character you're searching for does not exist in the string, `LastIndexOf` returns **-1**. This is a standard convention in C# (and many other languages) to indicate "not found."
+
+```csharp
+string singleName = "Leonardo";
+
+int lastSpaceIndex = singleName.LastIndexOf(' '); // There are no spaces
+
+Console.WriteLine($"The name is: '{singleName}'");
+Console.WriteLine($"The index of the last space is: {lastSpaceIndex}");
+// Output: The index of the last space is: -1
+```
+You should almost always check for `-1` after calling `LastIndexOf` before you use the result.
+
+---
+
+### A Very Common Use Case: Getting the Last Name
+
+The most common reason to find the last space is to extract the last name from a full name. You can combine `LastIndexOf` with the `Substring` method to do this.
+
+```csharp
+string fullName = "Charles Robert Darwin";
+string lastName = "";
+
+// 1. Find the last space
+int lastSpaceIndex = fullName.LastIndexOf(' ');
+
+// 2. Check if a space was actually found
+if (lastSpaceIndex != -1)
+{
+    // 3. Get the substring starting from the character *after* the space
+    lastName = fullName.Substring(lastSpaceIndex + 1);
+}
+else
+{
+    // If there are no spaces, the whole name is the "last name"
+    lastName = fullName;
+}
+
+Console.WriteLine($"Full Name: {fullName}");
+Console.WriteLine($"Last Name: {lastName}"); // Output: Last Name: Darwin
+```
+
+### `IndexOf` vs. `LastIndexOf`
+
+It's helpful to see the difference between `LastIndexOf` and its sibling, `IndexOf`.
+
+| Method          | Search Direction        | Example: `"a b c".IndexOf(' ')`     | Example: `"a b c".LastIndexOf(' ')`   |
+| --------------- | ----------------------- | ----------------------------------- | ------------------------------------- |
+| `IndexOf`       | Left-to-right (start)   | Returns `1` (the first space)       | Returns `3` (the last space)          |
+| `LastIndexOf`   | Right-to-left (end)     | Returns `3` (the last space)        | Returns `3` (the last space)          |
+
+To be more precise on the second row:
+- `IndexOf` finds the first space at index `1`.
+- `LastIndexOf` finds the last space at index `3`.
+***

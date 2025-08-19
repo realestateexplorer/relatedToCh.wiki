@@ -385,3 +385,281 @@ Rally is a specific ALM tool focused on Agile project management. Questions will
     *   **Dependency Mapping:** As teams identify dependencies on other teams, they would create Predecessor/Successor links in Rally. The visualization tools would be used on a large screen to map these out.
     *   **Capacity Planning:** Teams would use Rally’s capacity planning features to ensure they are not over-committing for each sprint within the PI.
 3.  **Post-PI Planning:** The PI plan, now captured in Rally, becomes the single source of truth. The Program Board can be represented through Rally's timeline views, and progress towards PI Objectives can be tracked by linking them to the committed Features and stories.
+***
+how to setup CORS in .Net Core
+***
+Of course! Setting up Cross-Origin Resource Sharing (CORS) in ASP.NET Core is a common and essential task for web APIs. Here’s a comprehensive guide covering the most common scenarios, from simple to more complex, using the modern `.NET 6+` minimal API style.
+
+The concepts are identical for the older `Startup.cs` class-based approach.
+
+---
+
+### What is CORS?
+
+First, a quick refresher. CORS is a browser security feature that restricts a web page from making requests to a different domain (origin) than the one that served the page. For example, if your JavaScript code running on `https://my-awesome-app.com` wants to fetch data from your API at `https://api.my-awesome-app.com`, the browser will block it by default unless the API explicitly says, "It's okay, I trust requests from `https://my-awesome-app.com`."
+
+Setting up CORS in your .NET Core API is how you give the browser that permission.
+
+There are two primary ways to configure CORS in ASP.NET Core:
+
+1.  **Using Middleware (Recommended for most cases):** You define policies in your application's startup code and apply them globally or per endpoint.
+2.  **Using Attributes `[EnableCors]`:** You apply CORS rules directly to specific controllers or action methods.
+
+---
+
+### Method 1: The Recommended Approach (Middleware)
+
+This is the most flexible and common way to set up CORS. It involves two steps:
+
+1.  **Configure the CORS policy** in the service container.
+2.  **Add the CORS middleware** to the application's request pipeline.
+
+Let's walk through it with examples.
+
+#### Step 1: Define a CORS Policy (`Program.cs`)
+
+You define one or more CORS policies using `AddCors`. A policy is just a named set of rules.
+
+**Scenario A: Simple "Allow Anything" for Development**
+
+This is great for local development but **should not be used in production** as it's insecure.
+
+```csharp
+// In Program.cs
+var builder = WebApplication.CreateBuilder(args);
+
+// A name for our policy
+var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+
+// 1. Add services to the container.
+builder.Services.AddControllers();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: MyAllowSpecificOrigins,
+                      policy  =>
+                      {
+                          // Allow any origin, method, and header.
+                          // THIS IS INSECURE FOR PRODUCTION
+                          policy.AllowAnyOrigin()
+                                .AllowAnyHeader()
+                                .AllowAnyMethod();
+                      });
+});
+
+// ... rest of the services
+```
+
+**Scenario B: Secure Policy for Production**
+
+This is the correct approach for a production environment. You specify exactly which origins, methods, and headers are allowed.
+
+```csharp
+// In Program.cs
+var builder = WebApplication.CreateBuilder(args);
+
+var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: MyAllowSpecificOrigins,
+                      policy  =>
+                      {
+                          policy.WithOrigins("https://www.my-trusted-client.com",
+                                             "https://another-trusted-client.com")
+                                .AllowAnyHeader()
+                                .AllowAnyMethod();
+                      });
+});
+
+// ...
+```
+
+**Key `policy` methods:**
+
+*   `WithOrigins("url1", "url2")`: The most secure option. Specify the exact origins that are allowed. **Note:** Do not include a trailing slash `/`.
+*   `AllowAnyOrigin()`: Allows any domain. Use with caution.
+*   `WithMethods("GET", "POST", ...)`: Specify which HTTP methods are allowed.
+*   `AllowAnyMethod()`: Allows any HTTP method.
+*   `WithHeaders("Header1", "Header2")`: Specify which request headers are allowed.
+*   `AllowAnyHeader()`: Allows any request header.
+
+#### Step 2: Apply the CORS Middleware (`Program.cs`)
+
+Now that you've defined the policy, you need to tell the application to use it.
+
+```csharp
+// ... after service configuration
+
+var app = builder.Build();
+
+// 2. Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+// UseRouting must come before UseCors
+app.UseRouting();
+
+// *** APPLY THE CORS MIDDLEWARE ***
+// This applies the named policy globally.
+app.UseCors(MyAllowSpecificOrigins);
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();
+```
+
+**⚠️ CRITICAL: Middleware Order**
+
+The order of middleware is extremely important. `app.UseCors()` must be called:
+
+*   **After** `app.UseRouting()`.
+*   **Before** `app.UseAuthorization()` and `app.MapControllers()` (or `app.UseEndpoints()`).
+
+This ensures the CORS policy is evaluated before the request hits the authorization checks or the endpoint itself.
+
+---
+
+### Method 2: Per-Endpoint with `[EnableCors]` Attribute
+
+This method is useful if you need different CORS policies for different parts of your API.
+
+#### Step 1: Define a Named Policy (`Program.cs`)
+
+This is the same as before. You must give your policy a name.
+
+```csharp
+// In Program.cs
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: "MyApiPolicy", // Give it a specific name
+                      policy  =>
+                      {
+                          policy.WithOrigins("https://www.my-api-client.com")
+                                .WithMethods("PUT", "DELETE", "GET");
+                      });
+});
+```
+*Note: You don't need to call `app.UseCors()` if you are only using attributes.*
+
+#### Step 2: Apply the Policy using Attributes
+
+Now, you can apply this policy to a specific controller or even a single action method.
+
+```csharp
+using Microsoft.AspNetCore.Cors;
+using Microsoft.AspNetCore.Mvc;
+
+[ApiController]
+[Route("[controller]")]
+// Apply the "MyApiPolicy" to this entire controller
+[EnableCors("MyApiPolicy")] 
+public class ProductsController : ControllerBase
+{
+    [HttpGet]
+    public IActionResult Get()
+    {
+        return Ok("All products.");
+    }
+
+    [HttpDelete("{id}")]
+    public IActionResult Delete(int id)
+    {
+        return Ok($"Product {id} deleted.");
+    }
+}
+
+[ApiController]
+[Route("[controller]")]
+public class OrdersController : ControllerBase
+{
+    // This endpoint does NOT have the CORS policy applied
+    [HttpGet]
+    public IActionResult Get()
+    {
+        return Ok("All orders.");
+    }
+
+    // This specific endpoint has the CORS policy applied
+    [HttpPut("{id}")]
+    [EnableCors("MyApiPolicy")]
+    public IActionResult Update(int id)
+    {
+        return Ok($"Order {id} updated.");
+    }
+}
+```
+
+You can also use `[DisableCors]` to override a policy that might have been applied at a higher level (e.g., on the controller).
+
+---
+
+### Common Scenarios and Gotchas
+
+#### 1. Handling Credentials (Cookies, Auth Headers)
+
+If your client needs to send cookies or authentication headers, you must explicitly allow it.
+
+```csharp
+// In the policy definition
+policy.WithOrigins("https://www.my-trusted-client.com")
+      .AllowAnyHeader()
+      .AllowAnyMethod()
+      .AllowCredentials(); // <-- Add this
+```
+
+**Security Note:** When you use `AllowCredentials()`, you **cannot** use `AllowAnyOrigin()`. The browser will reject this combination for security reasons. You must specify the exact origins.
+
+#### 2. Exposing Response Headers
+
+Sometimes, your client needs to read a response header (e.g., `Content-Disposition` for file downloads or a custom pagination header). By default, only a few simple headers are exposed. You must explicitly expose others.
+
+```csharp
+// In the policy definition
+policy.WithOrigins("https://www.my-trusted-client.com")
+      .WithExposedHeaders("X-Pagination", "Content-Disposition"); // <-- Add this
+```
+
+#### 3. Minimal APIs
+
+The concepts are the same for Minimal APIs, but the syntax is slightly different for applying policies per endpoint. You use the `.RequireCors()` extension method.
+
+```csharp
+// In Program.cs
+
+// ... AddCors policy definition is the same ...
+
+var app = builder.Build();
+app.UseCors(MyAllowSpecificOrigins); // Apply globally
+app.UseAuthorization();
+
+app.MapGet("/products", () => "All products.");
+
+// Apply a specific policy just to this endpoint
+app.MapDelete("/products/{id}", (int id) => $"Product {id} deleted.")
+   .RequireCors("MySpecificDeletePolicy");
+
+app.Run();
+```
+
+---
+
+### Troubleshooting CORS Issues
+
+If it's not working, 99% of the time the answer is in your **browser's Developer Tools (F12)**.
+
+1.  **Check the Console Tab:** Look for an error message like:
+    > `Access to fetch at 'https://api.myapp.com/weather' from origin 'https://www.client.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.`
+
+2.  **Check the Network Tab:**
+    *   Find the failed request (it will likely be red).
+    *   Look for an `OPTIONS` request right before your actual `GET`/`POST` request. This is the **preflight request**. The browser sends it to ask for permission before sending the real request.
+    *   Click on the `OPTIONS` request and check the **Response Headers**. It *must* contain `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, etc. If it doesn't, your .NET configuration is wrong or the middleware isn't running.
+    *   **Common mistake:** Ensure your origin string in `WithOrigins` is an exact match (e.g., `http://localhost:3000` is different from `https://localhost:3001`).

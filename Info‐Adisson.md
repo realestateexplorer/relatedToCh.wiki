@@ -1120,3 +1120,155 @@ public class HomeController : Controller
 2.  **Register Your Services:** Use `AddScoped`, `AddTransient`, or `AddSingleton` in `Program.cs` to map your interfaces to their implementations. `AddScoped` is your most common choice.
 3.  **Inject into Controllers:** Use standard constructor injection for your primary dependencies. This is where your application logic lives.
 4.  **Inject into Views (`@inject`):** Use this for cross-cutting concerns or data that needs to be displayed in layouts, partial views, or view components (e.g., navigation menus, user status panels).
+***
+list cases for use TRANSIENT dependency injection lifetime in .Net Core MVC 
+***
+Of course. This is an excellent question because while `Scoped` is the default go-to for many services in ASP.NET Core MVC, `Transient` has very specific and important use cases. Misusing it can lead to subtle bugs, but using it correctly promotes safety and isolation.
+
+First, a quick refresher:
+
+*   **`Transient` Lifetime:** A new instance of the service is created **every single time** it is requested from the dependency injection container.
+
+If `ControllerA` depends on `IService` and `ServiceB` also depends on `IService` within the same HTTP request, `ControllerA` and `ServiceB` will get **two different instances** of the `IService` implementation.
+
+### The Guiding Principle for Using `Transient`
+
+Use the `Transient` lifetime for services that are:
+
+1.  **Lightweight and Stateless:** They don't hold any data (state) between method calls. They take inputs, perform an action, and produce an output without side effects related to their own state.
+2.  **Need Isolation:** Their operations should not interfere with other operations within the same request. Creating a new instance every time guarantees a clean slate.
+3.  **Not Thread-Safe:** If a service is not thread-safe, and you might use it in parallel operations within a single request, registering it as `Transient` can help avoid concurrency issues (though creating a proper scope is often a better solution for parallel tasks).
+
+---
+
+### Specific Use Cases for `Transient` in .NET Core MVC
+
+Here are concrete examples and scenarios where `Transient` is the right choice.
+
+#### 1. Stateless Utility Services (The Classic Case)
+
+These are services that act like a collection of helper functions. They perform calculations or transformations and have no memory of previous calls.
+
+*   **Why `Transient`?** While `Scoped` or `Singleton` *would* work, `Transient` makes the intent clear: this service is a lightweight utility with zero state. It also prevents another developer from accidentally adding state to it later, thinking it's isolated per request.
+
+*   **Example: A Message Formatter or Calculator**
+
+    ```csharp
+    // Interface
+    public interface IPriceCalculator
+    {
+        decimal CalculateVat(decimal netPrice);
+    }
+
+    // Implementation
+    public class PriceCalculator : IPriceCalculator
+    {
+        private const decimal VatRate = 0.20m;
+        
+        // This method is completely stateless.
+        public decimal CalculateVat(decimal netPrice)
+        {
+            return netPrice * VatRate;
+        }
+    }
+
+    // Registration in Program.cs
+    builder.Services.AddTransient<IPriceCalculator, PriceCalculator>();
+    ```
+    An `EmailSender` or `SmsSender` service that simply connects, sends, and disconnects is also a perfect candidate.
+
+#### 2. Services Using `IHttpClientFactory`
+
+When you use `IHttpClientFactory` to create `HttpClient` instances, the factory manages the lifetime of the underlying network handlers to avoid socket exhaustion. The `HttpClient` objects themselves are lightweight and intended to be short-lived. A service that uses one is a great candidate for `Transient`.
+
+*   **Why `Transient`?** Your service's job is to make a specific API call. It doesn't need to persist for the entire HTTP request. Creating it just-in-time, letting it use an `HttpClient`, and then letting it be garbage collected is efficient and clean.
+
+*   **Example: A Weather API Client**
+
+    ```csharp
+    public interface IWeatherApiClient
+    {
+        Task<string> GetCurrentConditions(string zipCode);
+    }
+
+    public class WeatherApiClient : IWeatherApiClient
+    {
+        private readonly HttpClient _httpClient;
+
+        // The factory provides a configured HttpClient
+        public WeatherApiClient(HttpClient httpClient)
+        {
+            _httpClient = httpClient;
+        }
+
+        public async Task<string> GetCurrentConditions(string zipCode)
+        {
+            // Use the client and return the result
+            return await _httpClient.GetStringAsync($"https://api.weather.com/forecast?zip={zipCode}");
+        }
+    }
+
+    // Registration in Program.cs
+    // This registers IHttpClientFactory and configures a typed client.
+    // When you ask for IWeatherApiClient, the DI system will create a new
+    // WeatherApiClient and provide it with an HttpClient.
+    // This effectively makes WeatherApiClient transient in nature.
+    builder.Services.AddHttpClient<IWeatherApiClient, WeatherApiClient>(client =>
+    {
+        client.BaseAddress = new Uri("https://api.weather.com/");
+    });
+    ```
+
+#### 3. Strategy Pattern Implementations
+
+If you use a factory to select a specific implementation of an interface at runtime (the Strategy pattern), making the strategies `Transient` ensures you always get a fresh, clean instance.
+
+*   **Why `Transient`?** Imagine one strategy is used, it modifies some internal temporary variable, and then later in the *same request*, the factory provides it again. If it were `Scoped`, it would be the same instance, carrying over the state from the previous operation, which could cause bugs.
+
+*   **Example: Multiple Notification Services**
+
+    ```csharp
+    public interface INotifier { void Send(string message); }
+    public class EmailNotifier : INotifier { /* ... */ }
+    public class SmsNotifier : INotifier { /* ... */ }
+
+    // Factory to select the right notifier
+    public class NotifierFactory
+    {
+        private readonly IServiceProvider _serviceProvider;
+        public NotifierFactory(IServiceProvider serviceProvider) { _serviceProvider = serviceProvider; }
+
+        public INotifier GetNotifier(string type)
+        {
+            return type switch
+            {
+                "email" => _serviceProvider.GetRequiredService<EmailNotifier>(),
+                "sms" => _serviceProvider.GetRequiredService<SmsNotifier>(),
+                _ => throw new NotSupportedException()
+            };
+        }
+    }
+
+    // Registration in Program.cs
+    builder.Services.AddTransient<EmailNotifier>();
+    builder.Services.AddTransient<SmsNotifier>();
+    builder.Services.AddSingleton<NotifierFactory>(); // Factory can be singleton
+    ```
+
+#### 4. Avoiding "Captive Dependencies" in Singleton Services
+
+A `Singleton` service lives forever. It cannot depend on a `Scoped` service in its constructor because that would mean holding onto a scoped service forever, effectively promoting it to a singleton and causing issues.
+
+If a `Singleton` service needs to perform work that requires a `Scoped` or `Transient` dependency, it can inject `IServiceScopeFactory` and create a temporary scope to resolve the dependency. Any dependency resolved this way should ideally be `Transient` to ensure it's created and disposed of within that small, temporary scope.
+
+---
+
+### When NOT to Use `Transient` (And Use `Scoped` Instead)
+
+It's equally important to know when `Transient` is the wrong choice in MVC:
+
+1.  **Database Contexts (`DbContext`)**: Absolutely must be `Scoped`. You want one instance per HTTP request to track all changes made during that request within a single transaction or unit of work. If it were `Transient`, every repository or service getting it would have a different context, and changes wouldn't be tracked together.
+2.  **Repositories and Unit of Work:** For the same reason as `DbContext`, these should be `Scoped`. They work together to manage the state of your data for a single business operation (HTTP request).
+3.  **Services that Need to Share State within a Request:** If you have a service that accumulates data or caches information throughout the lifecycle of a single controller action (e.g., from an action filter to the controller to the view), it must be `Scoped` so all participants get the same instance.
+
+**Rule of Thumb:** In an ASP.NET Core MVC application, **start by defaulting to `Scoped`** for your application services (repositories, business logic, etc.). Choose `Transient` only when you have a specific reason that fits the use cases above, primarily for statelessness and operational isolation.
